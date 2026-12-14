@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#040a17">
+    <title>Python Fantasy - Knight's Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Firebase SDKs (Compat version - synchronous global) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script>
+        try {
+            const firebaseConfig = {
+                apiKey: "AIzaSyBkRS0JyVqO8l4scTBAnB93D3B7BeAAE9w",
+                authDomain: "scorestudent-f18c5.firebaseapp.com",
+                databaseURL: "https://scorestudent-f18c5-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "scorestudent-f18c5",
+                storageBucket: "scorestudent-f18c5.firebasestorage.app",
+                messagingSenderId: "55893928684",
+                appId: "1:55893928684:web:fcee9b42d6b8b87df853c9"
+            };
+
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+
+            window.db = firebase.firestore();
+            window.auth = firebase.auth();
+            window.appId = 'python-fantasy-v1';
+            console.log('Firebase initialized successfully');
+
+            window.firebaseAuthUtils = {
+                signInAnonymously: () => window.auth.signInAnonymously(),
+                signInWithCustomToken: (token) => window.auth.signInWithCustomToken(token),
+                onAuthStateChanged: (authInstance, cb) => authInstance.onAuthStateChanged(cb),
+                signOut: () => window.auth.signOut()
+            };
+        } catch (err) {
+            console.error("Firebase init error:", err);
+            window.db = null;
+            window.auth = null;
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Kanit:wght@300;400;600;800&family=Fira+Code:wght@400;500&display=swap');
+
+        :root {
+            --navy: #040a17;
+            --navy-2: #071228;
+            --panel: #0a1730;
+            --panel-2: #0d1f3c;
+            --line: rgba(0, 229, 255, .16);
+            --line-soft: rgba(148, 163, 184, .14);
+            --cyan: #00e5ff;
+            --cyan-soft: rgba(0, 229, 255, .12);
+            --purple: #7c3aed;
+            --purple-deep: #2a1152;
+            --blue: #2b6db1;
+            --green: #10b981;
+            --gold: #f5a623;
+            --red: #ef4444;
+            --text: #e4ecf8;
+            --muted: #8ba0bd;
+            --radius: 18px;
+            --shadow: 0 18px 40px rgba(0, 0, 0, .45);
+        }
+
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            font-family: 'Kanit', sans-serif;
+            background:
+                radial-gradient(900px 500px at 15% -10%, rgba(124, 58, 237, .28), transparent 60%),
+                radial-gradient(800px 480px at 90% 0%, rgba(0, 229, 255, .16), transparent 60%),
+                var(--navy);
+            color: var(--text);
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0, 229, 255, .055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, .055) 1px, transparent 1px);
+            background-size: 44px 44px;
+            -webkit-mask-image: radial-gradient(circle at 50% 0%, #000 10%, transparent 80%);
+            mask-image: radial-gradient(circle at 50% 0%, #000 10%, transparent 80%);
+        }
+        h1, h2, h3, h4, h5, h6, p { margin: 0; }
+        button { font-family: inherit; cursor: pointer; }
+        .code-font { font-family: 'Fira Code', monospace; }
+        .display-font { font-family: 'Orbitron', 'Kanit', sans-serif; letter-spacing: .04em; }
+        .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+        .hidden { display: none !important; }
+        ::selection { background: rgba(0, 229, 255, .3); }
+        .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scroll-thin::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, .25); border-radius: 99px; }
+        .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+        /* ---------- Loader ---------- */
+        #loader {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 24px;
+            background: rgba(4, 10, 23, .94); backdrop-filter: blur(6px);
+        }
+        .loader-ring {
+            width: 68px; height: 68px; border-radius: 50%;
+            border: 3px solid rgba(0, 229, 255, .15);
+            border-top-color: var(--cyan);
+            box-shadow: 0 0 30px rgba(0, 229, 255, .35);
+            animation: spin 1s linear infinite; margin-bottom: 18px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ---------- Buttons ---------- */
+        .icon-btn {
+            width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line-soft);
+            background: rgba(255, 255, 255, .04); color: var(--text);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 15px; transition: .2s; flex: none;
+        }
+        .icon-btn:hover { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-soft); }
+        .icon-btn.gold { color: var(--gold); border-color: rgba(245, 166, 35, .3); background: rgba(245, 166, 35, .1); }
+        .icon-btn.danger { color: #fca5a5; border-color: rgba(239, 68, 68, .28); background: rgba(239, 68, 68, .1); }
+        .btn {
+            border: none; border-radius: 12px; padding: 12px 18px;
+            font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+            color: #fff; background: linear-gradient(135deg, var(--purple), #4c1d95);
+            box-shadow: 0 8px 18px rgba(124, 58, 237, .35);
+            transition: transform .15s, filter .15s; display: inline-flex; align-items: center;
+            justify-content: center; gap: 8px; text-decoration: none;
+        }
+        .btn:hover { filter: brightness(1.1); }
+        .btn:active { transform: scale(.97); }
+        .btn.cyan { background: linear-gradient(135deg, #00c2d8, #0891a8); box-shadow: 0 8px 18px rgba(0, 229, 255, .28); }
+        .btn.ghost { background: rgba(255, 255, 255, .05); border: 1px solid var(--line-soft); box-shadow: none; color: var(--muted); }
+        .btn.green { background: linear-gradient(135deg, #0f9d75, #047857); box-shadow: 0 8px 18px rgba(16, 185, 129, .28); }
+        .btn.red { background: linear-gradient(135deg, #dc2626, #991b1b); box-shadow: 0 8px 18px rgba(239, 68, 68, .28); }
+        .btn.block { width: 100%; }
+
+        /* ---------- Header ---------- */
+        .app-header {
+            position: relative; z-index: 40;
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px; min-height: 60px;
+            background: linear-gradient(180deg, rgba(10, 23, 48, .96), rgba(7, 18, 40, .9));
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .brand-mark {
+            width: 38px; height: 38px; border-radius: 12px; flex: none;
+            display: flex; align-items: center; justify-content: center; font-size: 19px;
+            background: linear-gradient(135deg, var(--purple), #0891a8);
+            box-shadow: 0 0 20px rgba(124, 58, 237, .45);
+        }
+        .brand-text h1 { font-family: 'Orbitron', 'Kanit', sans-serif; font-size: 16px; font-weight: 900; line-height: 1.05; letter-spacing: .06em; white-space: nowrap; }
+        .brand-text h1 span { color: var(--cyan); }
+        .brand-text p { font-size: 8px; font-weight: 800; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+        .header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+        .xp-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 12px; border-radius: 99px; font-weight: 800; font-size: 13px;
+            color: var(--cyan); background: var(--cyan-soft); border: 1px solid var(--line);
+        }
+        .xp-pill i { color: var(--gold); font-size: 11px; }
+        .xp-pill small { font-size: 9px; letter-spacing: .12em; color: var(--muted); }
+        .profile-chip {
+            display: flex; align-items: center; gap: 9px; padding: 4px 10px 4px 4px;
+            border-radius: 14px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .04);
+            color: var(--text); transition: .2s;
+        }
+        .profile-chip:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+        .profile-avatar {
+            width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; font-size: 19px; background: rgba(255, 255, 255, .07);
+        }
+        .profile-meta { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; max-width: 120px; }
+        .profile-meta #display-name { font-size: 12px; font-weight: 700; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .profile-meta #display-rank { font-size: 8px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+
+        /* ---------- Layout ---------- */
+        #app { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100dvh; height: 100vh; }
+        .app-body { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+
+        .sidebar {
+            width: 280px; flex: none; display: flex; flex-direction: column;
+            background: linear-gradient(180deg, rgba(10, 23, 48, .85), rgba(6, 14, 30, .95));
+            border-right: 1px solid var(--line-soft); z-index: 35;
+        }
+        .sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 10px; }
+        .sidebar-title { font-size: 13px; font-weight: 700; color: var(--text); }
+        .lesson-menu { flex: 1; overflow-y: auto; padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+        .map-item {
+            display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+            padding: 10px 12px; border-radius: 12px; border: 1px solid transparent;
+            background: rgba(255, 255, 255, .025); color: #b9c8dd;
+            font-size: 13px; font-weight: 600; transition: .18s;
+        }
+        .map-item:hover { background: rgba(0, 229, 255, .07); border-color: var(--line); color: #fff; }
+        .map-item.active {
+            background: linear-gradient(90deg, rgba(124, 58, 237, .45), rgba(0, 229, 255, .12));
+            border-color: rgba(0, 229, 255, .45); color: #fff;
+            box-shadow: 0 0 18px rgba(0, 229, 255, .18);
+        }
+        .map-num {
+            width: 24px; height: 24px; flex: none; border-radius: 8px; display: flex;
+            align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+            background: rgba(255, 255, 255, .07); color: var(--cyan);
+        }
+        .map-item.active .map-num { background: rgba(255, 255, 255, .18); color: #fff; }
+        .map-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .map-done { color: var(--green); font-size: 12px; }
+
+        .equipment-box { border-top: 1px solid var(--line-soft); padding: 12px 16px 16px; background: rgba(0, 0, 0, .22); }
+        .equipment-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .equipment-head #mini-progress { font-size: 11px; font-weight: 800; color: var(--cyan); }
+        .equipment-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+        .preview-slot {
+            aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 17px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line-soft);
+        }
+        .preview-slot.locked { opacity: .25; filter: grayscale(1); }
+
+        .only-mobile { display: none; }
+        .only-desktop { display: inline-flex; }
+        .sidebar-actions { gap: 8px; padding: 0 16px 12px; }
+        .sidebar-actions .btn { flex: 1; }
+
+        .sidebar-backdrop {
+            position: fixed; inset: 0; z-index: 34; background: rgba(2, 6, 16, .7);
+            backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .25s;
+        }
+        .sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
+
+        main { flex: 1; min-width: 0; overflow-y: auto; padding: 18px 16px 40px; position: relative; }
+        .content { max-width: 940px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+        /* ---------- Hero ---------- */
+        .hero { display: flex; flex-direction: column; gap: 12px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+            padding: 5px 10px; border-radius: 8px; font-size: 10px; font-weight: 800;
+            letter-spacing: .14em; text-transform: uppercase;
+            color: var(--cyan); background: var(--cyan-soft); border: 1px solid var(--line);
+        }
+        .hero h2 { font-size: 26px; line-height: 1.2; font-weight: 800; color: #fff; }
+        .hero .hero-desc { color: var(--muted); font-size: 14px; font-weight: 400; }
+        .reward-card {
+            border: 1px solid var(--line); border-radius: var(--radius); padding: 14px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, .22), rgba(0, 229, 255, .08));
+            box-shadow: var(--shadow);
+        }
+        .reward-body { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+        .reward-icon {
+            width: 52px; height: 52px; flex: none; border-radius: 14px; font-size: 26px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, .08); border: 1px solid rgba(0, 229, 255, .3);
+            box-shadow: 0 0 22px rgba(0, 229, 255, .18); position: relative; overflow: hidden;
+        }
+        .reward-icon::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, .35), transparent);
+            transform: skewX(-25deg); animation: shine 3.4s infinite;
+        }
+        @keyframes shine { 0% { left: -100%; } 55%, 100% { left: 120%; } }
+        .reward-label { font-size: 9px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+        .reward-name { font-size: 15px; font-weight: 800; color: var(--cyan); margin-top: 2px; }
+
+        /* ---------- Panels ---------- */
+        .panel {
+            border: 1px solid var(--line-soft); border-radius: var(--radius);
+            background: linear-gradient(180deg, rgba(13, 31, 60, .82), rgba(8, 18, 36, .9));
+            padding: 16px; box-shadow: var(--shadow);
+        }
+        .panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .panel-icon {
+            width: 36px; height: 36px; flex: none; border-radius: 11px; font-size: 15px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0, 229, 255, .1); color: var(--cyan); border: 1px solid var(--line);
+        }
+        .panel-head h3 { font-size: 15px; font-weight: 800; letter-spacing: .02em; color: #fff; }
+        .panel-head .panel-sub { font-size: 10px; color: var(--muted); }
+        .lesson-text { color: #c6d5e8; font-size: 14px; line-height: 1.75; }
+        .lesson-text p { margin-bottom: 10px; }
+        .lesson-text p:last-child { margin-bottom: 0; }
+        .lesson-text strong { color: var(--cyan); font-weight: 700; }
+        .lesson-text ul, .lesson-text ol { padding-left: 20px; margin-bottom: 10px; list-style: disc; }
+        .lesson-text code { font-family: 'Fira Code', monospace; font-size: 12px; background: rgba(0, 229, 255, .1); color: var(--cyan); padding: 1px 6px; border-radius: 6px; }
+        .doc-link {
+            display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px;
+            border-radius: 14px; text-decoration: none; color: var(--text);
+            background: rgba(124, 58, 237, .16); border: 1px solid rgba(124, 58, 237, .35);
+            transition: .2s;
+        }
+        .doc-link:hover { background: rgba(124, 58, 237, .26); }
+        .doc-link .doc-icon {
+            width: 34px; height: 34px; flex: none; border-radius: 10px; font-size: 14px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, .1); color: var(--cyan);
+        }
+        .doc-link .doc-eyebrow { font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+        .doc-link .doc-title { font-size: 12px; font-weight: 600; }
+        button.doc-link { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+
+        /* ---------- Document (PDF) embedded in lesson ---------- */
+        .doc-embed {
+            margin-top: 14px; border-radius: 14px; overflow: hidden;
+            border: 1px solid rgba(124, 58, 237, .35); background: #040a17;
+        }
+        .doc-embed.hidden { display: none; }
+        .doc-embed-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 9px 12px; background: rgba(124, 58, 237, .16); border-bottom: 1px solid rgba(124, 58, 237, .28);
+        }
+        .doc-embed-head .doc-eyebrow { font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+        .doc-embed-head .doc-title { font-size: 12px; font-weight: 700; color: #fff; }
+        .doc-embed-head a {
+            flex: none; text-decoration: none; font-size: 10px; font-weight: 700; color: var(--cyan);
+            background: rgba(0, 229, 255, .12); border: 1px solid rgba(0, 229, 255, .3);
+            border-radius: 8px; padding: 6px 10px; white-space: nowrap;
+        }
+        .doc-embed-toggle {
+            display: flex; align-items: center; gap: 10px; width: 100%;
+            background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer;
+        }
+        .doc-embed-toggle .doc-icon {
+            width: 30px; height: 30px; flex: none; border-radius: 9px; font-size: 13px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, .1); color: var(--cyan);
+        }
+        .doc-embed-toggle .doc-chevron { margin-left: auto; font-size: 11px; color: var(--muted); transition: transform .25s; }
+        .doc-embed.doc-open .doc-chevron { transform: rotate(180deg); }
+        .doc-embed-frame { height: 560px; background: #fff; border-top: 1px solid rgba(124, 58, 237, .28); }
+        .doc-embed-frame.hidden { display: none; }
+        .doc-embed-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+        @media (max-width: 767px) {
+            .doc-embed-frame { height: 58vh; }
+        }
+
+        .video-frame {
+            position: relative; border-radius: var(--radius); overflow: hidden;
+            border: 1px solid var(--line); background: #000; aspect-ratio: 16 / 9;
+            box-shadow: 0 0 0 4px rgba(0, 229, 255, .05), var(--shadow);
+        }
+        .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+        /* ---------- Lesson sub-pages (steps) ---------- */
+        .step-bar {
+            display: flex; gap: 6px; padding: 5px; border-radius: 14px;
+            border: 1px solid var(--line-soft); background: rgba(10, 23, 45, .72);
+        }
+        .step-btn {
+            flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px;
+            padding: 9px 4px; border-radius: 10px; border: 1px solid transparent;
+            background: transparent; color: var(--muted); font-family: inherit;
+            font-size: 10px; font-weight: 800; letter-spacing: .02em; white-space: nowrap;
+            cursor: pointer; transition: .2s;
+        }
+        .step-btn .step-num {
+            width: 18px; height: 18px; flex: none; border-radius: 6px; font-size: 10px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, .08); color: var(--muted);
+        }
+        .step-btn.active {
+            color: #fff; border-color: rgba(0, 229, 255, .38);
+            background: linear-gradient(135deg, rgba(124, 58, 237, .45), rgba(0, 229, 255, .16));
+        }
+        .step-btn.active .step-num { background: var(--cyan); color: #04121f; }
+        .step-btn.done .step-num { background: rgba(16, 185, 129, .28); color: #6ee7b7; }
+        .step-pane { display: none; flex-direction: column; gap: 14px; }
+        .step-pane.active { display: flex; animation: stepIn .28s ease; }
+        @keyframes stepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .step-nav { display: flex; align-items: center; gap: 8px; }
+        .step-nav .btn { flex: 1; }
+        .step-nav .btn:disabled { opacity: .35; cursor: not-allowed; }
+        .step-count { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+        /* ---------- Test banners ---------- */
+        .test-banner {
+            display: flex; flex-direction: column; gap: 12px; padding: 16px;
+            border-radius: var(--radius); color: #fff; box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, .12);
+        }
+        .test-banner.pre { background: linear-gradient(135deg, rgba(43, 109, 177, .9), rgba(76, 29, 149, .9)); }
+        .test-banner.post { background: linear-gradient(135deg, rgba(16, 185, 129, .85), rgba(8, 105, 128, .9)); }
+        .test-banner .tb-top { display: flex; align-items: center; gap: 12px; }
+        .test-banner .tb-icon {
+            width: 42px; height: 42px; flex: none; border-radius: 12px; font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, .18);
+        }
+        .test-banner h3 { font-size: 15px; font-weight: 800; letter-spacing: .02em; }
+        .test-banner p { font-size: 12px; opacity: .85; }
+        .test-banner .btn { width: 100%; background: #fff; color: #0a1730; box-shadow: none; }
+        .test-banner.post .btn { color: #065f46; }
+
+        /* ---------- Forge ---------- */
+        .forge {
+            border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
+            background: #06101f; box-shadow: var(--shadow);
+        }
+        .forge-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 9px 12px; background: rgba(255, 255, 255, .04); border-bottom: 1px solid var(--line-soft);
+        }
+        .forge-file { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+        .forge-file i { font-size: 9px; color: var(--gold); }
+        .forge-actions { display: flex; gap: 6px; }
+        .forge-actions .btn { padding: 8px 10px; font-size: 9px; border-radius: 9px; letter-spacing: .06em; }
+        #code-editor {
+            display: block; width: 100%; min-height: 210px; resize: vertical;
+            padding: 14px; border: 0; outline: none; background: transparent;
+            color: #d6e4f7; font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.6;
+        }
+        .console-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 9px 12px; background: rgba(255, 255, 255, .04); border-top: 1px solid var(--line-soft);
+        }
+        #console-output {
+            display: block; margin: 0; padding: 14px; min-height: 110px; max-height: 260px;
+            overflow: auto; font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.6;
+            color: var(--green); background: rgba(0, 0, 0, .45); white-space: pre-wrap; word-break: break-word;
+        }
+        #console-output.ok { color: #6ee7b7; }
+        #console-output.err { color: #fca5a5; }
+        .mini-btn {
+            border: none; border-radius: 8px; padding: 6px 10px; font-size: 9px;
+            font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+            background: rgba(239, 68, 68, .18); color: #fca5a5;
+        }
+
+        /* ---------- Sage panel ---------- */
+        .sage-panel {
+            border-radius: var(--radius); padding: 16px; border: 1px solid rgba(124, 58, 237, .45);
+            background: linear-gradient(135deg, rgba(124, 58, 237, .22), rgba(6, 16, 31, .9));
+            box-shadow: 0 0 26px rgba(124, 58, 237, .25);
+        }
+        .sage-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .sage-avatar {
+            width: 42px; height: 42px; flex: none; border-radius: 13px; font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, var(--purple), #0891a8); box-shadow: 0 0 18px rgba(124, 58, 237, .5);
+        }
+        .sage-head h4 { font-size: 14px; font-weight: 800; color: #fff; }
+        .sage-head p { font-size: 10px; color: #c4b5fd; font-weight: 600; }
+        /* ---------- AI answer (Markdown) ---------- */
+        #ai-response { color: #e9e3ff; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+        #ai-response > *:first-child { margin-top: 0; }
+        #ai-response > *:last-child { margin-bottom: 0; }
+        #ai-response p { margin: 0 0 8px; }
+        #ai-response ul, #ai-response ol { margin: 0 0 8px; padding-left: 20px; }
+        #ai-response ul { list-style: disc; }
+        #ai-response ol { list-style: decimal; }
+        #ai-response li { margin: 2px 0; }
+        #ai-response strong { color: #fff; font-weight: 800; }
+        #ai-response em { color: #ddd6fe; }
+        #ai-response h1, #ai-response h2, #ai-response h3, #ai-response h4 { font-size: 13px; font-weight: 800; color: #fff; margin: 12px 0 6px; }
+        #ai-response code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+            background: rgba(255, 255, 255, .09); border-radius: 6px; padding: 1px 5px; color: #a5f3fc;
+        }
+        #ai-response pre {
+            background: #040a17; border: 1px solid rgba(124, 58, 237, .35); border-radius: 10px;
+            padding: 12px; margin: 8px 0; overflow-x: auto;
+        }
+        #ai-response pre code { background: none; padding: 0; color: #e2e8f0; white-space: pre; }
+        #ai-response blockquote { border-left: 3px solid var(--purple); padding-left: 10px; color: #c4b5fd; margin: 8px 0; }
+        #ai-response a { color: var(--cyan); text-decoration: underline; }
+        #ai-response table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; }
+        #ai-response th, #ai-response td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+        #ai-response th { background: rgba(255, 255, 255, .06); }
+
+        /* ---------- Quiz ---------- */
+        .quiz-card {
+            border-radius: var(--radius); padding: 18px; border: 1px solid var(--line);
+            background: linear-gradient(180deg, rgba(13, 31, 60, .9), rgba(6, 16, 31, .95));
+            box-shadow: var(--shadow); transition: opacity .3s;
+        }
+        .quiz-card.opacity-0 { opacity: 0; }
+        .quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+        .quiz-head h3 { font-size: 16px; font-weight: 800; color: #fff; }
+        .quiz-phase {
+            font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+            color: var(--cyan); background: var(--cyan-soft); border: 1px solid var(--line);
+            padding: 5px 10px; border-radius: 99px; white-space: nowrap;
+        }
+        #quiz-question { font-size: 15px; font-weight: 700; color: #e6eefb; margin-bottom: 14px; line-height: 1.6; }
+        #quiz-options { display: grid; grid-template-columns: 1fr; gap: 9px; }
+        .quiz-opt {
+            display: flex; align-items: center; gap: 10px; text-align: left; width: 100%;
+            padding: 12px; border-radius: 13px; border: 1px solid var(--line-soft);
+            background: rgba(255, 255, 255, .04); color: #d8e3f2; font-size: 13px; font-weight: 600;
+            transition: .18s;
+        }
+        .quiz-opt:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+        .quiz-opt .opt-key {
+            width: 28px; height: 28px; flex: none; border-radius: 9px; display: flex;
+            align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+            background: rgba(0, 229, 255, .14); color: var(--cyan);
+        }
+        .quiz-opt.wrong { border-color: rgba(239, 68, 68, .7); background: rgba(239, 68, 68, .12); }
+        .progress-track { margin-top: 16px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+        .progress-track > div { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--purple)); border-radius: 99px; transition: width .5s; }
+
+        /* ---------- Bottom nav (mobile) ---------- */
+        .bottom-nav {
+            display: none; position: relative; z-index: 45; flex: none;
+            padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+            background: linear-gradient(180deg, rgba(10, 23, 48, .96), rgba(4, 10, 23, .99));
+            border-top: 1px solid var(--line); backdrop-filter: blur(12px);
+        }
+        .bottom-nav button {
+            flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 6px 2px; border: none; background: transparent; color: var(--muted);
+            font-size: 9px; font-weight: 700; border-radius: 10px;
+        }
+        .bottom-nav button i { font-size: 16px; }
+        .bottom-nav button.active, .bottom-nav button:active { color: var(--cyan); background: rgba(0, 229, 255, .09); }
+
+        /* ---------- Lesson Badge (post-test) ---------- */
+        .badge-card {
+            display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding: 14px;
+            border-radius: 16px; border: 1px dashed rgba(245, 166, 35, .45);
+            background:
+                radial-gradient(circle at 12% 15%, rgba(245, 166, 35, .20), transparent 60%),
+                linear-gradient(180deg, #101f38, #081322);
+        }
+        .badge-card.claimed { border-style: solid; border-color: rgba(16, 185, 129, .55); background: radial-gradient(circle at 12% 15%, rgba(16, 185, 129, .18), transparent 60%), linear-gradient(180deg, #0d2135, #081322); }
+        .badge-card.hidden { display: none; }
+        .badge-top { display: flex; align-items: center; gap: 12px; }
+        .badge-medal {
+            width: 46px; height: 46px; flex: none; border-radius: 50%; font-size: 22px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(245, 166, 35, .14); border: 2px solid rgba(245, 166, 35, .55);
+        }
+        .badge-card.locked .badge-medal { filter: grayscale(1); opacity: .45; }
+        .badge-card.claimed .badge-medal { background: rgba(16, 185, 129, .18); border-color: var(--green); filter: none; opacity: 1; }
+        .badge-name { font-size: 13px; font-weight: 800; color: #fff; }
+        .badge-status { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .badge-card .btn { width: 100%; }
+        .badge-card .btn:disabled { opacity: .42; cursor: not-allowed; box-shadow: none; }
+        .badge-refresh {
+            align-self: flex-start; padding: 0; border: none; background: none;
+            color: var(--cyan); font-family: inherit; font-size: 10px; font-weight: 800;
+        }
+
+        /* ---------- Skill Tree (Learning Path) ---------- */
+        .skill-path { margin-top: 16px; }
+        .path-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+        .path-title { font-size: 13px; font-weight: 800; color: #fff; }
+        .path-count { font-size: 11px; font-weight: 800; color: var(--cyan); }
+        .path-stage { margin-bottom: 12px; }
+        .path-stage:last-child { margin-bottom: 0; }
+        .path-stage-title {
+            display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+            font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold);
+        }
+        .path-stage-title::after { content: ''; flex: 1; height: 1px; background: var(--line-soft); }
+        .path-list { display: flex; flex-direction: column; }
+        .path-item {
+            display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+            position: relative; padding: 0 0 8px; border: none; background: transparent; font-family: inherit;
+        }
+        .path-item:last-child { padding-bottom: 0; }
+        .path-item:not(:last-child)::before {
+            content: ''; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px;
+            background: var(--line-soft); border-radius: 2px;
+        }
+        .path-item.done:not(:last-child)::before { background: linear-gradient(180deg, var(--green), rgba(16, 185, 129, .22)); }
+        .path-node {
+            width: 30px; height: 30px; flex: none; border-radius: 50%; position: relative; z-index: 1;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 800; color: var(--muted);
+            background: #081322; border: 2px solid var(--line); transition: .2s;
+        }
+        .path-item.done .path-node { color: #062e1d; background: var(--green); border-color: var(--green); font-size: 12px; }
+        .path-item.current .path-node {
+            color: #fff; border-color: var(--cyan); background: rgba(0, 229, 255, .16);
+            box-shadow: 0 0 0 4px rgba(0, 229, 255, .12), 0 0 14px rgba(0, 229, 255, .45);
+        }
+        .path-item.locked .path-node { opacity: .65; }
+        .path-body {
+            flex: 1; min-width: 0; padding: 7px 10px; border-radius: 11px;
+            border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .025); transition: .18s;
+        }
+        .path-item:hover .path-body { border-color: var(--line); background: rgba(0, 229, 255, .07); }
+        .path-item.current .path-body { border-color: rgba(0, 229, 255, .45); background: rgba(0, 229, 255, .08); }
+        .path-item.done .path-body { border-color: rgba(16, 185, 129, .35); }
+        .path-name { display: block; font-size: 12px; font-weight: 700; color: #dce9f8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .path-item.done .path-name { color: #a7f3d0; }
+        .path-meta { display: block; margin-top: 2px; font-size: 9px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* ---------- Modals ---------- */
+        .modal-bg {
+            position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
+            padding: 14px; background: rgba(3, 8, 18, .78); backdrop-filter: blur(8px);
+        }
+        .modal-card {
+            width: 100%; max-width: 420px; max-height: 88dvh; overflow-y: auto;
+            border-radius: 22px; padding: 20px;
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, #0c1c39, #06101f);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 229, 255, .06);
+        }
+        .modal-card.wide { max-width: 560px; }
+        .modal-card.parchment {
+            background:
+                radial-gradient(circle at 20% 10%, rgba(245, 166, 35, .12), transparent 55%),
+                linear-gradient(180deg, #12233f, #081322);
+            border: 1px solid rgba(245, 166, 35, .35);
+        }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+        .modal-title { font-size: 17px; font-weight: 800; color: #fff; }
+        .modal-sub { font-size: 11px; color: var(--muted); }
+        .modal-badge {
+            width: 46px; height: 46px; border-radius: 14px; font-size: 20px; flex: none;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0, 229, 255, .1); color: var(--cyan); border: 1px solid var(--line);
+        }
+        .divider { height: 1px; background: var(--line-soft); margin: 14px 0; }
+
+        /* ---------- Forms ---------- */
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+        .field input {
+            width: 100%; padding: 12px 14px; border-radius: 12px; font-size: 16px;
+            background: rgba(0, 0, 0, .35); border: 1px solid var(--line-soft); color: #fff;
+            font-family: inherit; font-weight: 600; outline: none; transition: .2s;
+        }
+        .field input::placeholder { color: #5b708c; font-weight: 500; }
+        .field input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 229, 255, .14); }
+
+        .auth-tabs { display: flex; padding: 4px; border-radius: 12px; background: rgba(0, 0, 0, .35); border: 1px solid var(--line-soft); margin-bottom: 16px; }
+        .auth-tab {
+            flex: 1; padding: 10px; border: none; border-radius: 9px; background: transparent;
+            color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+            transition: .2s;
+        }
+        .auth-tab.active { background: linear-gradient(135deg, var(--purple), #4c1d95); color: #fff; box-shadow: 0 6px 16px rgba(124, 58, 237, .35); }
+        .auth-tab.active.cyan { background: linear-gradient(135deg, #0f9d75, #047857); box-shadow: 0 6px 16px rgba(16, 185, 129, .3); }
+
+        .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .avatar-option, .reg-avatar-option {
+            aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+            border-radius: 12px; font-size: 24px; cursor: pointer;
+            background: rgba(255, 255, 255, .04); border: 1px solid var(--line-soft); transition: .18s;
+        }
+        .avatar-option:hover, .reg-avatar-option:hover { border-color: var(--cyan); }
+        .avatar-option.is-selected, .reg-avatar-option.is-selected {
+            border-color: var(--cyan); background: var(--cyan-soft); box-shadow: 0 0 0 3px rgba(0, 229, 255, .15);
+        }
+
+        /* ---------- Leaderboard ---------- */
+        #leaderboard-list { display: flex; flex-direction: column; gap: 8px; max-height: 52dvh; overflow-y: auto; padding-right: 2px; }
+        .lb-row {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 13px;
+            background: rgba(255, 255, 255, .04); border: 1px solid var(--line-soft);
+        }
+        .lb-row.me { background: rgba(124, 58, 237, .2); border-color: rgba(0, 229, 255, .45); }
+        .lb-rank { width: 22px; flex: none; font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; }
+        .lb-row:nth-child(1) .lb-rank { color: var(--gold); }
+        .lb-avatar { width: 34px; height: 34px; flex: none; border-radius: 10px; font-size: 18px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .07); }
+        .lb-info { flex: 1; min-width: 0; }
+        .lb-name { font-size: 13px; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lb-meta { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--cyan); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lb-score { font-size: 13px; font-weight: 800; color: var(--cyan); white-space: nowrap; }
+        .lb-actions { display: flex; gap: 6px; }
+        .lb-actions button { width: 30px; height: 30px; border-radius: 9px; border: none; font-size: 11px; }
+        .lb-actions .edit { background: rgba(0, 229, 255, .16); color: var(--cyan); }
+        .lb-actions .del { background: rgba(239, 68, 68, .16); color: #fca5a5; }
+
+        /* ---------- Armory ---------- */
+        .armory-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+        .armory-avatar {
+            width: 70px; height: 70px; flex: none; border-radius: 18px; font-size: 38px;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 50% 30%, rgba(0, 229, 255, .2), rgba(124, 58, 237, .2));
+            border: 1px solid rgba(0, 229, 255, .35); box-shadow: 0 0 26px rgba(0, 229, 255, .2);
+        }
+        #char-name { font-size: 15px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #char-rank { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); margin-top: 2px; }
+        .inv-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .slot-row {
+            display: flex; align-items: center; gap: 10px; padding: 8px;
+            border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line-soft);
+        }
+        .slot {
+            width: 40px; height: 40px; flex: none; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; font-size: 20px;
+            background: rgba(0, 0, 0, .3); border: 2px solid rgba(148, 163, 184, .28);
+            transition: .3s;
+        }
+        .slot.active { border-color: var(--gold); background: rgba(245, 166, 35, .14); box-shadow: 0 0 16px rgba(245, 166, 35, .4); }
+        .slot-lock { font-size: 12px; opacity: .3; }
+        .slot-name { font-size: 11px; font-weight: 700; color: #dbe6f5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .slot-tag { font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+        @media (max-width: 420px) { .slot-tag { display: none; } .slot { width: 34px; height: 34px; font-size: 17px; } .slot-row { padding: 6px; gap: 7px; } }
+
+        /* ---------- Toast ---------- */
+        .xp-toast {
+            position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%);
+            z-index: 120; display: flex; align-items: center; gap: 8px;
+            padding: 12px 18px; border-radius: 14px; font-size: 13px; font-weight: 800;
+            color: #06121f; background: linear-gradient(135deg, #6ee7b7, #00e5ff);
+            box-shadow: 0 16px 36px rgba(0, 229, 255, .35); animation: toastIn .3s ease-out;
+            max-width: calc(100vw - 32px);
+        }
+        @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+        /* ---------- Item found ---------- */
+        .item-found { text-align: center; }
+        .item-found .big-icon {
+            width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 26px; font-size: 52px;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 50% 30%, rgba(245, 166, 35, .28), rgba(124, 58, 237, .2));
+            border: 1px solid rgba(245, 166, 35, .5); animation: bob 1.8s ease-in-out infinite;
+        }
+        @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 767px) {
+            .md-hidden { display: inline-flex; }
+            .sidebar {
+                position: fixed; top: 0; bottom: 0; left: 0; width: 82vw; max-width: 320px;
+                transform: translateX(-102%); transition: transform .28s ease;
+                box-shadow: 12px 0 40px rgba(0, 0, 0, .55);
+                padding-top: env(safe-area-inset-top);
+                padding-bottom: 62px;
+            }
+            .sidebar.open { transform: translateX(0); }
+            .only-mobile { display: flex; }
+            .only-desktop { display: none !important; }
+            .bottom-nav { display: flex; }
+            main { padding: 14px 12px 22px; }
+            .content { gap: 14px; }
+            .hero h2 { font-size: 21px; }
+            .hero .hero-desc { font-size: 13px; }
+            .brand-text p { display: none; }
+            .brand-text h1 { font-size: 13px; letter-spacing: .04em; }
+            .app-header { gap: 8px; padding: 8px 10px; }
+            .profile-meta { display: none; }
+            .profile-chip { padding: 3px; }
+            .xp-pill { padding: 6px 10px; font-size: 12px; }
+            .xp-pill small { display: none; }
+            .icon-btn { width: 36px; height: 36px; }
+            .panel { padding: 14px; }
+            .modal-card { padding: 16px; max-height: 90dvh; }
+            .forge-actions .btn { padding: 8px; font-size: 9px; }
+            .forge-actions .btn span.btn-long { display: none; }
+            .forge-actions .btn span.btn-short { display: inline; }
+            #code-editor { font-size: 13px; min-height: 190px; }
+            #quiz-options { grid-template-columns: 1fr; }
+            .modal-card.wide { max-width: 100%; }
+        }
+        @media (max-width: 359px) {
+            .brand-text { display: none; }
+        }
+        @media (min-width: 768px) {
+            .md-hidden { display: none !important; }
+            .hero { flex-direction: row; align-items: center; justify-content: space-between; }
+            .hero .hero-text { flex: 1; }
+            .reward-card { width: 250px; flex: none; }
+            .test-banner { flex-direction: row; align-items: center; justify-content: space-between; }
+            .test-banner .btn { width: auto; }
+            .inv-cols { grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+            .forge-actions .btn span.btn-short { display: none; }
+            .armory-top { gap: 18px; }
+            .armory-avatar { width: 88px; height: 88px; font-size: 48px; }
+            .xp-toast { bottom: 28px; }
+        }
+    </style>
+</head>
+<body class="text-slate-100">
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-ring"></div>
+        <p class="text-lg font-bold px-4 display-font" id="loader-text">LOADING PYTHON QUEST</p>
+        <p class="text-xs opacity-60 mt-2" id="loader-subtext">กำลังรวบรวมพลังเวทย์ของอัศวิน...</p>
+    </div>
+
+    <!-- Admin Auth Modal -->
+    <div id="admin-auth-modal" class="hidden modal-bg">
+        <div class="modal-card text-center">
+            <div class="modal-badge mx-auto mb-3"><i class="fas fa-user-shield"></i></div>
+            <h3 class="modal-title mb-1">Admin Entry</h3>
+            <p class="modal-sub mb-4">กรุณาระบุรหัสผ่านเพื่อเข้าสู่โหมดผู้ดูแล</p>
+            <div class="field">
+                <input type="password" id="admin-pass-input" placeholder="Password" class="text-center">
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-2">
+                <button onclick="document.getElementById('admin-auth-modal').classList.add('hidden')" class="btn ghost">ยกเลิก</button>
+                <button onclick="checkAdminPassword()" class="btn">ปลดล็อก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Out Confirmation Modal -->
+    <div id="signout-modal" class="hidden modal-bg">
+        <div class="modal-card text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-2xl mb-4" style="background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.35)">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+            <h3 class="modal-title mb-1">แขวนอาวุธ?</h3>
+            <p class="modal-sub mb-5">ท่านแน่ใจหรือไม่ว่าต้องการออกจากระบบ? ข้อมูลการเดินทางในเครื่องนี้จะถูกล้างออก</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="document.getElementById('signout-modal').classList.add('hidden')" class="btn ghost">ยกเลิก</button>
+                <button onclick="confirmSignOut()" class="btn red">ออกจากระบบ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div id="leaderboard-modal" class="hidden modal-bg">
+        <div class="modal-card wide">
+            <div class="modal-head">
+                <div>
+                    <h2 class="modal-title display-font">GREATEST KNIGHTS</h2>
+                    <p class="modal-sub">ทำเนียบนักรบผู้เก่งกาจ</p>
+                </div>
+                <button onclick="openAdminAuth()" class="icon-btn" aria-label="แอดมิน">
+                    <i class="fas fa-lock text-xs" id="admin-icon"></i>
+                </button>
+            </div>
+            <div id="leaderboard-list">
+                <p class="text-center text-xs py-6" style="color:var(--muted)">กำลังอ่านทำเนียบอัศวิน...</p>
+            </div>
+            <button onclick="document.getElementById('leaderboard-modal').classList.add('hidden')" class="btn ghost block mt-4">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <!-- Login / Register Modal -->
+    <div id="login-modal" class="modal-bg items-start overflow-y-auto" style="z-index:90">
+        <div class="modal-card my-4">
+            <div class="text-center mb-4">
+                <div class="brand-mark mx-auto mb-3" style="width:48px;height:48px;font-size:24px"><i class="fab fa-python"></i></div>
+                <h2 class="modal-title display-font">PYTHON QUEST</h2>
+                <p class="modal-sub mt-1">เริ่มต้นตำนานอัศวินผู้พิทักษ์</p>
+            </div>
+
+            <div class="field">
+                <label class="text-center block">เลือกสายอาชีพ</label>
+                <div class="avatar-grid" id="avatar-selector">
+                    <div onclick="selectAvatar('🧙‍♂️')" class="avatar-option is-selected" data-val="🧙‍♂️">🧙‍♂️</div>
+                    <div onclick="selectAvatar('🛡️')" class="avatar-option" data-val="🛡️">🛡️</div>
+                    <div onclick="selectAvatar('⚔️')" class="avatar-option" data-val="⚔️">⚔️</div>
+                    <div onclick="selectAvatar('🔮')" class="avatar-option" data-val="🔮">🔮</div>
+                </div>
+            </div>
+
+            <!-- Tabs: Login / Register -->
+            <div id="auth-tabs" class="auth-tabs">
+                <button onclick="switchAuthTab('login')" id="tab-login" class="auth-tab active">เข้าสู่ระบบ</button>
+                <button onclick="switchAuthTab('register')" id="tab-register" class="auth-tab">ลงทะเบียน</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form">
+                <div class="field">
+                    <label>รหัสนักศึกษา (Username)</label>
+                    <input type="text" id="login-username" placeholder="กรอกรหัสนักศึกษา">
+                </div>
+                <div class="field">
+                    <label>รหัสผ่าน (Password)</label>
+                    <input type="password" id="login-password" placeholder="กรอกรหัสผ่าน">
+                    <p id="login-status" class="hidden text-[10px] font-bold mt-2 text-center animate-pulse" style="color:var(--cyan)">กำลังค้นหาประวัติ...</p>
+                </div>
+                <button id="start-btn" onclick="handleLogin()" class="btn block">เข้าสู่บทเรียน</button>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form" class="hidden">
+                <div class="field">
+                    <label>รหัสนักศึกษา (Username) *</label>
+                    <input type="text" id="reg-studentId" placeholder="เช่น 6501234567">
+                </div>
+                <div class="field">
+                    <label>รหัสผ่าน (Password) *</label>
+                    <input type="password" id="reg-password" placeholder="อย่างน้อย 4 ตัวอักษร">
+                </div>
+                <div class="field">
+                    <label>ยืนยันรหัสผ่าน *</label>
+                    <input type="password" id="reg-password-confirm" placeholder="กรอกรหัสผ่านอีกครั้ง">
+                </div>
+                <div class="field">
+                    <label>ชื่อ-นามสกุล *</label>
+                    <input type="text" id="reg-fullName" placeholder="เช่น สมชาย ใจดี">
+                </div>
+                <div class="field">
+                    <label>กลุ่มเรียน *</label>
+                    <input type="text" id="reg-classGroup" placeholder="เช่น ม.6/1, ม.5/2">
+                </div>
+                <div class="field">
+                    <label class="text-center block">เลือก Avatar</label>
+                    <div class="avatar-grid" id="register-avatar-selector">
+                        <div onclick="selectRegisterAvatar('🧙‍♂️')" class="reg-avatar-option is-selected" data-val="🧙‍♂️">🧙‍♂️</div>
+                        <div onclick="selectRegisterAvatar('🛡️')" class="reg-avatar-option" data-val="🛡️">🛡️</div>
+                        <div onclick="selectRegisterAvatar('⚔️')" class="reg-avatar-option" data-val="⚔️">⚔️</div>
+                        <div onclick="selectRegisterAvatar('🔮')" class="reg-avatar-option" data-val="🔮">🔮</div>
+                    </div>
+                </div>
+                <p id="register-status" class="hidden text-[10px] font-bold mt-2 text-center"></p>
+                <button id="register-btn" onclick="handleRegister()" class="btn green block mt-2">ลงทะเบียน</button>
+            </div>
+
+            <!-- Tabs JS -->
+            <script>
+                function switchAuthTab(tab) {
+                    const loginForm = document.getElementById('login-form');
+                    const regForm = document.getElementById('register-form');
+                    const tabLogin = document.getElementById('tab-login');
+                    const tabReg = document.getElementById('tab-register');
+
+                    if (tab === 'login') {
+                        loginForm.classList.remove('hidden');
+                        regForm.classList.add('hidden');
+                        tabLogin.className = 'auth-tab active';
+                        tabReg.className = 'auth-tab';
+                    } else {
+                        loginForm.classList.add('hidden');
+                        regForm.classList.remove('hidden');
+                        tabLogin.className = 'auth-tab';
+                        tabReg.className = 'auth-tab active cyan';
+                    }
+                }
+
+                function selectRegisterAvatar(emoji) {
+                    currentUser.avatar = emoji;
+                    document.querySelectorAll('.reg-avatar-option').forEach(el => {
+                        el.classList.toggle('is-selected', el.dataset.val === emoji);
+                    });
+                }
+            </script>
+        </div>
+    </div>
+
+    <!-- Armory (Inventory) Modal -->
+    <div id="equipment-modal" class="hidden modal-bg">
+        <div class="modal-card parchment wide">
+            <div class="modal-head">
+                <div>
+                    <h2 class="modal-title display-font">ARMORY</h2>
+                    <p class="modal-sub">คลังอาวุธและไอเทมของท่าน</p>
+                </div>
+                <button onclick="toggleEquipment(false)" class="icon-btn" aria-label="ปิด"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="armory-top">
+                <div id="large-avatar" class="armory-avatar">🧙‍♂️</div>
+                <div class="min-w-0">
+                    <h3 id="char-name">Name</h3>
+                    <p id="char-rank">Novice</p>
+                </div>
+            </div>
+
+            <div class="inv-cols">
+                <div id="inventory-left"></div>
+                <div id="inventory-right"></div>
+            </div>
+
+            <div class="mt-4">
+                <div class="flex justify-between items-end mb-1">
+                    <span class="eyebrow">Honor Progress</span>
+                    <span class="text-xs font-bold" id="progress-percent" style="color:var(--cyan)">0%</span>
+                </div>
+                <div class="progress-track"><div id="progress-bar-fill" style="width:0%"></div></div>
+            </div>
+
+            <div id="skill-tree" class="skill-path"></div>
+
+            <button onclick="toggleEquipment(false)" class="btn block mt-4">กลับสู่ภารกิจ</button>
+        </div>
+    </div>
+
+    <!-- Main App UI -->
+    <div id="app" class="hidden">
+        <header class="app-header">
+            <button onclick="toggleSidebar(true)" class="icon-btn md-hidden" aria-label="เมนูบทเรียน"><i class="fas fa-bars"></i></button>
+            <div class="brand">
+                <div class="brand-mark"><i class="fab fa-python"></i></div>
+                <div class="brand-text">
+                    <h1>PYTHON <span>QUEST</span></h1>
+                    <p>Code Adventure</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="xp-pill"><i class="fas fa-bolt"></i><span id="display-score">0</span><small>XP</small></div>
+                <button onclick="showLeaderboard()" class="icon-btn gold only-desktop" aria-label="อันดับ"><i class="fas fa-trophy"></i></button>
+                <button onclick="handleSignOut()" class="icon-btn danger only-desktop" aria-label="ออกจากระบบ"><i class="fas fa-sign-out-alt"></i></button>
+                <button onclick="toggleEquipment(true)" class="profile-chip" aria-label="โปรไฟล์">
+                    <span id="display-avatar" class="profile-avatar">🧙‍♂️</span>
+                    <span class="profile-meta">
+                        <span id="display-name">Guest</span>
+                        <span id="display-rank">Novice</span>
+                    </span>
+                </button>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <aside id="sidebar" class="sidebar">
+                <div class="sidebar-head">
+                    <div>
+                        <p class="eyebrow">Journey Map</p>
+                        <p class="sidebar-title">เส้นทางการผจญภัย</p>
+                    </div>
+                    <button onclick="toggleSidebar(false)" class="icon-btn md-hidden" aria-label="ปิดเมนู"><i class="fas fa-times"></i></button>
+                </div>
+                <nav id="lesson-menu" class="lesson-menu scroll-thin"></nav>
+                <div class="sidebar-actions only-mobile">
+                    <button onclick="showLeaderboard()" class="btn ghost"><i class="fas fa-trophy" style="color:var(--gold)"></i> อันดับ</button>
+                    <button onclick="handleSignOut()" class="btn ghost"><i class="fas fa-sign-out-alt" style="color:#fca5a5"></i> ออก</button>
+                </div>
+                <div class="equipment-box">
+                    <div class="equipment-head">
+                        <span class="eyebrow">Equipment</span>
+                        <span id="mini-progress">0/12</span>
+                    </div>
+                    <div id="equipment-preview" class="equipment-grid"></div>
+                </div>
+            </aside>
+            <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+            <main id="main-scroll" class="scroll-thin">
+                <div class="content">
+                    <section class="hero" id="section-lesson">
+                        <div class="hero-text">
+                            <span class="chip"><i class="fas fa-map-marker-alt"></i><span id="lesson-tag">Quest 01</span></span>
+                            <h2 id="lesson-title">บทเรียน</h2>
+                            <p class="hero-desc" id="lesson-desc">รายละเอียดภารกิจ</p>
+                        </div>
+                        <div class="reward-card">
+                            <p class="eyebrow">Quest Reward</p>
+                            <div class="reward-body">
+                                <div id="reward-icon" class="reward-icon">🧭</div>
+                                <div class="overflow-hidden">
+                                    <p class="reward-label">New Item</p>
+                                    <p id="reward-name" class="reward-name truncate">ไอเทม</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <nav class="step-bar" aria-label="หน้าของบทเรียน">
+                        <button class="step-btn active" data-step="1" onclick="goStep(1)"><span class="step-num">1</span><span>ความรู้</span></button>
+                        <button class="step-btn" data-step="2" onclick="goStep(2)"><span class="step-num">2</span><span>วิดีโอ</span></button>
+                        <button class="step-btn" data-step="3" onclick="goStep(3)"><span class="step-num">3</span><span>ฝึกโค้ด</span></button>
+                        <button class="step-btn" data-step="4" onclick="goStep(4)"><span class="step-num">4</span><span>ทดสอบ</span></button>
+                    </nav>
+
+                    <div class="step-pane active" data-step="1">
+                        <section class="panel">
+                            <div class="panel-head">
+                                <div class="panel-icon"><i class="fas fa-scroll"></i></div>
+                                <div>
+                                    <h3>ม้วนคัมภีร์ความรู้</h3>
+                                    <p class="panel-sub">Quest Scrolls</p>
+                                </div>
+                            </div>
+                            <div id="lesson-text" class="lesson-text"></div>
+                            <div id="doc-embed" class="doc-embed hidden">
+                                <div class="doc-embed-head">
+                                    <button type="button" id="doc-embed-toggle" class="doc-embed-toggle" onclick="toggleDocEmbed()" aria-expanded="false" aria-controls="doc-embed-body">
+                                        <div class="doc-icon"><i class="fas fa-scroll"></i></div>
+                                        <div class="min-w-0">
+                                            <p class="doc-eyebrow">Quest Scrolls &bull; PDF</p>
+                                            <p class="doc-title" id="doc-embed-title">เอกสารความรู้</p>
+                                        </div>
+                                        <i class="fas fa-chevron-down doc-chevron"></i>
+                                    </button>
+                                </div>
+                                <div id="doc-embed-body" class="doc-embed-frame hidden">
+                                    <iframe id="doc-embed-frame" src="about:blank" title="เอกสารความรู้ประจำบท"></iframe>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="step-pane" data-step="2">
+                        <div class="video-frame">
+                            <iframe id="lesson-video" src="" title="บทเรียนวิดีโอ" allowfullscreen></iframe>
+                        </div>
+                    </div>
+
+                    <div class="step-pane" data-step="3">
+                        <div id="forge-section" style="display:flex;flex-direction:column;gap:14px">
+                            <div class="forge">
+                                <div class="forge-head">
+                                    <div class="forge-file"><i class="fas fa-circle"></i><span class="code-font">the-forge.py</span></div>
+                                    <div class="forge-actions">
+                                        <button onclick="askAI('explain')" class="btn cyan">
+                                            <i class="fas fa-wand-magic-sparkles"></i>
+                                            <span class="btn-long">AI Mentor</span><span class="btn-short">AI Mentor</span>
+                                        </button>
+                                        <button onclick="runCode()" class="btn">
+                                            <i class="fas fa-play"></i>
+                                            <span class="btn-long">Run Code</span><span class="btn-short">Run</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <textarea id="code-editor" spellcheck="false"></textarea>
+                                <div class="console-head">
+                                    <span class="forge-file text-[10px] font-bold uppercase tracking-widest" style="color:var(--muted)">Forge Output</span>
+                                    <button id="ai-fix-btn" onclick="askAI('fix')" class="mini-btn hidden">Fix with AI Mentor</button>
+                                </div>
+                                <pre id="console-output">Ready to Forge...</pre>
+                            </div>
+
+                            <div id="ai-panel" class="hidden sage-panel">
+                                <div class="sage-head">
+                                    <div class="sage-avatar"><i class="fas fa-robot"></i></div>
+                                    <div>
+                                        <h4>AI Mentor</h4>
+                                        <p>คำแนะนำการเขียนโค้ดจาก AI</p>
+                                    </div>
+                                </div>
+                                <div id="ai-response"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-pane" data-step="4">
+                        <div id="pretest-section">
+                            <div class="test-banner pre">
+                                <div class="tb-top">
+                                    <div class="tb-icon"><i class="fas fa-clipboard-list"></i></div>
+                                    <div>
+                                        <h3>แบบทดสอบก่อนเรียน</h3>
+                                        <p>Pre-test &bull; บทที่ <span id="pretest-num">1</span></p>
+                                    </div>
+                                </div>
+                                <a id="pretest-link" href="pretest/pretest1.html" target="_blank" class="btn">
+                                    <span>เริ่มทำแบบทดสอบ</span><i class="fas fa-external-link-alt text-[10px]"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="quiz-card" class="hidden quiz-card">
+                            <div class="quiz-head">
+                                <h3>บททดสอบฝีมือ ⚔️</h3>
+                                <div class="quiz-phase">Phase <span id="quiz-current-num">1</span>/3</div>
+                            </div>
+                            <p id="quiz-question"></p>
+                            <div id="quiz-options"></div>
+                            <div class="progress-track"><div id="quiz-progress-bar" style="width:0%"></div></div>
+                        </div>
+
+                        <div id="posttest-section">
+                            <div class="test-banner post">
+                                <div class="tb-top">
+                                    <div class="tb-icon"><i class="fas fa-clipboard-check"></i></div>
+                                    <div>
+                                        <h3>แบบทดสอบหลังเรียน</h3>
+                                        <p>Post-test &bull; บทที่ <span id="posttest-num">1</span></p>
+                                    </div>
+                                </div>
+                                <a id="posttest-link" href="posttest/posttest1.html" target="_blank" rel="opener" class="btn" onclick="notePosttestOpened()">
+                                    <span>เริ่มทำแบบทดสอบ</span><i class="fas fa-external-link-alt text-[10px]"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="badge-card" class="badge-card locked hidden">
+                            <div class="badge-top">
+                                <div class="badge-medal" id="badge-medal">🏅</div>
+                                <div class="min-w-0">
+                                    <p class="eyebrow">Lesson Badge</p>
+                                    <p class="badge-name" id="badge-name">Badge ประจำบท</p>
+                                    <p class="badge-status" id="badge-status">ทำแบบทดสอบหลังเรียนให้เสร็จก่อน</p>
+                                </div>
+                            </div>
+                            <button id="badge-btn" class="btn gold" onclick="claimBadge()" disabled>รับ Badge</button>
+                            <button class="badge-refresh" onclick="refreshBadgeState()"><i class="fas fa-sync"></i> ตรวจผลอีกครั้ง</button>
+                        </div>
+                    </div>
+
+                    <div class="step-nav">
+                        <button id="step-prev" class="btn ghost" onclick="prevStep()"><i class="fas fa-arrow-left"></i> ก่อนหน้า</button>
+                        <span id="step-count" class="step-count">ส่วนที่ 1 จาก 4</span>
+                        <button id="step-next" class="btn" onclick="nextStep()">ถัดไป <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <nav class="bottom-nav">
+            <button id="tab-map" onclick="toggleSidebar(true)"><i class="fas fa-map"></i><span>แผนที่</span></button>
+            <button id="tab-forge" onclick="focusForge()"><i class="fas fa-code"></i><span>Forge</span></button>
+            <button id="tab-armory" onclick="toggleEquipment(true)"><i class="fas fa-shield-alt"></i><span>คลัง</span></button>
+            <button id="tab-rank" onclick="showLeaderboard()"><i class="fas fa-trophy"></i><span>อันดับ</span></button>
+            <button id="tab-sage" onclick="focusSage()"><i class="fas fa-robot"></i><span>Cypher</span></button>
+        </nav>
+    </div>
+
+    <script>
+      //  const apiKey = "AIzaSyAocPCey-phtl_WFcr14_A6zQz89bg1r4E";
+        const apiKey = "AIzaSyD3r1OrblEAvLQYv3Ito58nnpytlnX2a28";
+
+        let currentUser = { uid: null, username: '', password: '', studentId: '', fullName: '', classGroup: '', avatar: '🧙‍♂️', score: 0, rank: 'Novice', completed: [], inventory: [], badges: [] };
+        let currentIdx = 0; let quizIdx = 0; let pyodide = null;
+        let currentDocUrl = ''; let currentDocTitle = 'เอกสารความรู้';
+        let currentStep = 1; const STEP_COUNT = 4;
+        let isAdmin = false;
+        let lessons = [];
+
+        async function loadLessons() {
+            const promises = [];
+            for (let i = 1; i <= 12; i++) {
+                const num = String(i).padStart(2, '0');
+                promises.push(
+                    fetch(`lessons/lesson${num}.json`)
+                        .then(res => res.json())
+                        .catch(err => {
+                            console.warn(`Failed to load lesson${num}.json:`, err);
+                            return null;
+                        })
+                );
+            }
+            const loaded = await Promise.all(promises);
+            const valid = loaded.filter(l => l !== null);
+            valid.sort((a, b) => a.id - b.id);
+            lessons.push(...valid);
+        }
+
+        // --- Storage & Sync Logic ---
+
+        function saveLocalData() {
+            localStorage.setItem('knight_fantasy_save', JSON.stringify(currentUser));
+        }
+
+        function loadLocalData() {
+            const saved = localStorage.getItem('knight_fantasy_save');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    currentUser = { ...currentUser, ...data };
+                    return true;
+                } catch (e) { console.error("Local load failed", e); }
+            }
+            return false;
+        }
+
+        async function syncToFirebase() {
+            if (!currentUser.uid || !window.db || !currentUser.studentId) return;
+            try {
+                await window.db.collection('artifacts').doc(window.appId).collection('public').doc('data').collection('knights').doc(currentUser.uid).set({
+                    uid: currentUser.uid,
+                    username: currentUser.username,
+                    studentId: currentUser.studentId,
+                    fullName: currentUser.fullName,
+                    classGroup: currentUser.classGroup,
+                    name: currentUser.fullName,
+                    avatar: currentUser.avatar,
+                    score: currentUser.score,
+                    rank: currentUser.rank,
+                    completed: currentUser.completed,
+                    inventory: currentUser.inventory,
+                    badges: currentUser.badges || [],
+                    updatedAt: new Date()
+                }, { merge: true });
+            } catch (e) { console.error("Firebase sync failed:", e); }
+        }
+
+        // --- Admin Functions ---
+
+        function openAdminAuth() {
+            if (isAdmin) {
+                isAdmin = false;
+                document.getElementById('admin-icon').className = 'fas fa-lock text-xs';
+                showLeaderboard();
+                return;
+            }
+            document.getElementById('admin-auth-modal').classList.remove('hidden');
+        }
+
+        function checkAdminPassword() {
+            const input = document.getElementById('admin-pass-input');
+            if (input.value === "admin") {
+                isAdmin = true;
+                document.getElementById('admin-icon').className = 'fas fa-unlock text-xs';
+                document.getElementById('admin-icon').style.color = 'var(--cyan)';
+                document.getElementById('admin-auth-modal').classList.add('hidden');
+                input.value = "";
+                showLeaderboard();
+            } else {
+                input.style.borderColor = 'var(--red)';
+                setTimeout(() => input.style.borderColor = '', 1000);
+            }
+        }
+
+        async function deleteKnight(uid, name) {
+            const confirmMsg = `ท่านแน่ใจหรือไม่ว่าต้องการเนรเทศอัศวิน "${name}" ออกจากอาณาจักร?`;
+            if (!confirm(confirmMsg)) return;
+
+            try {
+                await window.db.collection('artifacts').doc(window.appId).collection('public').doc('data').collection('knights').doc(uid).delete();
+            } catch (e) { console.error("Delete failed", e); }
+        }
+
+        async function editKnightXP(uid, name, currentScore) {
+            const newXP = prompt(`ระบุคะแนน XP ใหม่สำหรับอัศวิน ${name}:`, currentScore);
+            if (newXP === null || isNaN(newXP)) return;
+
+            try {
+                const score = parseInt(newXP);
+                let rank = "Novice";
+                if (score >= 3000) rank = "Knight Legend 👑";
+                else if (score >= 2000) rank = "Grand Knight 🔮";
+                else if (score >= 1000) rank = "Knight 🧙";
+                else if (score >= 500) rank = "Squire 🛡️";
+
+                await window.db.collection('artifacts').doc(window.appId).collection('public').doc('data').collection('knights').doc(uid).update({
+                    score: score,
+                    rank: rank
+                });
+            } catch (e) { console.error("Update failed", e); }
+        }
+
+        // --- UI & Application Logic ---
+
+        async function showLeaderboard() {
+            const modal = document.getElementById('leaderboard-modal');
+            const listEl = document.getElementById('leaderboard-list');
+            modal.classList.remove('hidden');
+            listEl.innerHTML = '<p class="text-center text-xs py-6" style="color:var(--muted)">กำลังอ่านทำเนียบอัศวิน...</p>';
+
+            if (currentUser.studentId) await syncToFirebase();
+
+            try {
+                if (!window.db) throw new Error('Firebase not ready');
+                const knightsRef = window.db.collection('artifacts').doc(window.appId).collection('public').doc('data').collection('knights');
+                const snapshot = await knightsRef.limit(50).get();
+
+                const knights = [];
+                snapshot.forEach(doc => knights.push(doc.data()));
+                knights.sort((a, b) => (b.score || 0) - (a.score || 0));
+
+                if (knights.length === 0) {
+                    listEl.innerHTML = '<p class="text-center text-xs py-6" style="color:var(--muted)">ยังไม่มีอัศวินเข้าร่วมอาณาจักร</p>';
+                    return;
+                }
+
+                listEl.innerHTML = knights.map((k, i) => `
+                    <div class="lb-row ${k.uid === currentUser.uid ? 'me' : ''}">
+                        <span class="lb-rank">${i + 1}</span>
+                        <div class="lb-avatar">${k.avatar || '⚔️'}</div>
+                        <div class="lb-info">
+                            <p class="lb-name">${k.fullName || k.name || 'Unknown'}</p>
+                            <p class="lb-meta">${k.classGroup || ''} ${k.rank || 'Novice'}</p>
+                        </div>
+                        <div class="lb-score ${isAdmin ? 'hidden' : ''}">${(k.score || 0).toLocaleString()} XP</div>
+                        ${isAdmin ? `
+                        <div class="lb-actions">
+                            <button class="edit" onclick="editKnightXP('${k.uid}', '${k.fullName || k.name || 'Unknown'}', ${k.score})"><i class="fas fa-edit"></i></button>
+                            <button class="del" onclick="deleteKnight('${k.uid}', '${k.fullName || k.name || 'Unknown'}')"><i class="fas fa-trash"></i></button>
+                        </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Leaderboard error:', err);
+                if (currentUser.studentId) {
+                    listEl.innerHTML = `
+                        <div class="lb-row me">
+                            <span class="lb-rank">1</span>
+                            <div class="lb-avatar">${currentUser.avatar}</div>
+                            <div class="lb-info">
+                                <p class="lb-name">${currentUser.fullName}</p>
+                                <p class="lb-meta">${currentUser.studentId} ${currentUser.rank}</p>
+                            </div>
+                            <div class="lb-score">${currentUser.score} XP</div>
+                        </div>
+                        <p class="text-center text-[10px] mt-3" style="color:var(--muted)">* ไม่สามารถเชื่อมต่อฐานข้อมูล แสดงเฉพาะข้อมูลในเครื่อง</p>`;
+                } else {
+                    listEl.innerHTML = '<p class="text-center text-xs py-6" style="color:#fca5a5">ไม่สามารถเข้าถึงฐานข้อมูลได้</p>';
+                }
+            }
+        }
+
+        async function handleSignOut() {
+            document.getElementById('signout-modal').classList.remove('hidden');
+        }
+
+        async function confirmSignOut() {
+            const l = document.getElementById('loader');
+            l.style.display = 'flex';
+            try {
+                localStorage.removeItem('knight_fantasy_save');
+                currentUser = { uid: null, username: '', password: '', studentId: '', fullName: '', classGroup: '', avatar: '🧙‍♂️', score: 0, rank: 'Novice', completed: [], inventory: [] };
+                if (window.auth && window.firebaseAuthUtils) await window.firebaseAuthUtils.signOut(window.auth);
+                window.location.reload();
+            } catch (err) { l.style.display = 'none'; }
+        }
+
+        async function handleLogin() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            if (!username || !password) {
+                alert('กรุณากรอกรหัสนักศึกษาและรหัสผ่าน');
+                return;
+            }
+
+            const status = document.getElementById('login-status');
+            const btn = document.getElementById('start-btn');
+            status.classList.remove('hidden');
+            status.innerText = 'กำลังตรวจสอบข้อมูล...';
+            btn.disabled = true;
+
+            currentUser.username = username;
+            currentUser.password = password;
+
+            try {
+                if (window.db) {
+                    const knightsRef = window.db.collection('artifacts').doc(window.appId).collection('public').doc('data').collection('knights');
+                    const snapshot = await knightsRef.get();
+
+                    let foundData = null;
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        if ((data.username === username || data.studentId === username) && data.password === password) {
+                            foundData = data;
+                        }
+                    });
+
+                    if (foundData) {
+                        currentUser = { ...currentUser, ...foundData, uid: window.auth?.currentUser?.uid || foundData.uid, username: username };
+                        status.innerText = 'เข้าสู่ระบบสำเร็จ!';
+                    } else {
+                        status.classList.add('hidden');
+                        btn.disabled = false;
+                        alert('ไม่พบบัญชีผู้ใช้นี้ หรือรหัสผ่านไม่ถูกต้อง\n\nหากยังไม่เคยลงทะเบียน กรุณากดปุ่ม "ลงทะเบียน"');
+                        return;
+                    }
+                } else {
+                    console.warn("Firebase not available");
+                    status.innerText = 'เข้าสู่ระบบในโหมดออฟไลน์';
+                }
+
+                saveLocalData();
+                document.getElementById('login-modal').classList.add('hidden');
+                document.getElementById('app').classList.remove('hidden');
+                loadLesson(0);
+            } catch (e) {
+                console.warn("Login search failed:", e);
+                status.innerText = 'เกิดข้อผิดพลาด - ลองอีกครั้ง';
+                btn.disabled = false;
+            }
+        }
+
+        async function handleRegister() {
+            const studentId = document.getElementById('reg-studentId').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const passwordConfirm = document.getElementById('reg-password-confirm').value;
+            const fullName = document.getElementById('reg-fullName').value.trim();
+            const classGroup = document.getElementById('reg-classGroup').value;
+            const status = document.getElementById('register-status');
+            const btn = document.getElementById('register-btn');
+
+            if (!studentId || !password || !fullName || !classGroup) {
+                status.className = 'text-[10px] font-bold mt-2 text-center';
+                status.style.color = '#fca5a5';
+                status.innerText = 'กรุณากรอกข้อมูลให้ครบทุกช่อง';
+                status.classList.remove('hidden');
+                return;
+            }
+
+            if (password.length < 4) {
+                status.className = 'text-[10px] font-bold mt-2 text-center';
+                status.style.color = '#fca5a5';
+                status.innerText = 'รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร';
+                status.classList.remove('hidden');
+                return;
+            }
+
+            if (password !== passwordConfirm) {
+                status.className = 'text-[10px] font-bold mt-2 text-center';
+                status.style.color = '#fca5a5';
+                status.innerText = 'รหัสผ่านยืนยันไม่ตรงกัน';
+                status.classList.remove('hidden');
+                return;
+            }
+
+            status.className = 'text-[10px] font-bold mt-2 text-center animate-pulse';
+            status.style.color = 'var(--cyan)';
+            status.innerText = 'กำลังลงทะเบียน...';
+            status.classList.remove('hidden');
+            btn.disabled = true;
+
+            currentUser.username = studentId;
+            currentUser.password = password;
+            currentUser.studentId = studentId;
+            currentUser.fullName = fullName;
+            currentUser.classGroup = classGroup;
+            currentUser.name = fullName;
+
+            try {
+                if (window.db) {
+                    const knightsRef = window.db.collection('artifacts').doc(window.appId).collection('public').doc('data').collection('knights');
+                    const snapshot = await knightsRef.get();
+
+                    let existingUser = null;
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        if (data.username === studentId || data.studentId === studentId) {
+                            existingUser = data;
+                        }
+                    });
+
+                    if (existingUser) {
+                        status.className = 'text-[10px] font-bold mt-2 text-center';
+                        status.style.color = '#fca5a5';
+                        status.innerText = 'รหัสนักศึกษานี้ลงทะเบียนแล้ว';
+                        btn.disabled = false;
+                        return;
+                    }
+
+                    const newUid = 'student_' + studentId;
+                    await knightsRef.doc(newUid).set({
+                        uid: newUid,
+                        username: studentId,
+                        password: password,
+                        studentId: studentId,
+                        fullName: fullName,
+                        classGroup: classGroup,
+                        name: fullName,
+                        avatar: currentUser.avatar,
+                        score: 0,
+                        rank: 'Novice',
+                        completed: [],
+                        inventory: [],
+                        createdAt: new Date(),
+                        updatedAt: new Date()
+                    });
+
+                    currentUser.uid = newUid;
+                    status.className = 'text-[10px] font-bold mt-2 text-center';
+                    status.style.color = '#6ee7b7';
+                    status.innerText = 'ลงทะเบียนสำเร็จ! กำลังเข้าสู่ระบบ...';
+
+                    setTimeout(() => {
+                        saveLocalData();
+                        document.getElementById('login-modal').classList.add('hidden');
+                        document.getElementById('app').classList.remove('hidden');
+                        loadLesson(0);
+                    }, 1000);
+                } else {
+                    status.className = 'text-[10px] font-bold mt-2 text-center';
+                    status.style.color = '#fca5a5';
+                    status.innerText = 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error("Register failed:", e);
+                status.className = 'text-[10px] font-bold mt-2 text-center';
+                status.style.color = '#fca5a5';
+                status.innerText = 'เกิดข้อผิดพลาด: ' + e.message;
+                btn.disabled = false;
+            }
+        }
+
+        window.onload = async () => {
+            const l = document.getElementById('loader');
+            const loaderText = document.getElementById('loader-text');
+            const loaderSubtext = document.getElementById('loader-subtext');
+
+            // ตั้ง timeout ป้องกัน Loader ค้าง
+            const timeoutId = setTimeout(() => {
+                console.warn("Loader timeout - forcing hide");
+                l.style.display = 'none';
+            }, 5000);
+
+            try {
+                await loadLessons();
+                clearTimeout(timeoutId);
+            } catch (err) {
+                console.error("loadLessons error:", err);
+                clearTimeout(timeoutId);
+            }
+
+            const hasLocal = loadLocalData();
+            l.style.display = 'none';
+
+            if (hasLocal && currentUser.username) {
+                updateUI();
+                document.getElementById('login-modal').classList.add('hidden');
+                document.getElementById('app').classList.remove('hidden');
+                loadLesson(0);
+            }
+
+            // โหลด Pyodide และ Firebase แบบ background (ไม่บล็อก UI)
+            (async () => {
+                try {
+                    pyodide = await loadPyodide();
+                    const { signInAnonymously, signInWithCustomToken, onAuthStateChanged } = window.firebaseAuthUtils || {};
+
+                    if (!signInAnonymously) {
+                        console.warn("Firebase utils not available");
+                        return;
+                    }
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(window.auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(window.auth);
+                    }
+
+                    onAuthStateChanged(window.auth, (user) => {
+                        if (user) {
+                            currentUser.uid = user.uid;
+                            saveLocalData();
+                        }
+                    });
+                } catch (err) {
+                    console.warn("Firebase/Pyodide load failed:", err.message);
+                }
+            })();
+        };
+
+        // --- Mobile drawer + navigation helpers ---
+        function toggleSidebar(show) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (!sidebar || !backdrop) return;
+            const willShow = typeof show === 'boolean' ? show : !sidebar.classList.contains('open');
+            sidebar.classList.toggle('open', willShow);
+            backdrop.classList.toggle('show', willShow);
+            setActiveNav(willShow ? 'map' : null);
+        }
+
+        function setActiveNav(name) {
+            ['map', 'forge', 'armory', 'rank', 'sage'].forEach(key => {
+                const el = document.getElementById('tab-' + key);
+                if (el) el.classList.toggle('active', key === name);
+            });
+        }
+
+        function goStep(n, scroll = true) {
+            const target = Math.min(STEP_COUNT, Math.max(1, Number(n) || 1));
+            currentStep = target;
+            document.querySelectorAll('.step-pane').forEach(pane => {
+                pane.classList.toggle('active', Number(pane.dataset.step) === target);
+            });
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                const step = Number(btn.dataset.step);
+                btn.classList.toggle('active', step === target);
+                btn.classList.toggle('done', step < target);
+            });
+            const prev = document.getElementById('step-prev');
+            const next = document.getElementById('step-next');
+            if (prev) prev.disabled = target === 1;
+            if (next) next.disabled = target === STEP_COUNT;
+            const count = document.getElementById('step-count');
+            if (count) count.innerText = `ส่วนที่ ${target} จาก ${STEP_COUNT}`;
+            const drawerOpen = document.getElementById('sidebar')?.classList.contains('open');
+            if (!drawerOpen) setActiveNav(target === 3 ? 'forge' : null);
+            if (target === 4) refreshBadgeState();
+            if (scroll) {
+                const main = document.getElementById('main-scroll');
+                if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function nextStep() { goStep(currentStep + 1); }
+        function prevStep() { goStep(currentStep - 1); }
+
+        function focusForge() {
+            setActiveNav('forge');
+            goStep(3, false);
+            const main = document.getElementById('main-scroll');
+            const section = document.getElementById('forge-section');
+            if (main && section) main.scrollTo({ top: section.offsetTop - 70, behavior: 'smooth' });
+            setTimeout(() => document.getElementById('code-editor')?.focus(), 350);
+        }
+
+        function focusSage() {
+            setActiveNav('sage');
+            goStep(3, false);
+            askAI('explain');
+        }
+
+        function selectAvatar(emoji) {
+            currentUser.avatar = emoji;
+            document.querySelectorAll('.avatar-option').forEach(el => {
+                el.classList.toggle('is-selected', el.dataset.val === emoji);
+            });
+        }
+
+        function toggleEquipment(show) {
+            const modal = document.getElementById('equipment-modal');
+            modal.classList.toggle('hidden', !show);
+            setActiveNav(show ? 'armory' : null);
+            if (show) {
+                document.getElementById('char-name').innerText = currentUser.fullName;
+                document.getElementById('char-rank').innerText = (currentUser.studentId || '') + ' • ' + (currentUser.classGroup || '') + ' • ' + (currentUser.rank || 'Novice');
+                document.getElementById('large-avatar').innerText = currentUser.avatar;
+                const left = document.getElementById('inventory-left');
+                const right = document.getElementById('inventory-right');
+                left.innerHTML = ''; right.innerHTML = '';
+                lessons.forEach((l, i) => {
+                    const owned = currentUser.inventory.includes(l.id);
+                    const html = `<div class="slot-row">
+                        <div class="slot ${owned ? 'active' : ''}">${owned ? `<span>${l.itemIcon}</span>` : '<i class="fas fa-lock slot-lock"></i>'}</div>
+                        <div class="min-w-0">
+                            <p class="slot-name">${owned ? l.itemName : 'ล็อกอยู่'}</p>
+                            <p class="slot-tag">บทที่ ${String(l.id).padStart(2, '0')}</p>
+                        </div>
+                    </div>`;
+                    if (i < 6) left.innerHTML += html; else right.innerHTML += html;
+                });
+                const pct = Math.round((currentUser.inventory.length / lessons.length) * 100);
+                document.getElementById('progress-percent').innerText = pct + "%";
+                document.getElementById('progress-bar-fill').style.width = pct + "%";
+                renderSkillTree();
+            }
+        }
+
+        function renderSkillTree() {
+            const wrap = document.getElementById('skill-tree');
+            if (!wrap || !lessons.length) { if (wrap) wrap.innerHTML = ''; return; }
+            const total = lessons.length;
+            const nextIdx = lessons.findIndex(l => !currentUser.completed.includes(l.id));
+            const stages = [
+                { name: 'ขั้นที่ 1 · ปฐมบท', from: 0, to: 4 },
+                { name: 'ขั้นที่ 2 · ฝึกฝน', from: 4, to: 8 },
+                { name: 'ขั้นที่ 3 · ประยุกต์', from: 8, to: 12 }
+            ];
+            let html = `<div class="path-head">
+                <div>
+                    <p class="eyebrow">Learning Path</p>
+                    <p class="path-title">ผังลำดับการเรียนรู้</p>
+                </div>
+                <span class="path-count">${currentUser.completed.length}/${total} บท</span>
+            </div>`;
+            stages.forEach(st => {
+                const items = lessons.slice(st.from, st.to);
+                if (!items.length) return;
+                html += `<div class="path-stage"><p class="path-stage-title">${st.name}</p><div class="path-list">`;
+                items.forEach(l => {
+                    const i = lessons.indexOf(l);
+                    const done = currentUser.completed.includes(l.id);
+                    const current = i === nextIdx;
+                    const state = done ? 'done' : (current ? 'current' : 'locked');
+                    const label = done ? 'ผ่านแล้ว' : (current ? 'กำลังเรียน' : 'ยังไม่เริ่ม');
+                    const hasBadge = (currentUser.badges || []).includes(l.id);
+                    html += `<button class="path-item ${state}" onclick="jumpToLesson(${i})" title="${l.title}">
+                        <span class="path-node">${done ? '<i class="fas fa-check"></i>' : String(l.id).padStart(2, '0')}</span>
+                        <span class="path-body">
+                            <span class="path-name">${l.title}</span>
+                            <span class="path-meta">${l.tag} • ${label} • ${l.itemIcon} ${l.itemName}${hasBadge ? ' • 🏅 Badge' : ''}</span>
+                        </span>
+                    </button>`;
+                });
+                html += `</div></div>`;
+            });
+            wrap.innerHTML = html;
+        }
+
+        function jumpToLesson(idx) {
+            toggleEquipment(false);
+            loadLesson(idx);
+        }
+
+        // --- Lesson Badge: รับหลังทำ Post-test เสร็จ ---
+        let posttestResult = null;
+        const POSTTEST_OPENED_KEY = 'pq_posttest_opened';
+
+        function posttestOpenedList() {
+            try { return JSON.parse(localStorage.getItem(POSTTEST_OPENED_KEY) || '[]'); } catch (e) { return []; }
+        }
+
+        function notePosttestOpened() {
+            const l = lessons[currentIdx];
+            if (l) {
+                const list = posttestOpenedList();
+                if (!list.includes(l.id)) {
+                    list.push(l.id);
+                    localStorage.setItem(POSTTEST_OPENED_KEY, JSON.stringify(list));
+                }
+            }
+            document.getElementById('badge-card')?.classList.remove('hidden');
+            refreshBadgeState();
+        }
+
+        function badgeList() {
+            if (!Array.isArray(currentUser.badges)) currentUser.badges = [];
+            return currentUser.badges;
+        }
+
+        async function fetchPosttest(lessonId) {
+            if (!currentUser.studentId || !window.db || !window.appId) return null;
+            try {
+                const doc = await window.db.collection('artifacts').doc(window.appId)
+                    .collection('public').doc('data').collection('posttests')
+                    .doc(`${currentUser.studentId}_post${lessonId}`).get();
+                return doc.exists ? doc.data() : null;
+            } catch (e) {
+                console.warn('Post-test check failed:', e);
+                return null;
+            }
+        }
+
+        async function refreshBadgeState() {
+            const l = lessons[currentIdx];
+            const card = document.getElementById('badge-card');
+            const btn = document.getElementById('badge-btn');
+            if (!l || !card || !btn) return;
+            const lessonId = l.id;
+            posttestResult = null;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-award"></i> รับ Badge';
+            document.getElementById('badge-medal').innerText = l.itemIcon;
+            document.getElementById('badge-name').innerText = `Badge: ${l.title}`;
+
+            if (badgeList().includes(lessonId)) {
+                card.classList.remove('hidden');
+                card.classList.remove('locked');
+                card.classList.add('claimed');
+                document.getElementById('badge-status').innerText = 'ได้รับ Badge นี้แล้ว 🎉';
+                btn.innerHTML = '<i class="fas fa-check"></i> รับแล้ว';
+                return;
+            }
+
+            card.classList.add('locked');
+            card.classList.remove('claimed');
+            document.getElementById('badge-status').innerText = 'กำลังตรวจผลแบบทดสอบหลังเรียน...';
+
+            const res = await fetchPosttest(lessonId);
+            if (!lessons[currentIdx] || lessons[currentIdx].id !== lessonId) return;
+
+            if (!res && !posttestOpenedList().includes(lessonId)) {
+                card.classList.add('hidden');
+                return;
+            }
+            card.classList.remove('hidden');
+            card.classList.remove('locked');
+            btn.disabled = false;
+            posttestResult = res;
+
+            if (res) {
+                const scoreTxt = (res.score !== undefined) ? `ได้ ${res.score}/${res.total || 5} คะแนน` : 'ทำครบแล้ว';
+                document.getElementById('badge-status').innerText = `ทำแบบทดสอบหลังเรียนแล้ว • ${scoreTxt} — กดรับ Badge`;
+            } else {
+                document.getElementById('badge-status').innerText = 'เปิดแบบทดสอบหลังเรียนแล้ว • ถ้าทำเสร็จ กดรับ Badge ได้เลย';
+            }
+        }
+
+        async function claimBadge() {
+            const l = lessons[currentIdx];
+            if (!l || badgeList().includes(l.id)) return;
+            const btn = document.getElementById('badge-btn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังบันทึก...'; }
+            const res = posttestResult || await fetchPosttest(l.id);
+            if (!badgeList().includes(l.id)) badgeList().push(l.id);
+            saveLocalData();
+            syncToFirebase();
+            updateUI();
+            showBadgeModal(l, res);
+            refreshBadgeState();
+        }
+
+        function goNextLesson() {
+            if (currentIdx < lessons.length - 1) {
+                loadLesson(currentIdx + 1);
+                setActiveNav(null);
+            }
+        }
+
+        function showBadgeModal(l, res) {
+            const idx = lessons.findIndex(x => x.id === l.id);
+            const hasNext = idx >= 0 && idx < lessons.length - 1;
+            const scoreTxt = (res && res.score !== undefined) ? `Post-test ${res.score}/${res.total || 5} คะแนน` : 'Post-test ผ่านแล้ว';
+            const m = document.createElement('div');
+            m.className = 'modal-bg';
+            m.style.zIndex = '130';
+            m.innerHTML = `<div class="modal-card item-found">
+                <div class="big-icon">🏅</div>
+                <h2 class="modal-title display-font mb-1">BADGE UNLOCKED!</h2>
+                <p class="modal-sub mb-1">ท่านได้รับ Badge <span style="color:var(--gold);font-weight:800">"${l.title}"</span></p>
+                <p class="modal-sub mb-5">${scoreTxt}</p>
+                ${hasNext
+                    ? `<button onclick="this.closest('.modal-bg').remove(); goNextLesson()" class="btn gold block"><span>ไปบทถัดไป</span><i class="fas fa-arrow-right"></i></button>
+                       <button onclick="this.closest('.modal-bg').remove()" class="btn ghost block mt-2">อยู่บทนี้ต่อ</button>`
+                    : `<button onclick="this.closest('.modal-bg').remove()" class="btn block">จบเส้นทางแล้ว • รับทราบ</button>`}
+            </div>`;
+            document.body.appendChild(m);
+        }
+
+        function updateUI() {
+            document.getElementById('display-name').innerText = currentUser.fullName || 'Guest';
+            document.getElementById('display-score').innerText = currentUser.score;
+            document.getElementById('display-avatar').innerText = currentUser.avatar;
+            const rankText = currentUser.rank + (currentUser.classGroup ? ' • ' + currentUser.classGroup : '');
+            document.getElementById('display-rank').innerText = rankText;
+            const menu = document.getElementById('lesson-menu');
+            menu.innerHTML = lessons.map((l, i) => `
+                <button onclick="loadLesson(${i})" class="map-item ${i === currentIdx ? 'active' : ''}">
+                    <span class="map-num">${i + 1}</span>
+                    <span class="map-title">${l.title}</span>
+                    ${currentUser.completed.includes(l.id) ? '<i class="fas fa-check-circle map-done"></i>' : ''}
+                </button>`).join('');
+            document.getElementById('mini-progress').innerText = `${currentUser.inventory.length}/${lessons.length}`;
+            document.getElementById('equipment-preview').innerHTML = lessons.map(l => `
+                <div class="preview-slot ${currentUser.inventory.includes(l.id) ? '' : 'locked'}">${l.itemIcon}</div>
+            `).join('');
+        }
+
+        function loadLesson(idx) {
+            currentIdx = idx; quizIdx = 0; const l = lessons[idx];
+            document.getElementById('lesson-tag').innerText = l.tag;
+            document.getElementById('lesson-title').innerText = l.title;
+            document.getElementById('lesson-desc').innerText = l.desc;
+            currentDocUrl = l.docLink || '';
+            const embed = document.getElementById('doc-embed');
+            if (embed) {
+                if (currentDocUrl) {
+                    document.getElementById('doc-embed-title').innerText = `เอกสารความรู้: ${l.title}`;
+                    document.getElementById('doc-embed-frame').src = 'about:blank';
+                    toggleDocEmbed(false);
+                    embed.classList.remove('hidden');
+                } else {
+                    embed.classList.add('hidden');
+                    document.getElementById('doc-embed-frame').src = 'about:blank';
+                }
+            }
+            document.getElementById('lesson-text').innerHTML = l.text;
+            document.getElementById('lesson-video').src = l.video;
+            document.getElementById('code-editor').value = l.initCode;
+            document.getElementById('reward-name').innerText = l.itemName;
+            document.getElementById('reward-icon').innerText = l.itemIcon;
+            document.getElementById('ai-panel').classList.add('hidden');
+            const out = document.getElementById('console-output');
+            out.className = '';
+            out.innerText = "Ready to Forge...";
+            document.getElementById('ai-fix-btn').classList.add('hidden');
+
+            // Update pretest link
+            const lessonNum = l.id;
+            document.getElementById('pretest-num').innerText = lessonNum;
+            document.getElementById('pretest-link').href = `pretest/pretest${lessonNum}.html`;
+
+            // Update posttest link
+            document.getElementById('posttest-num').innerText = lessonNum;
+            document.getElementById('posttest-link').href = `posttest/posttest${lessonNum}.html`;
+
+            // Badge hidden until this lesson's post-test is opened or done
+            document.getElementById('badge-card')?.classList.add('hidden');
+
+            renderQuiz(); updateUI();
+            goStep(1, false);
+            if (window.innerWidth < 768) toggleSidebar(false);
+            const main = document.getElementById('main-scroll');
+            if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
+            setActiveNav(null);
+        }
+
+        function renderQuiz() {
+            const l = lessons[currentIdx]; const q = l.quizzes[quizIdx];
+            const card = document.getElementById('quiz-card');
+            card.classList.add('opacity-0');
+            setTimeout(() => {
+                document.getElementById('quiz-current-num').innerText = quizIdx + 1;
+                document.getElementById('quiz-question').innerText = q.q;
+                document.getElementById('quiz-options').innerHTML = q.options.map((opt, i) => `
+                    <button onclick="checkQuiz(${i})" class="quiz-opt">
+                        <span class="opt-key">${String.fromCharCode(65 + i)}</span>
+                        <span>${opt}</span>
+                    </button>`).join('');
+                document.getElementById('quiz-progress-bar').style.width = (quizIdx / 3 * 100) + "%";
+                card.classList.remove('opacity-0');
+            }, 300);
+        }
+
+        async function runCode() {
+            const out = document.getElementById('console-output');
+            out.innerText = "Forging energy...";
+            try {
+                await pyodide.runPythonAsync(`import sys, io; sys.stdout = io.StringIO()`);
+                await pyodide.runPythonAsync(document.getElementById('code-editor').value);
+                const res = await pyodide.runPythonAsync("sys.stdout.getvalue()");
+                out.innerText = res || "Forge Success!";
+                out.className = 'ok';
+                if (!currentUser.completed.includes(lessons[currentIdx].id)) grantPoints(10, "เริ่มฝึกฝน!");
+            } catch (err) {
+                out.innerText = err.message;
+                out.className = 'err';
+                document.getElementById('ai-fix-btn').classList.remove('hidden');
+            }
+        }
+
+        async function checkQuiz(choice) {
+            const l = lessons[currentIdx];
+            if (choice === l.quizzes[quizIdx].ans) {
+                grantPoints(50, "ถูกต้อง!");
+                if (quizIdx < 2) { quizIdx++; setTimeout(renderQuiz, 600); }
+                else if (!currentUser.completed.includes(l.id)) {
+                    currentUser.completed.push(l.id); currentUser.inventory.push(l.id);
+                    grantPoints(200, "สำเร็จภารกิจ!"); showItemModal(l);
+                }
+            } else {
+                const btns = document.getElementById('quiz-options').children;
+                btns[choice].classList.add('wrong');
+                setTimeout(() => btns[choice].classList.remove('wrong'), 1000);
+            }
+        }
+
+        function showItemModal(l) {
+            const m = document.createElement('div');
+            m.className = "modal-bg";
+            m.style.zIndex = '130';
+            m.innerHTML = `<div class="modal-card item-found">
+                <div class="big-icon">${l.itemIcon}</div>
+                <h2 class="modal-title display-font mb-1">ITEM FOUND!</h2>
+                <p class="modal-sub mb-5">ท่านได้รับ <span style="color:var(--cyan);font-weight:800">"${l.itemName}"</span></p>
+                <button onclick="this.closest('.modal-bg').remove(); toggleEquipment(true);" class="btn block">ดูในคลังอาวุธ</button>
+            </div>`;
+            document.body.appendChild(m);
+        }
+
+        async function grantPoints(pts, msg) {
+            currentUser.score += pts;
+            const ranks = [{ limit: 3000, name: "Knight Legend 👑" }, { limit: 2000, name: "Grand Knight 🔮" }, { limit: 1000, name: "Knight 🧙" }, { limit: 500, name: "Squire 🛡️" }, { limit: 0, name: "Novice" }];
+            currentUser.rank = ranks.find(r => currentUser.score >= r.limit).name;
+            updateUI(); saveLocalData();
+            const el = document.createElement('div');
+            el.className = "xp-toast";
+            el.innerHTML = `<i class="fas fa-bolt"></i><span>${msg} (+${pts} XP)</span>`;
+            document.body.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .4s'; setTimeout(() => el.remove(), 450); }, 2500);
+        }
+
+        async function askAI(type) {
+            const resArea = document.getElementById('ai-response');
+            document.getElementById('ai-panel').classList.remove('hidden');
+            resArea.innerText = "AI กำลังวิเคราะห์โค้ดของคุณ...";
+            const panel = document.getElementById('ai-panel');
+            setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+            const code = document.getElementById('code-editor').value;
+            const prompt = type === 'explain'
+                ? `อธิบายโค้ด Python นี้ว่าทำอะไรทีละส่วน:\n${code}`
+                : `โค้ดนี้รันแล้วเกิด error ลองหาสาเหตุและบอกวิธีแก้ทีละขั้น:\nError: ${document.getElementById('console-output').innerText}\nโค้ด: ${code}`;
+            resArea.innerHTML = mdToHtml(await callTyphoon(prompt));
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        // แสดงคำตอบ AI เป็น Markdown (ถ้าไลบรารีโหลดไม่ได้ จะแสดงเป็นข้อความธรรมดา)
+        function mdToHtml(md) {
+            const text = String(md ?? '');
+            if (window.marked) {
+                try {
+                    const safeLink = (href, label) => {
+                        const url = String(href ?? '');
+                        return /^https?:\/\//i.test(url)
+                            ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
+                            : label;
+                    };
+                    const renderer = new window.marked.Renderer();
+                    // ไม่ให้ HTML ดิบจาก AI ถูกแสดงผล
+                    renderer.html = (html) => escapeHtml(html && typeof html === 'object' ? (html.text ?? html.raw ?? '') : html);
+                    renderer.link = function (href, title, label) {
+                        if (href && typeof href === 'object') {
+                            const t = href;
+                            return safeLink(t.href, (this.parser && t.tokens) ? this.parser.parseInline(t.tokens) : escapeHtml(t.text ?? ''));
+                        }
+                        return safeLink(href, label);
+                    };
+                    window.marked.use({ renderer, gfm: true, breaks: true });
+                    return window.marked.parse(text);
+                } catch (e) { /* ตกไปใช้ข้อความธรรมดา */ }
+            }
+            return escapeHtml(text).replace(/\n/g, '<br>');
+        }
+
+        async function callTyphoon(prompt) {
+            const url = `https://api.opentyphoon.ai/v1/chat/completions`;
+            const apiKey = "sk-FhFTncXbdxjDjZB9xTxsClgMFNSHpshCMaeJjj9gssnHNujq";
+            const model = "typhoon-v2.5-30b-a3b-instruct";
+            const systemPrompt = "คุณคือผู้ช่วยสอนเขียนโปรแกรม Python สำหรับผู้เริ่มต้น ตอบเป็นภาษาไทยง่าย ๆ ตรงประเด็น ไม่ใช้คำแฟนตาซี คำโบราณ หรือคำยกย่องแบบพ่อมด ให้คำตอบสั้น ไม่เกิน 200 คำ และถ้ามีโค้ดให้ใส่ในบล็อกโค้ด";
+            const payload = {
+                model: model,
+                messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: prompt }
+                ]
+            };
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                return data.choices?.[0]?.message?.content || "AI ไม่ได้ส่งคำตอบกลับมา ลองกด AI Mentor อีกครั้ง";
+            } catch (e) { return "เชื่อมต่อ AI ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง"; }
+        }
+
+        // Escape closes drawers / modals on mobile
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') toggleSidebar(false);
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) toggleSidebar(false);
+        });
+        window.addEventListener('focus', () => {
+            if (currentStep === 4) refreshBadgeState();
+        });
+
+        // ---------- เปิดเอกสารความรู้ (PDF) ในหน้าเรียน ----------
+        // แปลงลิงก์ Google Drive / Docs เป็นลิงก์แบบฝัง (preview) เพื่ออ่านในหน้าได้เลย
+        function docPreviewUrl(url) {
+            const raw = String(url || '');
+            const m = raw.match(/google\.com\/(?:file|presentation|document|spreadsheets)\/d\/([A-Za-z0-9_-]{10,})/);
+            if (!m) return raw;
+            const id = m[1];
+            if (/\/presentation\/d\//.test(raw)) return `https://docs.google.com/presentation/d/${id}/embed`;
+            if (/\/spreadsheets\/d\//.test(raw)) return `https://docs.google.com/spreadsheets/d/${id}/preview`;
+            return `https://drive.google.com/file/d/${id}/preview`;
+        }
+
+        // กดที่ม้วนคัมภีร์เพื่อคลี่เอกสารออกมา / กดอีกครั้งเพื่อพับเก็บ
+        function toggleDocEmbed(force) {
+            const body = document.getElementById('doc-embed-body');
+            const btn = document.getElementById('doc-embed-toggle');
+            const embed = document.getElementById('doc-embed');
+            if (!body || !btn) return;
+            const open = typeof force === 'boolean' ? force : body.classList.contains('hidden');
+            body.classList.toggle('hidden', !open);
+            embed.classList.toggle('doc-open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open && currentDocUrl) {
+                const frame = document.getElementById('doc-embed-frame');
+                const nextSrc = docPreviewUrl(currentDocUrl);
+                if (frame && frame.getAttribute('src') !== nextSrc) frame.src = nextSrc;
+            }
+        }
+
+        // สัญญาณว่าหน้านี้เปิดอยู่ ให้หน้า post-test รู้ว่าต้องกลับมาที่นี่
+        function markQuestAlive() {
+            try { localStorage.setItem('pq_alive', String(Date.now())); } catch (e) { }
+        }
+        markQuestAlive();
+        setInterval(markQuestAlive, 2000);
+    </script>
+</body>
+</html>
