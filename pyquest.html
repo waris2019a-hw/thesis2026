@@ -440,6 +440,97 @@
             background: rgba(239, 68, 68, .18); color: #fca5a5;
         }
 
+        /* ---------- Flowchart simulator (Lesson 2) ---------- */
+        .fc-card {
+            border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden;
+            background: linear-gradient(180deg, rgba(13, 31, 60, .9), rgba(6, 16, 31, .95));
+            box-shadow: var(--shadow);
+        }
+        .fc-head { padding: 14px 16px 0; display: flex; flex-direction: column; gap: 4px; }
+        .fc-title { font-size: 14px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .fc-title i { color: var(--cyan); }
+        .fc-sub { font-size: 11px; color: var(--muted); }
+        .fc-task {
+            margin: 12px 16px 0; padding: 10px 12px; border-radius: 12px;
+            background: rgba(0, 229, 255, .07); border: 1px solid var(--line);
+            font-size: 12px; color: #dbeafe; line-height: 1.7;
+        }
+        .fc-task-tag {
+            display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: .08em;
+            padding: 2px 7px; border-radius: 99px; background: var(--cyan); color: #04121f; margin-right: 6px;
+        }
+        .fc-task code {
+            font-family: 'Fira Code', monospace; font-size: 11px; background: rgba(0, 229, 255, .12);
+            color: var(--cyan); padding: 1px 5px; border-radius: 5px;
+        }
+        .fc-legend { margin: 10px 16px 0; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 10px; color: var(--muted); }
+        .fc-legend span { display: inline-flex; align-items: center; gap: 5px; }
+        .fc-mini { width: 14px; height: 9px; display: inline-block; border: 1.5px solid var(--cyan); background: rgba(0, 229, 255, .15); }
+        .fc-mini.oval { border-radius: 99px; }
+        .fc-mini.rect { border-radius: 2px; }
+        .fc-mini.io { transform: skewX(-16deg); }
+        .fc-mini.diamond { width: 9px; height: 9px; transform: rotate(45deg); }
+        .fc-canvas {
+            margin: 12px 16px 0; padding: 12px 8px; border-radius: 14px;
+            border: 1px dashed var(--line); background: rgba(0, 0, 0, .22);
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .fc-slot {
+            width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center;
+            position: relative; border-radius: 12px; border: 1px dashed transparent; padding: 5px;
+            transition: background .15s, border-color .15s, box-shadow .15s;
+        }
+        .fc-slot.drop-hover { background: rgba(0, 229, 255, .08); border-color: var(--cyan); }
+        .fc-slot.running { background: rgba(245, 166, 35, .12); border-color: var(--gold); box-shadow: 0 0 18px rgba(245, 166, 35, .25); }
+        .fc-slot.correct .fc-block { border-color: #22c55e; box-shadow: 0 0 12px rgba(34, 197, 94, .35); }
+        .fc-slot.wrong .fc-block { border-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, .3); }
+        .fc-slot-num { position: absolute; left: 5px; top: 4px; font-size: 9px; font-weight: 800; color: var(--muted); opacity: .7; }
+        .fc-arrow { color: var(--muted); font-size: 11px; line-height: 1; padding: 2px 0; }
+        .fc-block {
+            position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-width: 150px; max-width: 100%; padding: 10px 20px; font-size: 12px; font-weight: 700;
+            color: #e6f6ff; text-align: center; cursor: grab; user-select: none; touch-action: none;
+            background: linear-gradient(135deg, rgba(0, 229, 255, .16), rgba(124, 58, 237, .22));
+            border: 1.5px solid rgba(0, 229, 255, .45); transition: border-color .15s, box-shadow .15s;
+        }
+        .fc-block:hover { border-color: var(--cyan); }
+        .fc-block.oval { border-radius: 99px; }
+        .fc-block.process { border-radius: 6px; }
+        .fc-block.io { transform: skewX(-14deg); border-radius: 4px; }
+        .fc-block.io > span { transform: skewX(14deg); display: inline-block; }
+        .fc-block.dragging-source { opacity: .25; }
+        .fc-drag-ghost {
+            position: fixed; z-index: 500; pointer-events: none; opacity: .95;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .55); cursor: grabbing;
+        }
+        body.fc-dragging-active { user-select: none; -webkit-user-select: none; }
+        .fc-palette-title {
+            margin: 14px 16px 0; font-size: 10px; font-weight: 800; letter-spacing: .06em;
+            color: var(--muted); text-transform: uppercase; display: flex; align-items: center; gap: 6px;
+        }
+        .fc-palette {
+            margin: 8px 16px 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+            min-height: 54px; padding: 10px; border-radius: 14px;
+            border: 1px dashed var(--line-soft); background: rgba(255, 255, 255, .03);
+        }
+        .fc-palette .fc-block { min-width: 0; padding: 9px 14px; font-size: 11px; }
+        .fc-actions { margin: 14px 16px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+        .fc-actions .btn { flex: 1; min-width: 104px; padding: 10px 12px; font-size: 10px; }
+        .fc-actions .btn:disabled { opacity: .45; cursor: not-allowed; }
+        .fc-console-head {
+            margin: 14px 0 0; padding: 9px 16px; background: rgba(255, 255, 255, .04);
+            border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft);
+            font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+        }
+        #fc-console {
+            margin: 0; padding: 14px 16px; min-height: 100px; max-height: 260px; overflow: auto;
+            font-family: 'Fira Code', monospace; font-size: 12px; line-height: 1.7;
+            color: var(--green); background: rgba(0, 0, 0, .45); white-space: pre-wrap; word-break: break-word;
+        }
+        #fc-console.err { color: #fca5a5; }
+        #fc-console.ok { color: #6ee7b7; }
+        .fc-empty-hint { font-size: 10px; color: rgba(148, 163, 184, .55); }
+
         /* ---------- Sage panel ---------- */
         .sage-panel {
             border-radius: var(--radius); padding: 16px; border: 1px solid rgba(124, 58, 237, .45);
@@ -1060,6 +1151,20 @@
                     </nav>
 
                     <div class="step-pane active" data-step="1">
+                        <div id="pretest-section" style="margin-bottom:14px">
+                            <div class="test-banner pre">
+                                <div class="tb-top">
+                                    <div class="tb-icon"><i class="fas fa-clipboard-list"></i></div>
+                                    <div>
+                                        <h3>แบบทดสอบก่อนเรียน</h3>
+                                        <p>Pre-test &bull; บทที่ <span id="pretest-num">1</span></p>
+                                    </div>
+                                </div>
+                                <a id="pretest-link" href="pretest/pretest1.html" target="_blank" class="btn">
+                                    <span>เริ่มทำแบบทดสอบ</span><i class="fas fa-external-link-alt text-[10px]"></i>
+                                </a>
+                            </div>
+                        </div>
                         <section class="panel">
                             <div class="panel-head">
                                 <div class="panel-icon"><i class="fas fa-scroll"></i></div>
@@ -1094,6 +1199,35 @@
                     </div>
 
                     <div class="step-pane" data-step="3">
+                        <div id="flowchart-sim" style="display:none;flex-direction:column;gap:14px">
+                            <div class="fc-card">
+                                <div class="fc-head">
+                                    <div class="fc-title"><i class="fas fa-diagram-project"></i> Flowchart Simulator</div>
+                                    <div class="fc-sub">ลากบล็อกจากคลังด้านล่าง วางลงช่องตามลำดับที่ถูกต้อง (บนมือถือแตะบล็อกเพื่อวางได้)</div>
+                                </div>
+                                <div class="fc-task">
+                                    <span class="fc-task-tag">โจทย์</span>
+                                    เขียนผังงานโปรแกรม: รับค่า <code>x = 10</code> → คำนวณ <code>result = x + 1</code> → แสดงผล <code>result</code>
+                                </div>
+                                <div class="fc-legend">
+                                    <span><i class="fc-mini oval"></i> เริ่มต้น/สิ้นสุด</span>
+                                    <span><i class="fc-mini rect"></i> ประมวลผล</span>
+                                    <span><i class="fc-mini io"></i> รับ/แสดงข้อมูล</span>
+                                    <span><i class="fc-mini diamond"></i> เงื่อนไข</span>
+                                </div>
+                                <div class="fc-canvas" id="fc-canvas"></div>
+                                <div class="fc-palette-title"><i class="fas fa-hand-pointer"></i> คลังบล็อก</div>
+                                <div class="fc-palette" id="fc-palette"></div>
+                                <div class="fc-actions">
+                                    <button type="button" class="btn" id="fc-run-btn" onclick="runFlowchart()"><i class="fas fa-play"></i> ตรวจและลองรัน</button>
+                                    <button type="button" class="btn ghost" onclick="resetFlowchart()"><i class="fas fa-rotate-left"></i> รีเซ็ต</button>
+                                    <button type="button" class="btn ghost" onclick="solveFlowchart()"><i class="fas fa-lightbulb"></i> ดูเฉลย</button>
+                                </div>
+                                <div class="fc-console-head">Simulator Output</div>
+                                <pre id="fc-console">ลากบล็อกลงผัง แล้วกด "ตรวจและลองรัน"</pre>
+                            </div>
+                        </div>
+
                         <div id="forge-section" style="display:flex;flex-direction:column;gap:14px">
                             <div class="forge">
                                 <div class="forge-head">
@@ -1131,21 +1265,6 @@
                     </div>
 
                     <div class="step-pane" data-step="4">
-                        <div id="pretest-section">
-                            <div class="test-banner pre">
-                                <div class="tb-top">
-                                    <div class="tb-icon"><i class="fas fa-clipboard-list"></i></div>
-                                    <div>
-                                        <h3>แบบทดสอบก่อนเรียน</h3>
-                                        <p>Pre-test &bull; บทที่ <span id="pretest-num">1</span></p>
-                                    </div>
-                                </div>
-                                <a id="pretest-link" href="pretest/pretest1.html" target="_blank" class="btn">
-                                    <span>เริ่มทำแบบทดสอบ</span><i class="fas fa-external-link-alt text-[10px]"></i>
-                                </a>
-                            </div>
-                        </div>
-
                         <div id="quiz-card" class="hidden quiz-card">
                             <div class="quiz-head">
                                 <h3>บททดสอบฝีมือ ⚔️</h3>
@@ -1219,7 +1338,7 @@
             for (let i = 1; i <= 12; i++) {
                 const num = String(i).padStart(2, '0');
                 promises.push(
-                    fetch(`lessons/lesson${num}.json`)
+                    fetch(`lessons/lesson${num}.json`, { cache: 'no-store' })
                         .then(res => res.json())
                         .catch(err => {
                             console.warn(`Failed to load lesson${num}.json:`, err);
@@ -1917,6 +2036,12 @@
 
         function loadLesson(idx) {
             currentIdx = idx; quizIdx = 0; const l = lessons[idx];
+            const isFlowLesson = l.id === 2;
+            const fcSim = document.getElementById('flowchart-sim');
+            const forgeEl = document.getElementById('forge-section');
+            if (fcSim) fcSim.style.display = isFlowLesson ? 'flex' : 'none';
+            if (forgeEl) forgeEl.style.display = isFlowLesson ? 'none' : 'flex';
+            if (isFlowLesson) initFlowchart(true);
             document.getElementById('lesson-tag').innerText = l.tag;
             document.getElementById('lesson-title').innerText = l.title;
             document.getElementById('lesson-desc').innerText = l.desc;
@@ -1996,6 +2121,280 @@
                 out.className = 'err';
                 document.getElementById('ai-fix-btn').classList.remove('hidden');
             }
+        }
+
+        /* ---------- Flowchart simulator (Lesson 2) ---------- */
+        const FC_ORDER = ['start', 'input', 'calc', 'print', 'end'];
+        const FC_BLOCKS = {
+            start: { id: 'start', shape: 'oval', label: 'เริ่มต้น' },
+            input: { id: 'input', shape: 'io', label: 'รับค่า x = 10' },
+            calc: { id: 'calc', shape: 'process', label: 'result = x + 1' },
+            print: { id: 'print', shape: 'io', label: 'แสดงผล result' },
+            end: { id: 'end', shape: 'oval', label: 'สิ้นสุด' }
+        };
+        const FC_HINTS = [
+            'จุดเริ่มต้น (วงรี)',
+            'รับค่าตัวแปร x = 10 (สี่เหลี่ยมด้านขนาน)',
+            'คำนวณ result = x + 1 (สี่เหลี่ยมผืนผ้า)',
+            'แสดงผลลัพธ์ result (สี่เหลี่ยมด้านขนาน)',
+            'จุดสิ้นสุด (วงรี)'
+        ];
+        const FC_DEFAULT_MSG = 'ลากบล็อกลงผัง แล้วกด "ตรวจและลองรัน"';
+        let fcSlots = [null, null, null, null, null];
+        let fcPalette = [];
+        let fcRewarded = false;
+        let fcBusy = false;
+        let fcDragBound = false;
+
+        function fcShuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function fcBlockHtml(id, place) {
+            const b = FC_BLOCKS[id];
+            const inner = b.shape === 'io' ? `<span>${b.label}</span>` : b.label;
+            return `<div class="fc-block ${b.shape}" data-block="${id}" data-place="${place}">${inner}</div>`;
+        }
+
+        function renderFlowchart() {
+            const canvas = document.getElementById('fc-canvas');
+            const palette = document.getElementById('fc-palette');
+            if (!canvas || !palette) return;
+            canvas.innerHTML = fcSlots.map((id, i) => `
+                ${i > 0 ? '<div class="fc-arrow"><i class="fas fa-arrow-down"></i></div>' : ''}
+                <div class="fc-slot" data-slot="${i}">
+                    <span class="fc-slot-num">${i + 1}</span>
+                    ${id ? fcBlockHtml(id, 'slot') : '<span class="fc-empty-hint">วางบล็อกที่นี่</span>'}
+                </div>`).join('');
+            palette.innerHTML = fcPalette.length
+                ? fcPalette.map(id => fcBlockHtml(id, 'palette')).join('')
+                : '<span class="fc-empty-hint">วางบล็อกครบแล้ว</span>';
+        }
+
+        function fcResetOutput() {
+            const out = document.getElementById('fc-console');
+            if (!out) return;
+            out.className = '';
+            out.innerText = FC_DEFAULT_MSG;
+        }
+
+        function initFlowchart(reset) {
+            if (reset) {
+                fcSlots = [null, null, null, null, null];
+                fcPalette = fcShuffle(FC_ORDER);
+                fcRewarded = false;
+                fcBusy = false;
+            }
+            fcResetOutput();
+            renderFlowchart();
+        }
+
+        function resetFlowchart() {
+            if (fcBusy) return;
+            fcSlots = [null, null, null, null, null];
+            fcPalette = fcShuffle(FC_ORDER);
+            fcResetOutput();
+            renderFlowchart();
+        }
+
+        function solveFlowchart() {
+            if (fcBusy) return;
+            fcSlots = FC_ORDER.slice();
+            fcPalette = [];
+            renderFlowchart();
+            const out = document.getElementById('fc-console');
+            out.className = '';
+            out.innerText = 'นี่คือเฉลย วางบล็อกถูกต้องแล้ว กด "ตรวจและลองรัน" เพื่อดูการทำงาน';
+        }
+
+        function fcClearMarks() {
+            document.querySelectorAll('.fc-slot').forEach(s => s.classList.remove('correct', 'wrong', 'running'));
+        }
+
+        function fcPlace(blockId, fromSlot, toSlot) {
+            const target = fcSlots[toSlot];
+            if (fromSlot === null) {
+                fcPalette = fcPalette.filter(id => id !== blockId);
+                if (target) fcPalette.push(target);
+                fcSlots[toSlot] = blockId;
+            } else {
+                if (fromSlot === toSlot) return;
+                fcSlots[toSlot] = blockId;
+                fcSlots[fromSlot] = target || null;
+            }
+            fcResetOutput();
+        }
+
+        function fcTapPalette(blockId) {
+            const idx = fcSlots.indexOf(null);
+            if (idx === -1) {
+                const out = document.getElementById('fc-console');
+                out.className = 'err';
+                out.innerText = 'ช่องเต็มแล้ว ลากบล็อกในผังกลับมาที่คลังก่อน';
+                return;
+            }
+            fcPlace(blockId, null, idx);
+            renderFlowchart();
+        }
+
+        function fcTapSlot(slotIdx) {
+            const id = fcSlots[slotIdx];
+            if (!id) return;
+            fcSlots[slotIdx] = null;
+            if (!fcPalette.includes(id)) fcPalette.push(id);
+            fcResetOutput();
+            renderFlowchart();
+        }
+
+        function fcPointerDown(e) {
+            if (fcBusy) return;
+            const block = e.target.closest('.fc-block');
+            if (!block) return;
+            e.preventDefault();
+            const blockId = block.dataset.block;
+            const slotEl = block.closest('.fc-slot');
+            const fromSlot = slotEl ? Number(slotEl.dataset.slot) : null;
+            const startX = e.clientX, startY = e.clientY;
+            const rect = block.getBoundingClientRect();
+            const offX = startX - rect.left, offY = startY - rect.top;
+            let dragging = false, ghost = null;
+
+            const onMove = (ev) => {
+                const dx = ev.clientX - startX, dy = ev.clientY - startY;
+                if (!dragging && Math.hypot(dx, dy) > 6) {
+                    dragging = true;
+                    ghost = block.cloneNode(true);
+                    ghost.classList.add('fc-drag-ghost');
+                    ghost.style.width = rect.width + 'px';
+                    ghost.style.height = rect.height + 'px';
+                    ghost.style.left = rect.left + 'px';
+                    ghost.style.top = rect.top + 'px';
+                    document.body.appendChild(ghost);
+                    block.classList.add('dragging-source');
+                    document.body.classList.add('fc-dragging-active');
+                }
+                if (!dragging) return;
+                ghost.style.left = (ev.clientX - offX) + 'px';
+                ghost.style.top = (ev.clientY - offY) + 'px';
+                const under = document.elementFromPoint(ev.clientX, ev.clientY);
+                const hover = under ? under.closest('.fc-slot') : null;
+                document.querySelectorAll('.fc-slot.drop-hover').forEach(s => s.classList.remove('drop-hover'));
+                if (hover) hover.classList.add('drop-hover');
+            };
+
+            const cleanup = () => {
+                document.removeEventListener('pointermove', onMove);
+                document.removeEventListener('pointerup', onUp);
+                document.removeEventListener('pointercancel', onCancel);
+                document.body.classList.remove('fc-dragging-active');
+                if (ghost) ghost.remove();
+            };
+
+            const onUp = (ev) => {
+                cleanup();
+                if (!dragging) {
+                    if (fromSlot === null) fcTapPalette(blockId);
+                    else fcTapSlot(fromSlot);
+                    return;
+                }
+                const under = document.elementFromPoint(ev.clientX, ev.clientY);
+                const targetSlot = under ? under.closest('.fc-slot') : null;
+                if (targetSlot) {
+                    fcPlace(blockId, fromSlot, Number(targetSlot.dataset.slot));
+                } else if (fromSlot !== null && !fcPalette.includes(blockId)) {
+                    fcSlots[fromSlot] = null;
+                    fcPalette.push(blockId);
+                    fcResetOutput();
+                }
+                renderFlowchart();
+            };
+
+            const onCancel = () => {
+                cleanup();
+                renderFlowchart();
+            };
+
+            document.addEventListener('pointermove', onMove);
+            document.addEventListener('pointerup', onUp);
+            document.addEventListener('pointercancel', onCancel);
+        }
+
+        function bindFlowchartDrag() {
+            if (fcDragBound) return;
+            const canvas = document.getElementById('fc-canvas');
+            const palette = document.getElementById('fc-palette');
+            if (!canvas || !palette) return;
+            [canvas, palette].forEach(el => el.addEventListener('pointerdown', fcPointerDown));
+            fcDragBound = true;
+        }
+
+        function fcEvalExpr(expr, vars) {
+            let safe = expr.replace(/[A-Za-z_]\w*/g, name => {
+                if (!(name in vars)) throw new Error('ไม่รู้จักตัวแปร ' + name);
+                return String(vars[name]);
+            });
+            if (!/^[0-9+\-*/().\s]+$/.test(safe)) throw new Error('คำนวณไม่ได้');
+            return Function('"use strict"; return (' + safe + ');')();
+        }
+
+        async function runFlowchart() {
+            if (fcBusy) return;
+            const out = document.getElementById('fc-console');
+            fcClearMarks();
+            out.className = '';
+            const empty = [];
+            fcSlots.forEach((id, i) => { if (!id) empty.push(i + 1); });
+            if (empty.length) {
+                out.className = 'err';
+                out.innerText = 'ยังวางบล็อกไม่ครบทั้ง 5 ช่อง (ช่องที่ว่าง: ' + empty.join(', ') + ')';
+                return;
+            }
+            const wrongIdx = fcSlots.findIndex((id, i) => id !== FC_ORDER[i]);
+            if (wrongIdx !== -1) {
+                const slotEl = document.querySelector(`.fc-slot[data-slot="${wrongIdx}"]`);
+                if (slotEl) slotEl.classList.add('wrong');
+                out.className = 'err';
+                out.innerText = `❌ ยังไม่ถูกต้องที่ช่อง ${wrongIdx + 1}\nช่องนี้ควรเป็น: ${FC_HINTS[wrongIdx]}`;
+                return;
+            }
+
+            fcBusy = true;
+            const runBtn = document.getElementById('fc-run-btn');
+            if (runBtn) runBtn.disabled = true;
+            const vars = {};
+            const lines = [];
+            const addLine = (text) => {
+                lines.push(text);
+                out.innerText = lines.join('\n');
+                out.scrollTop = out.scrollHeight;
+            };
+            const slotsEls = document.querySelectorAll('.fc-slot');
+            for (let i = 0; i < FC_ORDER.length; i++) {
+                const b = FC_BLOCKS[fcSlots[i]];
+                slotsEls[i].classList.add('running');
+                await new Promise(r => setTimeout(r, 650));
+                slotsEls[i].classList.remove('running');
+                slotsEls[i].classList.add('correct');
+                if (b.id === 'start') addLine('▶ เริ่มต้น');
+                else if (b.id === 'input') { vars.x = 10; addLine('⬇ รับค่า x = 10   →   x = ' + vars.x); }
+                else if (b.id === 'calc') { vars.result = fcEvalExpr('x + 1', vars); addLine('⚙ คำนวณ result = x + 1   →   result = ' + vars.result); }
+                else if (b.id === 'print') addLine('🖨 แสดงผล result   →   ' + vars.result);
+                else if (b.id === 'end') addLine('⏹ สิ้นสุด — โปรแกรมทำงานเสร็จสมบูรณ์');
+            }
+            addLine('');
+            addLine('✅ ถูกต้อง! ผังงานทำงานได้จริง และได้ผลลัพธ์ ' + vars.result);
+            out.className = 'ok';
+            if (runBtn) runBtn.disabled = false;
+            if (!fcRewarded) {
+                fcRewarded = true;
+                grantPoints(10, 'ฝึกผังงานสำเร็จ!');
+            }
+            fcBusy = false;
         }
 
         async function checkQuiz(choice) {
@@ -2156,6 +2555,7 @@
         }
         markQuestAlive();
         setInterval(markQuestAlive, 2000);
+        bindFlowchartDrag();
     </script>
 </body>
 </html>
