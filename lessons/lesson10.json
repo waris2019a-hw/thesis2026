@@ -2,16 +2,44 @@
     "id": 10,
     "tag": "บทที่ 10",
     "title": "การสร้าง GUI",
+    "badgeName": "นักสร้างหน้าจอ",
     "desc": "การสร้างส่วนติดต่อผู้ใช้แบบกราฟิก",
-    "itemName": "ลูกแก้ววิเศษ",
+    "itemName": "นักสร้างหน้าจอ",
     "itemIcon": "🔮",
     "docLink": "https://drive.google.com/file/d/14968u-bAS3POhdGqKgIFI4EbWisLSNqi/view?usp=sharing",
     "video": "https://www.youtube.com/embed/G5HS7nufW8o",
     "text": "<p>สร้างหน้าตาโปรแกรม (Interface) ด้วย tkinter เพื่อให้ผู้ใช้โต้ตอบกับโปรแกรมได้ง่ายขึ้น</p>",
-    "initCode": "import tkinter as tk\n# 1. สร้างหน้าต่างหลัก\n# root = tk.Tk()\nprint('หมายเหตุ: tkinter ต้องรันในสภาพแวดล้อม Desktop')",
+    "initCode": "import tkinter as tk\n\n# 1. สร้างหน้าต่างหลัก\nroot = tk.Tk()\nroot.title('โปรแกรมทักทาย')\nroot.geometry('320x230')\n\n# 2. แสดงข้อความต้อนรับ\ntitle = tk.Label(root, text='โปรแกรมทักทาย', font=('Arial', 16))\ntitle.pack(pady=8)\n\n# 3. ช่องกรอกชื่อ\nname_entry = tk.Entry(root)\nname_entry.pack()\n\nwelcome = tk.Label(root, text='ยินดีต้อนรับ!')\nwelcome.pack(pady=6)\n\n# 4. ปุ่มกดทักทาย\ndef say_hello():\n    welcome.config(text='สวัสดี ' + name_entry.get())\n\nhello_btn = tk.Button(root, text='ทักทาย', command=say_hello)\nhello_btn.pack(pady=8)\n\nroot.mainloop()",
     "quizzes": [
-        {"q": "GUI ย่อมาจากอะไร?", "options": ["Global Unit Info", "Graphical User Interface", "General Utility Index", "Gold User Income"], "ans": 1},
-        {"q": "Library มาตรฐานของ Python สำหรับ GUI คือ?", "options": ["math", "tkinter", "os", "random"], "ans": 1},
-        {"q": "Widget สำหรับปุ่มกดเรียกว่าอะไร?", "options": ["Label", "Entry", "Button", "Frame"], "ans": 2}
+        {
+            "q": "GUI ย่อมาจากอะไร?",
+            "options": [
+                "Global Unit Info",
+                "Graphical User Interface",
+                "General Utility Index",
+                "Gold User Income"
+            ],
+            "ans": 1
+        },
+        {
+            "q": "Library มาตรฐานของ Python สำหรับ GUI คือ?",
+            "options": [
+                "math",
+                "tkinter",
+                "os",
+                "random"
+            ],
+            "ans": 1
+        },
+        {
+            "q": "Widget สำหรับปุ่มกดเรียกว่าอะไร?",
+            "options": [
+                "Label",
+                "Entry",
+                "Button",
+                "Frame"
+            ],
+            "ans": 2
+        }
     ]
 }
