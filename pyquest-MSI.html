@@ -434,13 +434,104 @@
         }
         #console-output.ok { color: #6ee7b7; }
         #console-output.err { color: #fca5a5; }
+
+        /* ---------- Tkinter GUI preview ---------- */
+        .gui-card {
+            border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
+            background: #06101f; box-shadow: var(--shadow);
+        }
+        #forge-work { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+        #forge-work .forge, #forge-work #gui-preview { min-width: 0; }
+        #forge-work #gui-preview { flex-direction: column; }
+        #forge-work #gui-preview:not(.hidden) { display: flex; }
+        #forge-work #gui-preview .gui-stage { flex: 1; align-items: center; }
+        .gui-badge {
+            font-size: 9px; font-weight: 800; letter-spacing: .08em; padding: 3px 8px;
+            border-radius: 99px; background: rgba(0, 229, 255, .14); color: var(--cyan);
+        }
+        .gui-stage {
+            padding: 16px; display: flex; justify-content: center; overflow-x: auto;
+            background: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, .08), transparent 70%), rgba(0, 0, 0, .35);
+        }
+        .tk-window {
+            border-radius: 8px; overflow: hidden; border: 1px solid #0f172a;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .5); max-width: 100%;
+        }
+        .tk-titlebar {
+            display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+            background: #1e293b; color: #e2e8f0; font-size: 11px; font-weight: 700;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .tk-dots { display: flex; gap: 4px; margin-left: auto; flex: none; }
+        .tk-dots i { width: 9px; height: 9px; border-radius: 50%; background: #64748b; display: block; }
+        .tk-body {
+            position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 12px; background: #d9d9d9; color: #111; overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px;
+        }
+        .tk-widget { box-sizing: border-box; max-width: 100%; }
+        .tk-label { text-align: center; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+        .tk-button {
+            padding: 6px 16px; min-width: 76px; background: #e5e7eb; color: #111;
+            border: 2px solid; border-color: #ffffff #6b7280 #6b7280 #ffffff; border-radius: 2px;
+            font-family: inherit; font-size: 12px; cursor: pointer;
+        }
+        .tk-button:active { border-color: #6b7280 #ffffff #ffffff #6b7280; transform: translateY(1px); }
+        .tk-entry {
+            padding: 5px 8px; min-width: 150px; background: #ffffff; color: #111;
+            border: 2px solid; border-color: #6b7280 #ffffff #ffffff #6b7280; border-radius: 2px;
+            font-family: inherit; font-size: 12px; outline: none;
+        }
+        .tk-entry:focus { border-color: #2563eb #ffffff #ffffff #2563eb; }
+        .tk-frame {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 8px; border: 1px solid #9ca3af;
+        }
+        .tk-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .tk-grid { display: grid; gap: 6px 10px; align-items: center; justify-items: center; }
+        .tk-check { display: inline-flex; align-items: center; gap: 6px; }
+        .tk-check input { accent-color: #2563eb; }
+        .tk-canvas { border: 1px solid #9ca3af; background: #ffffff; overflow: hidden; }
+        .tk-listbox {
+            background: #ffffff; border: 2px solid; border-color: #6b7280 #ffffff #ffffff #6b7280;
+            padding: 4px 8px; min-width: 150px; text-align: left;
+        }
+        .tk-textarea {
+            background: #ffffff; border: 2px solid; border-color: #6b7280 #ffffff #ffffff #6b7280;
+            padding: 6px; min-height: 80px; font-family: 'Fira Code', monospace; font-size: 11px;
+            white-space: pre-wrap; text-align: left; width: 100%;
+        }
+        .tk-scale { width: 170px; accent-color: #2563eb; }
+        .gui-hint { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; }
+        #gui-output {
+            margin: 0; padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 12px;
+            line-height: 1.6; color: var(--green); background: rgba(0, 0, 0, .45);
+            white-space: pre-wrap; border-top: 1px solid var(--line-soft);
+        }
         .mini-btn {
             border: none; border-radius: 8px; padding: 6px 10px; font-size: 9px;
             font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
             background: rgba(239, 68, 68, .18); color: #fca5a5;
         }
 
-        /* ---------- Flowchart simulator (Lesson 2) ---------- */
+        /* ---------- Practice mode switch (code / flowchart) ---------- */
+        .practice-tabs {
+            display: none; gap: 6px; padding: 5px; border-radius: 14px;
+            border: 1px solid var(--line); background: rgba(255, 255, 255, .04);
+        }
+        .practice-tab {
+            flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 10px 12px; border: 0; border-radius: 10px; cursor: pointer;
+            font-family: inherit; font-size: 12px; font-weight: 800; color: var(--muted);
+            background: transparent; transition: background .15s, color .15s;
+        }
+        .practice-tab.active {
+            color: #04121f; background: linear-gradient(135deg, var(--cyan), #7dd3fc);
+            box-shadow: 0 4px 14px rgba(0, 229, 255, .25);
+        }
+        .practice-tab i { font-size: 11px; }
+
+        /* ---------- Flowchart simulator (Lesson 2 to 9) ---------- */
         .fc-card {
             border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden;
             background: linear-gradient(180deg, rgba(13, 31, 60, .9), rgba(6, 16, 31, .95));
@@ -486,6 +577,16 @@
         .fc-slot.wrong .fc-block { border-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, .3); }
         .fc-slot-num { position: absolute; left: 5px; top: 4px; font-size: 9px; font-weight: 800; color: var(--muted); opacity: .7; }
         .fc-arrow { color: var(--muted); font-size: 11px; line-height: 1; padding: 2px 0; }
+        .fc-branch { display: flex; gap: 8px; width: 100%; align-items: stretch; }
+        .fc-branch-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .fc-branch-label {
+            font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 99px; letter-spacing: .03em;
+            white-space: nowrap;
+        }
+        .fc-branch-label.true { background: rgba(34, 197, 94, .18); color: #86efac; }
+        .fc-branch-label.false { background: rgba(245, 166, 35, .18); color: #fcd34d; }
+        .fc-branch .fc-slot { min-height: 88px; padding: 4px; }
+        .fc-branch .fc-block { min-width: 0; max-width: 100%; padding: 9px 10px; font-size: 10px; line-height: 1.4; }
         .fc-block {
             position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
             min-width: 150px; max-width: 100%; padding: 10px 20px; font-size: 12px; font-weight: 700;
@@ -498,6 +599,23 @@
         .fc-block.process { border-radius: 6px; }
         .fc-block.io { transform: skewX(-14deg); border-radius: 4px; }
         .fc-block.io > span { transform: skewX(14deg); display: inline-block; }
+        .fc-block.condition {
+            border: 0; background: transparent; border-radius: 0;
+            padding: 20px 46px; min-width: 170px;
+        }
+        .fc-block.condition::before,
+        .fc-block.condition::after {
+            content: ''; position: absolute;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+        .fc-block.condition::before { inset: 0; background: var(--gold); }
+        .fc-block.condition::after { inset: 2px; background: linear-gradient(135deg, #132a4d, #1b1440); }
+        .fc-block.condition > span { position: relative; z-index: 1; display: inline-block; font-size: 11px; line-height: 1.35; }
+        .fc-slot.correct .fc-block.condition::before { background: #22c55e; }
+        .fc-slot.wrong .fc-block.condition::before { background: #ef4444; }
+        .fc-slot.correct .fc-block.condition,
+        .fc-slot.wrong .fc-block.condition { box-shadow: none; }
+        .fc-palette .fc-block.condition { padding: 14px 30px; }
         .fc-block.dragging-source { opacity: .25; }
         .fc-drag-ghost {
             position: fixed; z-index: 500; pointer-events: none; opacity: .95;
@@ -857,6 +975,10 @@
         @media (max-width: 359px) {
             .brand-text { display: none; }
         }
+        @media (min-width: 1000px) {
+            #forge-work { flex-direction: row; }
+            #forge-work .forge, #forge-work #gui-preview { flex: 1 1 0; }
+        }
         @media (min-width: 768px) {
             .md-hidden { display: none !important; }
             .hero { flex-direction: row; align-items: center; justify-content: space-between; }
@@ -1199,6 +1321,11 @@
                     </div>
 
                     <div class="step-pane" data-step="3">
+                        <div id="practice-mode-switch" class="practice-tabs">
+                            <button type="button" class="practice-tab" data-mode="code" onclick="setPracticeMode('code')"><i class="fas fa-code"></i> เขียนโค้ด</button>
+                            <button type="button" class="practice-tab" data-mode="flow" onclick="setPracticeMode('flow')"><i class="fas fa-diagram-project"></i> ผังงาน (Flowchart)</button>
+                        </div>
+
                         <div id="flowchart-sim" style="display:none;flex-direction:column;gap:14px">
                             <div class="fc-card">
                                 <div class="fc-head">
@@ -1207,7 +1334,7 @@
                                 </div>
                                 <div class="fc-task">
                                     <span class="fc-task-tag">โจทย์</span>
-                                    เขียนผังงานโปรแกรม: รับค่า <code>x = 10</code> → คำนวณ <code>result = x + 1</code> → แสดงผล <code>result</code>
+                                    <span id="fc-task-text">เขียนผังงานโปรแกรม: รับค่า <code>x = 10</code> → คำนวณ <code>result = x + 1</code> → แสดงผล <code>result</code></span>
                                 </div>
                                 <div class="fc-legend">
                                     <span><i class="fc-mini oval"></i> เริ่มต้น/สิ้นสุด</span>
@@ -1229,6 +1356,7 @@
                         </div>
 
                         <div id="forge-section" style="display:flex;flex-direction:column;gap:14px">
+                            <div id="forge-work">
                             <div class="forge">
                                 <div class="forge-head">
                                     <div class="forge-file"><i class="fas fa-circle"></i><span class="code-font">the-forge.py</span></div>
@@ -1249,6 +1377,16 @@
                                     <button id="ai-fix-btn" onclick="askAI('fix')" class="mini-btn hidden">Fix with AI Mentor</button>
                                 </div>
                                 <pre id="console-output">Ready to Forge...</pre>
+                            </div>
+
+                            <div id="gui-preview" class="gui-card hidden">
+                                <div class="forge-head">
+                                    <div class="forge-file"><i class="fas fa-window-maximize"></i><span>GUI Preview (หน้าจอจำลอง tkinter)</span></div>
+                                    <div class="forge-actions"><span class="gui-badge">TKINTER</span></div>
+                                </div>
+                                <div class="gui-stage" id="gui-stage"></div>
+                                <pre id="gui-output" class="hidden"></pre>
+                            </div>
                             </div>
 
                             <div id="ai-panel" class="hidden sage-panel">
@@ -1796,6 +1934,7 @@
         function focusForge() {
             setActiveNav('forge');
             goStep(3, false);
+            if (lessons[currentIdx] && FC_CONFIGS[lessons[currentIdx].id] && lessons[currentIdx].id !== 2) setPracticeMode('code');
             const main = document.getElementById('main-scroll');
             const section = document.getElementById('forge-section');
             if (main && section) main.scrollTo({ top: section.offsetTop - 70, behavior: 'smooth' });
@@ -1805,6 +1944,7 @@
         function focusSage() {
             setActiveNav('sage');
             goStep(3, false);
+            if (lessons[currentIdx] && FC_CONFIGS[lessons[currentIdx].id] && lessons[currentIdx].id !== 2) setPracticeMode('code');
             askAI('explain');
         }
 
@@ -1876,7 +2016,7 @@
                         <span class="path-node">${done ? '<i class="fas fa-check"></i>' : String(l.id).padStart(2, '0')}</span>
                         <span class="path-body">
                             <span class="path-name">${l.title}</span>
-                            <span class="path-meta">${l.tag} • ${label} • ${l.itemIcon} ${l.itemName}${hasBadge ? ' • 🏅 Badge' : ''}</span>
+                            <span class="path-meta">${l.tag} • ${label} • ${l.itemIcon} ${l.itemName}${hasBadge ? ` • 🏅 ${l.badgeName || l.title}` : ''}</span>
                         </span>
                     </button>`;
                 });
@@ -1939,7 +2079,7 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-award"></i> รับ Badge';
             document.getElementById('badge-medal').innerText = l.itemIcon;
-            document.getElementById('badge-name').innerText = `Badge: ${l.title}`;
+            document.getElementById('badge-name').innerText = `Badge: ${l.badgeName || l.title}`;
 
             if (badgeList().includes(lessonId)) {
                 card.classList.remove('hidden');
@@ -2005,7 +2145,7 @@
             m.innerHTML = `<div class="modal-card item-found">
                 <div class="big-icon">🏅</div>
                 <h2 class="modal-title display-font mb-1">BADGE UNLOCKED!</h2>
-                <p class="modal-sub mb-1">ท่านได้รับ Badge <span style="color:var(--gold);font-weight:800">"${l.title}"</span></p>
+                <p class="modal-sub mb-1">ท่านได้รับ Badge <span style="color:var(--gold);font-weight:800">"${l.badgeName || l.title}"</span></p>
                 <p class="modal-sub mb-5">${scoreTxt}</p>
                 ${hasNext
                     ? `<button onclick="this.closest('.modal-bg').remove(); goNextLesson()" class="btn gold block"><span>ไปบทถัดไป</span><i class="fas fa-arrow-right"></i></button>
@@ -2034,14 +2174,27 @@
             `).join('');
         }
 
-        function loadLesson(idx) {
-            currentIdx = idx; quizIdx = 0; const l = lessons[idx];
-            const isFlowLesson = l.id === 2;
+        function setPracticeMode(mode) {
+            const l = lessons[currentIdx];
+            const hasFlow = !!FC_CONFIGS[l.id];
+            const hasCode = l.id !== 2;
+            if (mode === 'flow' && !hasFlow) mode = 'code';
+            if (mode === 'code' && !hasCode) mode = 'flow';
             const fcSim = document.getElementById('flowchart-sim');
             const forgeEl = document.getElementById('forge-section');
-            if (fcSim) fcSim.style.display = isFlowLesson ? 'flex' : 'none';
-            if (forgeEl) forgeEl.style.display = isFlowLesson ? 'none' : 'flex';
-            if (isFlowLesson) initFlowchart(true);
+            if (fcSim) fcSim.style.display = mode === 'flow' ? 'flex' : 'none';
+            if (forgeEl) forgeEl.style.display = mode === 'code' ? 'flex' : 'none';
+            document.querySelectorAll('.practice-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+        }
+
+        function loadLesson(idx) {
+            currentIdx = idx; quizIdx = 0; const l = lessons[idx];
+            const hasFlow = !!FC_CONFIGS[l.id];
+            const isFlowLesson = l.id === 2;
+            const tabs = document.getElementById('practice-mode-switch');
+            if (tabs) tabs.style.display = (hasFlow && l.id !== 2) ? 'flex' : 'none';
+            if (hasFlow) initFlowchart(true, l.id);
+            setPracticeMode(isFlowLesson ? 'flow' : 'code');
             document.getElementById('lesson-tag').innerText = l.tag;
             document.getElementById('lesson-title').innerText = l.title;
             document.getElementById('lesson-desc').innerText = l.desc;
@@ -2064,6 +2217,8 @@
             document.getElementById('reward-name').innerText = l.itemName;
             document.getElementById('reward-icon').innerText = l.itemIcon;
             document.getElementById('ai-panel').classList.add('hidden');
+            document.getElementById('gui-preview')?.classList.add('hidden');
+            window.guiModel = null;
             const out = document.getElementById('console-output');
             out.className = '';
             out.innerText = "Ready to Forge...";
@@ -2106,16 +2261,383 @@
             }, 300);
         }
 
+        /* ---------- Tkinter GUI preview (Lesson 10) ---------- */
+        const TK_COLORS = {
+            white: '#ffffff', black: '#000000', gray: '#808080', grey: '#808080',
+            lightgray: '#d3d3d3', lightgrey: '#d3d3d3', darkgray: '#a9a9a9', red: '#ff0000',
+            green: '#008000', blue: '#0000ff', yellow: '#ffff00', orange: '#ffa500',
+            gold: '#ffd700', navy: '#000080', purple: '#800080', pink: '#ffc0cb',
+            cyan: '#00ffff', skyblue: '#87ceeb', lightblue: '#add8e6', lightgreen: '#90ee90',
+            darkblue: '#00008b', brown: '#a52a2a', tomato: '#ff6347', silver: '#c0c0c0'
+        };
+
+        function tkEsc(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function tkNum(v, fb) { const n = parseFloat(String(v).replace(/['"]/g, '')); return isNaN(n) ? fb : n; }
+
+        function tkPx(v) {
+            if (!v) return 0;
+            const nums = String(v).match(/\d+(\.\d+)?/g);
+            return nums ? Math.min(40, parseFloat(nums[0])) : 0;
+        }
+
+        function tkFontSize(v) {
+            const nums = String(v).match(/\d+(\.\d+)?/g) || [];
+            if (!nums.length) return 0;
+            const size = parseFloat(nums[nums.length - 1]);
+            if (!(size >= 6 && size <= 72)) return 0;
+            return Math.max(10, Math.min(26, Math.round(size * 1.2)));
+        }
+
+        function tkColor(v) {
+            if (!v) return '';
+            const s = tkUnquote(v).trim().toLowerCase();
+            if (TK_COLORS[s]) return TK_COLORS[s];
+            if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/.test(s)) return s;
+            return '';
+        }
+
+        function tkStripComment(line) {
+            let quote = '';
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (quote) { if (ch === quote && line[i - 1] !== '\\') quote = ''; continue; }
+                if (ch === '"' || ch === "'") { quote = ch; continue; }
+                if (ch === '#') return line.slice(0, i);
+            }
+            return line;
+        }
+
+        function tkSplitArgs(str) {
+            const out = []; let depth = 0, quote = '', cur = '';
+            for (const ch of str) {
+                if (quote) { cur += ch; if (ch === quote) quote = ''; continue; }
+                if (ch === '"' || ch === "'") { quote = ch; cur += ch; continue; }
+                if (ch === '(' || ch === '[' || ch === '{') depth++;
+                if (ch === ')' || ch === ']' || ch === '}') depth--;
+                if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; continue; }
+                cur += ch;
+            }
+            if (cur.trim()) out.push(cur.trim());
+            return out;
+        }
+
+        function tkUnquote(s) {
+            if (s == null) return '';
+            s = String(s).trim();
+            const m = s.match(/^(['"])([\s\S]*)\1$/);
+            if (m) return m[2].replace(/\\n/g, '\n').replace(/\\(['"\\])/g, '$1');
+            return s;
+        }
+
+        function tkOpts(argsStr) {
+            const opts = {};
+            tkSplitArgs(argsStr).forEach(a => {
+                const kv = a.match(/^([A-Za-z_]\w*)\s*=\s*([\s\S]+)$/);
+                if (kv) opts[kv[1]] = kv[2].trim();
+            });
+            return opts;
+        }
+
+        function parseTkinterGui(code) {
+            const model = { window: null, widgets: [], funcs: {}, values: {}, prints: [] };
+            const byId = {};
+            let curFunc = null, funcIndent = 0;
+            for (const raw of code.split(/\r?\n/)) {
+                const line = tkStripComment(raw);
+                if (!line.trim()) continue;
+                const indent = line.search(/\S/);
+                if (curFunc && indent <= funcIndent) curFunc = null;
+                const st = line.trim();
+                let m;
+                if ((m = st.match(/^def\s+([A-Za-z_]\w*)\s*\([^)]*\)\s*:/))) {
+                    curFunc = m[1]; funcIndent = indent; model.funcs[curFunc] = []; continue;
+                }
+                if (curFunc) {
+                    if (!/^(pass|return|global|nonlocal|break|continue)\b/.test(st)) model.funcs[curFunc].push(st);
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\s*=\s*tk\.Tk\s*\(\s*\)$/))) {
+                    if (!model.window) {
+                        model.window = { id: m[1], title: 'tk', width: 300, height: 200, bg: '' };
+                        byId[m[1]] = { id: m[1], type: 'Tk' };
+                    }
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\s*=\s*tk\.([A-Za-z]+)\s*\(([\s\S]*)\)$/))) {
+                    const [, id, type, argsStr] = m;
+                    const w = { id, type, text: '', parent: null, layout: 'pack', options: {}, pady: 0, padx: 0 };
+                    tkSplitArgs(argsStr).forEach((a, i) => {
+                        const kv = a.match(/^([A-Za-z_]\w*)\s*=\s*([\s\S]+)$/);
+                        if (kv) w.options[kv[1]] = kv[2].trim();
+                        else if (i === 0 && /^[A-Za-z_]\w*$/.test(a)) w.parent = a;
+                    });
+                    if (w.options.text != null) w.text = tkUnquote(w.options.text);
+                    if (w.options.bg != null) w.bg = tkColor(w.options.bg);
+                    if (w.options.fg != null) w.fg = tkColor(w.options.fg);
+                    if (w.options.width != null) w.width = tkNum(w.options.width, 0);
+                    if (w.options.height != null) w.height = tkNum(w.options.height, 0);
+                    if (w.options.command) w.command = tkUnquote(w.options.command).trim();
+                    if (w.options.font) w.fontSize = tkFontSize(w.options.font);
+                    model.widgets.push(w);
+                    byId[id] = w;
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\.(pack|grid|place)\s*\(([\s\S]*)\)$/))) {
+                    const w = byId[m[1]];
+                    if (!w || w.type === 'Tk') continue;
+                    const opts = tkOpts(m[3]);
+                    w.layout = m[2];
+                    w.pady = tkPx(opts.pady); w.padx = tkPx(opts.padx);
+                    if (opts.side) w.side = tkUnquote(opts.side).toLowerCase();
+                    if (opts.row != null) w.gridRow = tkNum(opts.row, 0);
+                    if (opts.column != null) w.gridCol = tkNum(opts.column, 0);
+                    if (opts.x != null) w.placeX = tkNum(opts.x, 0);
+                    if (opts.y != null) w.placeY = tkNum(opts.y, 0);
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\.insert\s*\(\s*[^,]+,\s*([\s\S]+)\)$/))) {
+                    const w = byId[m[1]];
+                    if (w && w.type === 'Entry') model.values[w.id] = String(tkEvalExpr(m[2], model));
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\.title\s*\(([\s\S]*)\)$/))) {
+                    if (model.window && m[1] === model.window.id) model.window.title = tkUnquote(m[2]);
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\.geometry\s*\(([\s\S]*)\)$/))) {
+                    if (model.window && m[1] === model.window.id) {
+                        const g = tkUnquote(m[2]).match(/(\d+)\s*x\s*(\d+)/);
+                        if (g) { model.window.width = +g[1]; model.window.height = +g[2]; }
+                    }
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\.(?:config|configure)\s*\(([\s\S]*)\)$/))) {
+                    const opts = tkOpts(m[2]);
+                    const w = byId[m[1]];
+                    if (w && w.type === 'Tk' && opts.bg != null) model.window.bg = tkColor(opts.bg);
+                    else if (w && opts.text != null) w.text = tkUnquote(opts.text);
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\s*\[\s*['"](bg|text|fg)['"]\s*\]\s*=\s*([\s\S]+)$/))) {
+                    const w = byId[m[1]];
+                    if (w && w.type === 'Tk' && m[2] === 'bg') model.window.bg = tkColor(m[3]);
+                    else if (w && m[2] === 'text') w.text = tkUnquote(m[3]);
+                    else if (w && m[2] === 'fg') w.fg = tkColor(m[3]);
+                    continue;
+                }
+            }
+            return model;
+        }
+
+        function tkEvalExpr(expr, model) {
+            let e = String(expr).trim();
+            const f = e.match(/^[fF](['"])([\s\S]*)\1$/);
+            if (f) {
+                const parts = f[2].split(/\{([^}]+)\}/);
+                return parts.map((part, i) => i % 2 ? String(tkEvalExpr(part, model)) : part.replace(/\\n/g, '\n')).join('');
+            }
+            e = e.replace(/([A-Za-z_]\w*)\.get\s*\(\s*\)/g, (m, name) => {
+                const w = model.widgets.find(x => x.id === name);
+                const val = w ? (model.values[w.id] ?? '') : '';
+                return JSON.stringify(String(val));
+            });
+            try {
+                const v = Function('"use strict"; return (' + e + ');')();
+                return v === undefined || v === null ? '' : v;
+            } catch (err) {
+                return '';
+            }
+        }
+
+        function tkWidgetHtml(w, model) {
+            const st = [];
+            if (w.bg) st.push('background:' + w.bg);
+            if (w.fg) st.push('color:' + w.fg);
+            if (w.layout === 'place') {
+                st.push('position:absolute'); st.push('left:' + (w.placeX || 0) + 'px'); st.push('top:' + (w.placeY || 0) + 'px');
+            }
+            if (w.layout === 'pack' && w.pady) st.push('margin-top:' + w.pady + 'px');
+            let cls = 'tk-widget', tag = 'div', attrs = '', inner = '';
+            const kids = model.widgets.filter(x => x.parent === w.id);
+            switch (w.type) {
+                case 'Label':
+                case 'Message':
+                    cls += ' tk-label';
+                    if (w.fontSize) st.push('font-size:' + w.fontSize + 'px');
+                    inner = tkEsc(w.text || ' ');
+                    break;
+                case 'Button':
+                    cls += ' tk-button'; tag = 'button';
+                    attrs = ' type="button"' + (w.command && model.funcs[w.command] ? ` data-cmd="${tkEsc(w.command)}"` : '');
+                    inner = tkEsc(w.text || 'Button');
+                    break;
+                case 'Entry':
+                    tag = 'input'; cls += ' tk-entry';
+                    attrs = ` type="text" value="${tkEsc(model.values[w.id] ?? '')}"`;
+                    if (w.width) st.push('width:' + (w.width * 8 + 18) + 'px');
+                    break;
+                case 'Frame':
+                    cls += ' tk-frame';
+                    inner = tkRenderChildren(kids, model);
+                    break;
+                case 'Canvas':
+                    cls += ' tk-canvas';
+                    st.push('width:' + (w.width || 200) + 'px'); st.push('height:' + (w.height || 100) + 'px');
+                    if (!w.bg) st.push('background:#ffffff');
+                    break;
+                case 'Checkbutton':
+                case 'Radiobutton':
+                    cls += ' tk-check'; tag = 'label';
+                    inner = `<input type="${w.type === 'Checkbutton' ? 'checkbox' : 'radio'}" disabled> <span>${tkEsc(w.text || w.type)}</span>`;
+                    break;
+                case 'Listbox':
+                    cls += ' tk-listbox';
+                    inner = tkEsc(w.text || 'Listbox');
+                    break;
+                case 'Text':
+                    cls += ' tk-textarea';
+                    inner = tkEsc(w.text || '');
+                    break;
+                case 'Scale':
+                    tag = 'input'; cls += ' tk-scale';
+                    attrs = ' type="range" min="0" max="100" value="50"';
+                    break;
+                default:
+                    cls += ' tk-label';
+                    inner = tkEsc(w.text || `[${w.type}]`);
+            }
+            const style = st.length ? ` style="${st.join(';')}"` : '';
+            const idAttr = ` data-widget="${w.id}"`;
+            if (tag === 'input') return `<input class="${cls}"${attrs}${idAttr}${style}>`;
+            if (tag === 'button') return `<button class="${cls}"${attrs}${idAttr}${style}>${inner}</button>`;
+            return `<${tag} class="${cls}"${idAttr}${style}>${inner}</${tag}>`;
+        }
+
+        function tkRenderChildren(children, model) {
+            let html = '', row = [], grid = [];
+            const flushRow = () => {
+                if (row.length) { html += `<div class="tk-row">${row.join('')}</div>`; row = []; }
+            };
+            for (const w of children) {
+                if (w.layout === 'grid') { flushRow(); grid.push(w); continue; }
+                if (w.side === 'left' || w.side === 'right') { row.push(tkWidgetHtml(w, model)); continue; }
+                flushRow();
+                html += tkWidgetHtml(w, model);
+            }
+            flushRow();
+            if (grid.length) {
+                const cols = Math.max(...grid.map(w => w.gridCol || 0)) + 1;
+                html += `<div class="tk-grid" style="grid-template-columns:repeat(${cols}, auto)">` +
+                    grid.map(w => `<div style="grid-row:${(w.gridRow || 0) + 1};grid-column:${(w.gridCol || 0) + 1}">${tkWidgetHtml(w, model)}</div>`).join('') +
+                    '</div>';
+            }
+            return html;
+        }
+
+        function renderGuiPreview(model) {
+            const stage = document.getElementById('gui-stage');
+            const outEl = document.getElementById('gui-output');
+            if (!stage) return;
+            if (!model || !model.window) {
+                stage.innerHTML = '<div class="gui-hint">ยังไม่พบหน้าต่าง GUI<br>ลองเขียน <code>root = tk.Tk()</code> แล้วเพิ่ม Label, Entry หรือ Button</div>';
+                if (outEl) outEl.classList.add('hidden');
+                return;
+            }
+            const top = model.widgets.filter(w => !w.parent || w.parent === model.window.id || !model.widgets.some(p => p.id === w.parent));
+            const bodyBg = model.window.bg || '#d9d9d9';
+            const width = Math.max(200, Math.min(model.window.width || 300, 520));
+            const minH = Math.max(120, (model.window.height || 200) - 30);
+            stage.innerHTML =
+                `<div class="tk-window" style="width:${width}px">` +
+                `<div class="tk-titlebar"><span>🪟 ${tkEsc(model.window.title || 'tk')}</span><span class="tk-dots"><i></i><i></i><i></i></span></div>` +
+                `<div class="tk-body" style="background:${bodyBg};min-height:${minH}px">${tkRenderChildren(top, model)}</div>` +
+                `</div>`;
+            if (outEl) {
+                if (model.prints.length) { outEl.innerText = model.prints.join('\n'); outEl.classList.remove('hidden'); }
+                else outEl.classList.add('hidden');
+            }
+        }
+
+        function guiRunCommand(funcName) {
+            const model = window.guiModel;
+            if (!model || !model.funcs[funcName]) return;
+            const lines = [];
+            for (const st of model.funcs[funcName]) {
+                let m;
+                if ((m = st.match(/^print\s*\(([\s\S]*)\)$/))) { lines.push(String(tkEvalExpr(m[1], model))); continue; }
+                if ((m = st.match(/^([A-Za-z_]\w*)\.(?:config|configure)\s*\(([\s\S]*)\)$/))) {
+                    const w = model.widgets.find(x => x.id === m[1]);
+                    const opts = tkOpts(m[2]);
+                    if (w && opts.text != null) w.text = String(tkEvalExpr(opts.text, model));
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\s*\[\s*['"](text|bg|fg)['"]\s*\]\s*=\s*([\s\S]+)$/))) {
+                    const w = model.widgets.find(x => x.id === m[1]);
+                    if (!w) continue;
+                    if (m[2] === 'text') w.text = String(tkEvalExpr(m[3], model));
+                    else if (m[2] === 'bg') w.bg = tkColor(tkEvalExpr(m[3], model));
+                    else w.fg = tkColor(tkEvalExpr(m[3], model));
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\.delete\s*\(([\s\S]*)\)$/))) {
+                    const w = model.widgets.find(x => x.id === m[1]);
+                    if (w) model.values[w.id] = '';
+                    continue;
+                }
+                if ((m = st.match(/^([A-Za-z_]\w*)\.insert\s*\(\s*[^,]+,\s*([\s\S]+)\)$/))) {
+                    const w = model.widgets.find(x => x.id === m[1]);
+                    if (w && w.type === 'Entry') model.values[w.id] = String(tkEvalExpr(m[2], model));
+                    continue;
+                }
+            }
+            model.prints.push(...lines);
+            renderGuiPreview(model);
+        }
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest('#gui-stage .tk-button[data-cmd]') : null;
+            if (btn) guiRunCommand(btn.dataset.cmd);
+        });
+        document.addEventListener('input', (e) => {
+            const inp = e.target && e.target.closest ? e.target.closest('#gui-stage [data-widget]') : null;
+            if (inp && window.guiModel && inp.dataset.widget) window.guiModel.values[inp.dataset.widget] = inp.value;
+        });
+
         async function runCode() {
             const out = document.getElementById('console-output');
+            const code = document.getElementById('code-editor').value;
             out.innerText = "Forging energy...";
             try {
-                await pyodide.runPythonAsync(`import sys, io; sys.stdout = io.StringIO()`);
-                await pyodide.runPythonAsync(document.getElementById('code-editor').value);
-                const res = await pyodide.runPythonAsync("sys.stdout.getvalue()");
-                out.innerText = res || "Forge Success!";
-                out.className = 'ok';
-                if (!currentUser.completed.includes(lessons[currentIdx].id)) grantPoints(10, "เริ่มฝึกฝน!");
+                const isTk = /\btkinter\b/.test(code) || /\btk\.Tk\s*\(/.test(code);
+                if (isTk) {
+                    const model = parseTkinterGui(code);
+                    window.guiModel = model;
+                    renderGuiPreview(model);
+                    document.getElementById('gui-preview').classList.remove('hidden');
+                    if (model.window) {
+                        const n = model.widgets.length;
+                        out.innerText = `🪟 GUI Preview: แสดงหน้าต่างจำลอง "${model.window.title}" (${n} widget)\nหมายเหตุ: tkinter ต้องรันบน Desktop เบราว์เซอร์จึงแสดงหน้าจอจำลองให้ดูแทน`;
+                    } else {
+                        out.innerText = 'ไม่พบหน้าต่าง GUI — ลองเขียน root = tk.Tk() แล้วเพิ่ม Label, Entry หรือ Button';
+                    }
+                    out.className = 'ok';
+                } else {
+                    document.getElementById('gui-preview').classList.add('hidden');
+                    await pyodide.runPythonAsync(`import sys, io; sys.stdout = io.StringIO()`);
+                    await pyodide.runPythonAsync(code);
+                    const res = await pyodide.runPythonAsync("sys.stdout.getvalue()");
+                    out.innerText = res || "Forge Success!";
+                    out.className = 'ok';
+                }
+                const l = lessons[currentIdx];
+                const shared = !!(FC_CONFIGS[l.id] && FC_CONFIGS[l.id].sharedPracticeReward);
+                if (!currentUser.completed.includes(l.id) && !(shared && fcRewarded)) {
+                    if (shared) fcRewarded = true;
+                    grantPoints(10, "เริ่มฝึกฝน!");
+                }
             } catch (err) {
                 out.innerText = err.message;
                 out.className = 'err';
@@ -2124,22 +2646,169 @@
         }
 
         /* ---------- Flowchart simulator (Lesson 2) ---------- */
-        const FC_ORDER = ['start', 'input', 'calc', 'print', 'end'];
-        const FC_BLOCKS = {
-            start: { id: 'start', shape: 'oval', label: 'เริ่มต้น' },
-            input: { id: 'input', shape: 'io', label: 'รับค่า x = 10' },
-            calc: { id: 'calc', shape: 'process', label: 'result = x + 1' },
-            print: { id: 'print', shape: 'io', label: 'แสดงผล result' },
-            end: { id: 'end', shape: 'oval', label: 'สิ้นสุด' }
+        const FC_CONFIGS = {
+            2: {
+                taskHtml: 'เขียนผังงานโปรแกรม: รับค่า <code>x = 10</code> → คำนวณ <code>result = x + 1</code> → แสดงผล <code>result</code>',
+                order: ['start', 'input', 'calc', 'print', 'end'],
+                blocks: {
+                    start: { shape: 'oval', label: 'เริ่มต้น', run: () => '▶ เริ่มต้น' },
+                    input: { shape: 'io', label: 'รับค่า x = 10', run: (v) => { v.x = 10; return '⬇ รับค่า x = 10   →   x = ' + v.x; } },
+                    calc: { shape: 'process', label: 'result = x + 1', run: (v) => { v.result = fcEvalExpr('x + 1', v); return '⚙ คำนวณ result = x + 1   →   result = ' + v.result; } },
+                    print: { shape: 'io', label: 'แสดงผล result', run: (v) => '🖨 แสดงผล result   →   ' + v.result },
+                    end: { shape: 'oval', label: 'สิ้นสุด', run: () => '⏹ สิ้นสุด — โปรแกรมทำงานเสร็จสมบูรณ์' }
+                },
+                hints: [
+                    'จุดเริ่มต้น (วงรี)',
+                    'รับค่าตัวแปร x = 10 (สี่เหลี่ยมด้านขนาน)',
+                    'คำนวณ result = x + 1 (สี่เหลี่ยมผืนผ้า)',
+                    'แสดงผลลัพธ์ result (สี่เหลี่ยมด้านขนาน)',
+                    'จุดสิ้นสุด (วงรี)'
+                ],
+                result: (v) => v.result
+            },
+            3: {
+                sharedPracticeReward: true,
+                taskHtml: 'เขียนผังงานโปรแกรม: แสดงผล <code>"สวัสดีชาวโลก"</code> (ตรงกับโค้ด <code>print(\'สวัสดีชาวโลก\')</code>)',
+                order: ['start', 'say', 'end'],
+                blocks: {
+                    start: { shape: 'oval', label: 'เริ่มต้น', run: () => '▶ เริ่มต้น' },
+                    say: { shape: 'io', label: 'แสดงผล "สวัสดีชาวโลก"', run: () => '🖨 แสดงผล "สวัสดีชาวโลก"' },
+                    end: { shape: 'oval', label: 'สิ้นสุด', run: () => '⏹ สิ้นสุด — โปรแกรมทำงานเสร็จสมบูรณ์' }
+                },
+                hints: [
+                    'จุดเริ่มต้น (วงรี)',
+                    'แสดงผลข้อความ "สวัสดีชาวโลก" (สี่เหลี่ยมด้านขนาน)',
+                    'จุดสิ้นสุด (วงรี)'
+                ],
+                result: () => '"สวัสดีชาวโลก"'
+            },
+            4: {
+                sharedPracticeReward: true,
+                taskHtml: 'เขียนผังงานโปรแกรม: กำหนดตัวแปร <code>knight_power = 999</code> → แสดงผล <code>knight_power</code> (ตรงกับโค้ด)',
+                order: ['start', 'assign', 'print', 'end'],
+                blocks: {
+                    start: { shape: 'oval', label: 'เริ่มต้น', run: () => '▶ เริ่มต้น' },
+                    assign: { shape: 'process', label: 'knight_power = 999', run: (v) => { v.knight_power = 999; return '⚙ กำหนดตัวแปร knight_power = ' + v.knight_power; } },
+                    print: { shape: 'io', label: 'แสดงผล พลังปัจจุบัน: knight_power', run: (v) => '🖨 แสดงผล พลังปัจจุบัน: ' + v.knight_power },
+                    end: { shape: 'oval', label: 'สิ้นสุด', run: () => '⏹ สิ้นสุด — โปรแกรมทำงานเสร็จสมบูรณ์' }
+                },
+                hints: [
+                    'จุดเริ่มต้น (วงรี)',
+                    'กำหนดค่าตัวแปร knight_power = 999 (สี่เหลี่ยมผืนผ้า)',
+                    'แสดงผลค่าของ knight_power (สี่เหลี่ยมด้านขนาน)',
+                    'จุดสิ้นสุด (วงรี)'
+                ],
+                result: (v) => v.knight_power
+            },
+            5: {
+                sharedPracticeReward: true,
+                taskHtml: 'เขียนผังงานโปรแกรม: กำหนด <code>sword_atk = 50</code> และ <code>shield_def = 30</code> → คำนวณ <code>total_power = sword_atk + shield_def</code> → แสดงผล <code>total_power</code> (ตรงกับโค้ด)',
+                order: ['start', 'atk', 'def', 'calc', 'print', 'end'],
+                blocks: {
+                    start: { shape: 'oval', label: 'เริ่มต้น', run: () => '▶ เริ่มต้น' },
+                    atk: { shape: 'process', label: 'sword_atk = 50', run: (v) => { v.sword_atk = 50; return '⚙ กำหนดตัวแปร sword_atk = ' + v.sword_atk; } },
+                    def: { shape: 'process', label: 'shield_def = 30', run: (v) => { v.shield_def = 30; return '⚙ กำหนดตัวแปร shield_def = ' + v.shield_def; } },
+                    calc: { shape: 'process', label: 'total_power = sword_atk + shield_def', run: (v) => { v.total_power = fcEvalExpr('sword_atk + shield_def', v); return '⚙ คำนวณ total_power = sword_atk + shield_def   →   total_power = ' + v.total_power; } },
+                    print: { shape: 'io', label: 'แสดงผล total_power', run: (v) => '🖨 แสดงผล total_power   →   ' + v.total_power },
+                    end: { shape: 'oval', label: 'สิ้นสุด', run: () => '⏹ สิ้นสุด — โปรแกรมทำงานเสร็จสมบูรณ์' }
+                },
+                hints: [
+                    'จุดเริ่มต้น (วงรี)',
+                    'กำหนดค่าตัวแปร sword_atk = 50 (สี่เหลี่ยมผืนผ้า)',
+                    'กำหนดค่าตัวแปร shield_def = 30 (สี่เหลี่ยมผืนผ้า)',
+                    'คำนวณ total_power = sword_atk + shield_def (สี่เหลี่ยมผืนผ้า)',
+                    'แสดงผลลัพธ์ total_power (สี่เหลี่ยมด้านขนาน)',
+                    'จุดสิ้นสุด (วงรี)'
+                ],
+                result: (v) => v.total_power
+            },
+            6: {
+                sharedPracticeReward: true,
+                branchRow: [3, 4],
+                taskHtml: 'เขียนผังงานโปรแกรม: กำหนด <code>bravery = 100</code> → ตรวจเงื่อนไข <code>bravery &gt;= 80</code> → ถ้าจริง แสดงผล <code>ผ่านเกณฑ์แล้ว! ยินดีด้วย</code> / ถ้าเท็จ (else) แสดงผล <code>ยังไม่ผ่านเกณฑ์ ลองอีกครั้งนะ</code> → สิ้นสุด (ตรงกับโค้ด)',
+                order: ['start', 'assign', 'cond', 'true_print', 'false_print', 'end'],
+                blocks: {
+                    start: { shape: 'oval', label: 'เริ่มต้น', run: () => '▶ เริ่มต้น' },
+                    assign: { shape: 'process', label: 'bravery = 100', run: (v) => { v.bravery = 100; return '⚙ กำหนดตัวแปร bravery = ' + v.bravery; } },
+                    cond: { shape: 'condition', label: 'bravery >= 80 ?', run: (v) => { v.ok = !!fcEvalExpr('bravery >= 80', v); return '◆ ตรวจเงื่อนไข bravery >= 80   →   ' + (v.ok ? 'จริง (True)' : 'เท็จ (False)'); } },
+                    true_print: { shape: 'io', label: 'จริง: แสดงผล "ผ่านเกณฑ์แล้ว! ยินดีด้วย"', run: (v) => { if (!v.ok) return '↷ ข้าม (เงื่อนไขเป็นเท็จ)'; v.msg = 'ผ่านเกณฑ์แล้ว! ยินดีด้วย'; return '🖨 แสดงผล (เงื่อนไขจริง) "ผ่านเกณฑ์แล้ว! ยินดีด้วย"'; } },
+                    false_print: { shape: 'io', label: 'เท็จ (else): แสดงผล "ยังไม่ผ่านเกณฑ์ ลองอีกครั้งนะ"', run: (v) => { if (v.ok) return '↷ ข้าม (เงื่อนไขเป็นจริง)'; v.msg = 'ยังไม่ผ่านเกณฑ์ ลองอีกครั้งนะ'; return '🖨 แสดงผล (else) "ยังไม่ผ่านเกณฑ์ ลองอีกครั้งนะ"'; } },
+                    end: { shape: 'oval', label: 'สิ้นสุด', run: () => '⏹ สิ้นสุด — โปรแกรมทำงานเสร็จสมบูรณ์' }
+                },
+                hints: [
+                    'จุดเริ่มต้น (วงรี)',
+                    'กำหนดค่าตัวแปร bravery = 100 (สี่เหลี่ยมผืนผ้า)',
+                    'ตรวจเงื่อนไข bravery >= 80 (ข้าวหลามตัด)',
+                    'แสดงผลเมื่อเงื่อนไขจริง "ผ่านเกณฑ์แล้ว! ยินดีด้วย" (สี่เหลี่ยมด้านขนาน)',
+                    'แสดงผลเมื่อเงื่อนไขเท็จ else "ยังไม่ผ่านเกณฑ์ ลองอีกครั้งนะ" (สี่เหลี่ยมด้านขนาน)',
+                    'จุดสิ้นสุด (วงรี)'
+                ],
+                result: (v) => v.msg || 'ไม่มีการแสดงผล'
+            },
+            7: {
+                sharedPracticeReward: true,
+                loop: { condIdx: 2, bodyEndIdx: 4 },
+                taskHtml: 'เขียนผังงานโปรแกรม: กำหนด <code>i = 1</code> → ตรวจเงื่อนไข <code>i &lt;= 5</code> → แสดงผล <code>รอบที่: i</code> → เพิ่มค่า <code>i = i + 1</code> แล้ววนกลับไปตรวจเงื่อนไข (ตรงกับโค้ด <code>for i in range(1, 6)</code>)',
+                order: ['start', 'init', 'cond', 'print', 'incr', 'end'],
+                blocks: {
+                    start: { shape: 'oval', label: 'เริ่มต้น', run: () => '▶ เริ่มต้น' },
+                    init: { shape: 'process', label: 'i = 1', run: (v) => { v.i = 1; return '⚙ กำหนด i = ' + v.i; } },
+                    cond: { shape: 'condition', label: 'i <= 5 ?', run: (v) => { v.__cond = !!fcEvalExpr('i <= 5', v); return '◆ ตรวจเงื่อนไข i <= 5   →   ' + (v.__cond ? 'จริง (True)' : 'เท็จ (False) — ออกจากลูป'); } },
+                    print: { shape: 'io', label: 'แสดงผล "รอบที่:" i', run: (v) => { (v.prints = v.prints || []).push(v.i); return '🖨 แสดงผล รอบที่: ' + v.i; } },
+                    incr: { shape: 'process', label: 'i = i + 1', run: (v) => { v.i = fcEvalExpr('i + 1', v); return '⚙ เพิ่มค่า i = i + 1   →   i = ' + v.i; } },
+                    end: { shape: 'oval', label: 'สิ้นสุด', run: () => '⏹ สิ้นสุด — โปรแกรมทำงานเสร็จสมบูรณ์' }
+                },
+                hints: [
+                    'จุดเริ่มต้น (วงรี)',
+                    'กำหนดค่าเริ่มต้น i = 1 (สี่เหลี่ยมผืนผ้า)',
+                    'ตรวจเงื่อนไข i <= 5 (ข้าวหลามตัด)',
+                    'แสดงผลข้อความ "รอบที่:" และค่า i (สี่เหลี่ยมด้านขนาน)',
+                    'เพิ่มค่า i = i + 1 (สี่เหลี่ยมผืนผ้า)',
+                    'จุดสิ้นสุด (วงรี)'
+                ],
+                result: (v) => (v.prints ? v.prints.length : 0) + ' รอบ'
+            },
+            8: {
+                sharedPracticeReward: true,
+                taskHtml: 'เขียนผังงานโปรแกรม: กำหนดฟังก์ชัน <code>greet()</code> → เรียกใช้ <code>greet()</code> → แสดงผล <code>สวัสดี ยินดีที่ได้รู้จัก</code> → สิ้นสุด (ตรงกับโค้ด)',
+                order: ['start', 'define', 'call', 'print', 'end'],
+                blocks: {
+                    start: { shape: 'oval', label: 'เริ่มต้น', run: () => '▶ เริ่มต้น' },
+                    define: { shape: 'process', label: 'กำหนดฟังก์ชัน greet()', run: (v) => { v.fnDefined = true; return '⚙ กำหนดฟังก์ชัน greet()'; } },
+                    call: { shape: 'process', label: 'เรียกใช้ greet()', run: () => '📞 เรียกใช้ greet() → เข้าทำงานในฟังก์ชัน' },
+                    print: { shape: 'io', label: 'แสดงผล "สวัสดี ยินดีที่ได้รู้จัก"', run: (v) => { v.msg = 'สวัสดี ยินดีที่ได้รู้จัก'; return '🖨 แสดงผล สวัสดี ยินดีที่ได้รู้จัก'; } },
+                    end: { shape: 'oval', label: 'สิ้นสุด', run: () => '⏹ สิ้นสุด — โปรแกรมทำงานเสร็จสมบูรณ์' }
+                },
+                hints: [
+                    'จุดเริ่มต้น (วงรี)',
+                    'กำหนดฟังก์ชัน greet() (สี่เหลี่ยมผืนผ้า)',
+                    'เรียกใช้ฟังก์ชัน greet() (สี่เหลี่ยมผืนผ้า)',
+                    'แสดงผลข้อความ "สวัสดี ยินดีที่ได้รู้จัก" (สี่เหลี่ยมด้านขนาน)',
+                    'จุดสิ้นสุด (วงรี)'
+                ],
+                result: (v) => v.msg || 'ไม่มีการแสดงผล'
+            },
+            9: {
+                sharedPracticeReward: true,
+                taskHtml: 'เขียนผังงานโปรแกรม: สร้าง List <code>items = [\'ปากกา\', \'สมุด\', \'ไม้บรรทัด\']</code> → แสดงผล <code>รายการที่เลือก: items[1]</code> → สิ้นสุด (ตรงกับโค้ด)',
+                order: ['start', 'list', 'print', 'end'],
+                blocks: {
+                    start: { shape: 'oval', label: 'เริ่มต้น', run: () => '▶ เริ่มต้น' },
+                    list: { shape: 'process', label: "items = ['ปากกา', 'สมุด', 'ไม้บรรทัด']", run: (v) => { v.items = ['ปากกา', 'สมุด', 'ไม้บรรทัด']; return '⚙ สร้าง List items มีสมาชิก ' + v.items.length + ' รายการ'; } },
+                    print: { shape: 'io', label: 'แสดงผล "รายการที่เลือก:" items[1]', run: (v) => { v.msg = 'รายการที่เลือก: ' + v.items[1]; return '🖨 แสดงผล รายการที่เลือก: ' + v.items[1]; } },
+                    end: { shape: 'oval', label: 'สิ้นสุด', run: () => '⏹ สิ้นสุด — โปรแกรมทำงานเสร็จสมบูรณ์' }
+                },
+                hints: [
+                    'จุดเริ่มต้น (วงรี)',
+                    "สร้าง List items = ['ปากกา', 'สมุด', 'ไม้บรรทัด'] (สี่เหลี่ยมผืนผ้า)",
+                    'แสดงผลข้อความ "รายการที่เลือก:" และค่าที่ตำแหน่ง items[1] (สี่เหลี่ยมด้านขนาน)',
+                    'จุดสิ้นสุด (วงรี)'
+                ],
+                result: (v) => v.msg || 'ไม่มีการแสดงผล'
+            }
         };
-        const FC_HINTS = [
-            'จุดเริ่มต้น (วงรี)',
-            'รับค่าตัวแปร x = 10 (สี่เหลี่ยมด้านขนาน)',
-            'คำนวณ result = x + 1 (สี่เหลี่ยมผืนผ้า)',
-            'แสดงผลลัพธ์ result (สี่เหลี่ยมด้านขนาน)',
-            'จุดสิ้นสุด (วงรี)'
-        ];
         const FC_DEFAULT_MSG = 'ลากบล็อกลงผัง แล้วกด "ตรวจและลองรัน"';
+        let fcCfg = FC_CONFIGS[2];
         let fcSlots = [null, null, null, null, null];
         let fcPalette = [];
         let fcRewarded = false;
@@ -2156,8 +2825,8 @@
         }
 
         function fcBlockHtml(id, place) {
-            const b = FC_BLOCKS[id];
-            const inner = b.shape === 'io' ? `<span>${b.label}</span>` : b.label;
+            const b = fcCfg.blocks[id];
+            const inner = (b.shape === 'io' || b.shape === 'condition') ? `<span>${b.label}</span>` : b.label;
             return `<div class="fc-block ${b.shape}" data-block="${id}" data-place="${place}">${inner}</div>`;
         }
 
@@ -2165,12 +2834,36 @@
             const canvas = document.getElementById('fc-canvas');
             const palette = document.getElementById('fc-palette');
             if (!canvas || !palette) return;
-            canvas.innerHTML = fcSlots.map((id, i) => `
-                ${i > 0 ? '<div class="fc-arrow"><i class="fas fa-arrow-down"></i></div>' : ''}
+            const slotHtml = (i) => `
                 <div class="fc-slot" data-slot="${i}">
                     <span class="fc-slot-num">${i + 1}</span>
-                    ${id ? fcBlockHtml(id, 'slot') : '<span class="fc-empty-hint">วางบล็อกที่นี่</span>'}
-                </div>`).join('');
+                    ${fcSlots[i] ? fcBlockHtml(fcSlots[i], 'slot') : '<span class="fc-empty-hint">วางบล็อกที่นี่</span>'}
+                </div>`;
+            const arrow = '<div class="fc-arrow"><i class="fas fa-arrow-down"></i></div>';
+            if (fcCfg && fcCfg.branchRow) {
+                const [tIdx, fIdx] = fcCfg.branchRow;
+                const endIdx = fcCfg.order.length - 1;
+                const top = fcCfg.order.map((_, i) => i).filter(i => i !== tIdx && i !== fIdx && i !== endIdx);
+                canvas.innerHTML = [
+                    ...top.flatMap(i => [slotHtml(i), arrow]),
+                    `<div class="fc-branch">
+                        <div class="fc-branch-col">
+                            <span class="fc-branch-label true">จริง (True)</span>
+                            ${arrow}
+                            ${slotHtml(tIdx)}
+                        </div>
+                        <div class="fc-branch-col">
+                            <span class="fc-branch-label false">เท็จ (False / else)</span>
+                            ${arrow}
+                            ${slotHtml(fIdx)}
+                        </div>
+                    </div>`,
+                    arrow,
+                    slotHtml(endIdx)
+                ].join('');
+            } else {
+                canvas.innerHTML = fcSlots.map((id, i) => `${i > 0 ? arrow : ''}${slotHtml(i)}`).join('');
+            }
             palette.innerHTML = fcPalette.length
                 ? fcPalette.map(id => fcBlockHtml(id, 'palette')).join('')
                 : '<span class="fc-empty-hint">วางบล็อกครบแล้ว</span>';
@@ -2183,10 +2876,16 @@
             out.innerText = FC_DEFAULT_MSG;
         }
 
-        function initFlowchart(reset) {
+        function initFlowchart(reset, lessonId) {
+            const id = lessonId ?? (lessons[currentIdx] ? lessons[currentIdx].id : 2);
+            const cfg = FC_CONFIGS[id];
+            if (!cfg) return;
+            fcCfg = cfg;
+            const taskEl = document.getElementById('fc-task-text');
+            if (taskEl) taskEl.innerHTML = cfg.taskHtml;
             if (reset) {
-                fcSlots = [null, null, null, null, null];
-                fcPalette = fcShuffle(FC_ORDER);
+                fcSlots = cfg.order.map(() => null);
+                fcPalette = fcShuffle(cfg.order);
                 fcRewarded = false;
                 fcBusy = false;
             }
@@ -2196,15 +2895,15 @@
 
         function resetFlowchart() {
             if (fcBusy) return;
-            fcSlots = [null, null, null, null, null];
-            fcPalette = fcShuffle(FC_ORDER);
+            fcSlots = fcCfg.order.map(() => null);
+            fcPalette = fcShuffle(fcCfg.order);
             fcResetOutput();
             renderFlowchart();
         }
 
         function solveFlowchart() {
             if (fcBusy) return;
-            fcSlots = FC_ORDER.slice();
+            fcSlots = fcCfg.order.slice();
             fcPalette = [];
             renderFlowchart();
             const out = document.getElementById('fc-console');
@@ -2338,7 +3037,7 @@
                 if (!(name in vars)) throw new Error('ไม่รู้จักตัวแปร ' + name);
                 return String(vars[name]);
             });
-            if (!/^[0-9+\-*/().\s]+$/.test(safe)) throw new Error('คำนวณไม่ได้');
+            if (!/^[0-9+\-*/().\s<>=!]+$/.test(safe)) throw new Error('คำนวณไม่ได้');
             return Function('"use strict"; return (' + safe + ');')();
         }
 
@@ -2354,12 +3053,12 @@
                 out.innerText = 'ยังวางบล็อกไม่ครบทั้ง 5 ช่อง (ช่องที่ว่าง: ' + empty.join(', ') + ')';
                 return;
             }
-            const wrongIdx = fcSlots.findIndex((id, i) => id !== FC_ORDER[i]);
+            const wrongIdx = fcSlots.findIndex((id, i) => id !== fcCfg.order[i]);
             if (wrongIdx !== -1) {
                 const slotEl = document.querySelector(`.fc-slot[data-slot="${wrongIdx}"]`);
                 if (slotEl) slotEl.classList.add('wrong');
                 out.className = 'err';
-                out.innerText = `❌ ยังไม่ถูกต้องที่ช่อง ${wrongIdx + 1}\nช่องนี้ควรเป็น: ${FC_HINTS[wrongIdx]}`;
+                out.innerText = `❌ ยังไม่ถูกต้องที่ช่อง ${wrongIdx + 1}\nช่องนี้ควรเป็น: ${fcCfg.hints[wrongIdx]}`;
                 return;
             }
 
@@ -2373,24 +3072,38 @@
                 out.innerText = lines.join('\n');
                 out.scrollTop = out.scrollHeight;
             };
-            const slotsEls = document.querySelectorAll('.fc-slot');
-            for (let i = 0; i < FC_ORDER.length; i++) {
-                const b = FC_BLOCKS[fcSlots[i]];
-                slotsEls[i].classList.add('running');
-                await new Promise(r => setTimeout(r, 650));
-                slotsEls[i].classList.remove('running');
-                slotsEls[i].classList.add('correct');
-                if (b.id === 'start') addLine('▶ เริ่มต้น');
-                else if (b.id === 'input') { vars.x = 10; addLine('⬇ รับค่า x = 10   →   x = ' + vars.x); }
-                else if (b.id === 'calc') { vars.result = fcEvalExpr('x + 1', vars); addLine('⚙ คำนวณ result = x + 1   →   result = ' + vars.result); }
-                else if (b.id === 'print') addLine('🖨 แสดงผล result   →   ' + vars.result);
-                else if (b.id === 'end') addLine('⏹ สิ้นสุด — โปรแกรมทำงานเสร็จสมบูรณ์');
+            const runStep = async (i, delay = 650) => {
+                const el = document.querySelector(`.fc-slot[data-slot="${i}"]`);
+                const b = fcCfg.blocks[fcSlots[i]];
+                if (el) {
+                    el.classList.add('running');
+                    await new Promise(r => setTimeout(r, delay));
+                    el.classList.remove('running');
+                    el.classList.add('correct');
+                }
+                const line = b.run ? b.run(vars) : '';
+                if (line) addLine(line);
+            };
+            if (fcCfg.loop) {
+                const { condIdx, bodyEndIdx } = fcCfg.loop;
+                for (let i = 0; i < condIdx; i++) await runStep(i);
+                let guard = 0;
+                while (guard++ < 100) {
+                    await runStep(condIdx, 500);
+                    if (!vars.__cond) break;
+                    for (let i = condIdx + 1; i <= bodyEndIdx; i++) await runStep(i, 500);
+                }
+                for (let i = bodyEndIdx + 1; i < fcCfg.order.length; i++) await runStep(i);
+            } else {
+                for (let i = 0; i < fcCfg.order.length; i++) await runStep(i);
             }
             addLine('');
-            addLine('✅ ถูกต้อง! ผังงานทำงานได้จริง และได้ผลลัพธ์ ' + vars.result);
+            addLine('✅ ถูกต้อง! ผังงานทำงานได้จริง และได้ผลลัพธ์ ' + fcCfg.result(vars));
             out.className = 'ok';
             if (runBtn) runBtn.disabled = false;
-            if (!fcRewarded) {
+            const lessonId = lessons[currentIdx].id;
+            const alreadyCompleted = currentUser.completed.includes(lessonId);
+            if (!fcRewarded && (!fcCfg.sharedPracticeReward || !alreadyCompleted)) {
                 fcRewarded = true;
                 grantPoints(10, 'ฝึกผังงานสำเร็จ!');
             }
