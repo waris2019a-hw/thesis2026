@@ -418,11 +418,19 @@
         .forge-file i { font-size: 9px; color: var(--gold); }
         .forge-actions { display: flex; gap: 6px; }
         .forge-actions .btn { padding: 8px 10px; font-size: 9px; border-radius: 9px; letter-spacing: .06em; }
+        .code-wrap { display: flex; align-items: stretch; }
+        .code-gutter {
+            flex: none; margin: 0; padding: 14px 8px 14px 10px; min-width: 36px;
+            text-align: right; color: #475569; font-family: 'Fira Code', monospace;
+            font-size: 13px; line-height: 1.6; user-select: none; overflow: hidden;
+            border-right: 1px solid var(--line-soft); background: rgba(255, 255, 255, .02);
+        }
         #code-editor {
             display: block; width: 100%; min-height: 210px; resize: vertical;
             padding: 14px; border: 0; outline: none; background: transparent;
             color: #d6e4f7; font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.6;
         }
+        .code-wrap #code-editor { flex: 1; min-width: 0; width: auto; }
         .console-head {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
             padding: 9px 12px; background: rgba(255, 255, 255, .04); border-top: 1px solid var(--line-soft);
@@ -513,6 +521,94 @@
             font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
             background: rgba(239, 68, 68, .18); color: #fca5a5;
         }
+
+        /* ---------- Lesson 3: Mimo-style print quest ---------- */
+        .mimo-card {
+            border-radius: var(--radius); border: 1px solid var(--line); padding: 14px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, .14), rgba(0, 229, 255, .08) 55%, rgba(13, 31, 60, .92));
+            box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+        }
+        .mimo-card.hidden, .mimo-actions .btn.hidden, .mimo-reward .btn.hidden { display: none !important; }
+        .mimo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .mimo-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #fff; flex-wrap: wrap; }
+        .mimo-title > i { color: var(--cyan); }
+        .mimo-lvl {
+            font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 3px 8px;
+            border-radius: 99px; background: rgba(0, 229, 255, .16); color: var(--cyan);
+        }
+        .mimo-xp { font-size: 11px; font-weight: 700; color: var(--muted); }
+        .mimo-progress { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+        .mimo-progress > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--green), var(--cyan)); transition: width .3s ease; }
+        .mimo-goal {
+            padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, .28);
+            border: 1px solid var(--line-soft); font-size: 13px; line-height: 1.7; color: #e2e8f0;
+        }
+        .mimo-goal code, .mimo-feedback code {
+            font-family: 'Fira Code', monospace; font-size: 11px; background: rgba(0, 229, 255, .12);
+            padding: 1px 5px; border-radius: 5px; color: #a5f3fc; white-space: pre-wrap;
+        }
+        .mimo-tag {
+            display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: .08em;
+            padding: 2px 7px; border-radius: 99px; background: var(--cyan); color: #04121f;
+            margin-right: 6px; vertical-align: middle;
+        }
+        .mimo-codehint { font-size: 11px; color: var(--muted); line-height: 1.6; }
+        .mimo-help-link {
+            border: 0; background: none; padding: 0; margin-left: 4px; cursor: pointer;
+            color: var(--cyan); font-family: inherit; font-size: 11px; font-weight: 800;
+            text-decoration: underline;
+        }
+        .mimo-help-link.hidden { display: none !important; }
+        .mimo-intro-list { margin: 0; padding-left: 20px; list-style: decimal; font-size: 12px; line-height: 1.9; color: #dbeafe; text-align: left; }
+        .mimo-intro-list li { margin-bottom: 2px; display: list-item; }
+        .mimo-intro-list li::marker { color: var(--cyan); font-weight: 800; }
+        .mimo-intro-list code {
+            font-family: 'Fira Code', monospace; font-size: 11px; background: rgba(0, 229, 255, .12);
+            padding: 1px 5px; border-radius: 5px; color: #a5f3fc;
+        }
+        .mimo-intro-xp { font-size: 11px; color: var(--muted); line-height: 1.6; margin: 12px 0 14px; }
+        .mimo-blanks {
+            display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;
+            border-top: 1px solid var(--line-soft); background: rgba(0, 229, 255, .04);
+        }
+        .mimo-blanks.hidden { display: none; }
+        .mimo-blank-hint {
+            font-size: 11px; font-weight: 700; color: #cbd5e1; line-height: 1.6;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .mimo-blank-hint i { color: var(--gold); }
+        .mimo-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .mimo-chip-btn {
+            border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px;
+            background: rgba(255, 255, 255, .06); color: #e2e8f0; cursor: pointer;
+            font-family: 'Fira Code', monospace; font-size: 13px; font-weight: 700;
+            transition: background .15s, border-color .15s, transform .1s;
+        }
+        .mimo-chip-btn:hover { background: rgba(0, 229, 255, .16); border-color: rgba(0, 229, 255, .5); }
+        .mimo-chip-btn:active { transform: scale(.96); }
+        .mimo-clear-btn {
+            align-self: flex-start; border: 0; border-radius: 8px; padding: 7px 11px; cursor: pointer;
+            background: rgba(255, 255, 255, .06); color: var(--muted); font-family: inherit;
+            font-size: 10px; font-weight: 800; letter-spacing: .04em;
+        }
+        .mimo-clear-btn:hover { color: #e2e8f0; }
+        .mimo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .mimo-actions .btn { padding: 10px 14px; font-size: 11px; }
+        .mimo-feedback {
+            font-size: 12px; line-height: 1.7; padding: 10px 12px; border-radius: 10px;
+            border: 1px solid var(--line-soft); background: rgba(0, 0, 0, .22); color: #cbd5e1;
+        }
+        .mimo-feedback.ok { border-color: rgba(16, 185, 129, .5); background: rgba(16, 185, 129, .12); color: #a7f3d0; }
+        .mimo-feedback.err { border-color: rgba(239, 68, 68, .5); background: rgba(239, 68, 68, .1); color: #fecaca; }
+        .mimo-reward { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--line-soft); }
+        .mimo-reward-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .mimo-chip {
+            font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px;
+            background: rgba(255, 255, 255, .06); border: 1px solid var(--line-soft); color: #e2e8f0;
+        }
+        .mimo-chip.hidden { display: none !important; }
+        .mimo-reward p { font-size: 11px; color: var(--muted); line-height: 1.6; margin: 0; }
+        .mimo-reward .btn { padding: 10px 14px; font-size: 11px; }
 
         /* ---------- Practice mode switch (code / flowchart) ---------- */
         .practice-tabs {
@@ -1356,6 +1452,32 @@
                         </div>
 
                         <div id="forge-section" style="display:flex;flex-direction:column;gap:14px">
+                            <div id="mimo-game" class="mimo-card hidden">
+                                <div class="mimo-head">
+                                    <div class="mimo-title"><i class="fas fa-gamepad"></i> <span id="mimo-game-title">Python Print Quest</span> <span class="mimo-lvl" id="mimo-lvl">ด่าน 1/4</span></div>
+                                    <div class="mimo-xp" id="mimo-progress-label">0/4 ด่าน</div>
+                                </div>
+                                <div class="mimo-progress"><div id="mimo-progress-bar" style="width:0%"></div></div>
+                                <div class="mimo-goal">
+                                    <span class="mimo-tag">ภารกิจ</span>
+                                    <span id="mimo-goal-text"></span>
+                                </div>
+                                <div class="mimo-codehint">เขียนโค้ดในช่องด้านล่าง แล้วกด <b>ตรวจโค้ด</b> ระบบจะตรวจให้ว่าผลลัพธ์ตรงกับโจทย์หรือยัง<button type="button" class="mimo-help-link hidden" id="mimo-help-btn" onclick="showMimoIntro()">วิธีเล่น</button></div>
+                                <div class="mimo-actions">
+                                    <button type="button" class="btn" id="mimo-check-btn" onclick="runCode()"><i class="fas fa-play"></i> ตรวจโค้ด</button>
+                                    <button type="button" class="btn ghost" onclick="mimoHint()"><i class="fas fa-lightbulb"></i> ขอคำใบ้</button>
+                                    <button type="button" class="btn gold hidden" id="mimo-next-btn" onclick="mimoNextChallenge()"><i class="fas fa-arrow-right"></i> ด่านถัดไป</button>
+                                </div>
+                                <div id="mimo-feedback" class="mimo-feedback">พร้อมเริ่มด่านที่ 1</div>
+                                <div class="mimo-reward">
+                                    <div class="mimo-reward-row">
+                                        <span class="mimo-chip" id="mimo-chip-code">โค้ด 0/4</span>
+                                        <span class="mimo-chip" id="mimo-chip-flow">ผังงาน ยังไม่ผ่าน</span>
+                                    </div>
+                                    <p id="mimo-reward-text">รับ +10 XP เมื่อตรวจผ่านทั้งโค้ดและผังงาน</p>
+                                    <button type="button" class="btn ghost hidden" id="mimo-to-flow" onclick="setPracticeMode('flow')">ไปทำผังงาน <i class="fas fa-arrow-right"></i></button>
+                                </div>
+                            </div>
                             <div id="forge-work">
                             <div class="forge">
                                 <div class="forge-head">
@@ -1371,7 +1493,15 @@
                                         </button>
                                     </div>
                                 </div>
-                                <textarea id="code-editor" spellcheck="false"></textarea>
+                                <div class="code-wrap">
+                                    <pre id="code-gutter" class="code-gutter" aria-hidden="true">1</pre>
+                                    <textarea id="code-editor" spellcheck="false"></textarea>
+                                </div>
+                                <div id="mimo-blanks" class="mimo-blanks hidden">
+                                    <div class="mimo-blank-hint"><i class="fas fa-hand-pointer"></i> แตะบล็อกเพื่อเติมช่องว่าง ___ ถัดไป (หรือพิมพ์เองก็ได้)</div>
+                                    <div id="mimo-chip-row" class="mimo-chip-row"></div>
+                                    <button type="button" class="mimo-clear-btn" onclick="mimoResetBlanks()"><i class="fas fa-rotate-left"></i> ล้างช่องว่าง</button>
+                                </div>
                                 <div class="console-head">
                                     <span class="forge-file text-[10px] font-bold uppercase tracking-widest" style="color:var(--muted)">Forge Output</span>
                                     <button id="ai-fix-btn" onclick="askAI('fix')" class="mini-btn hidden">Fix with AI Mentor</button>
@@ -1922,6 +2052,9 @@
             const drawerOpen = document.getElementById('sidebar')?.classList.contains('open');
             if (!drawerOpen) setActiveNav(target === 3 ? 'forge' : null);
             if (target === 4) refreshBadgeState();
+            if (target === 3 && lessons[currentIdx] && lessons[currentIdx].id === 1 && mimoGame.active && !mimoIntroShown && !document.getElementById('mimo-intro-modal')) {
+                setTimeout(showMimoIntro, 300);
+            }
             if (scroll) {
                 const main = document.getElementById('main-scroll');
                 if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2223,6 +2356,7 @@
             out.className = '';
             out.innerText = "Ready to Forge...";
             document.getElementById('ai-fix-btn').classList.add('hidden');
+            initMimoGame(l.id);
 
             // Update pretest link
             const lessonNum = l.id;
@@ -2606,7 +2740,764 @@
             if (inp && window.guiModel && inp.dataset.widget) window.guiModel.values[inp.dataset.widget] = inp.value;
         });
 
+        /* ---------- Mimo-style practice game (Lesson 3 Print, Lesson 4 Variables) ---------- */
+        const MIMO_GAME_META = {
+            1: { title: 'Python Intro Quest' },
+            3: { title: 'Python Print Quest' },
+            4: { title: 'Python Variable Quest' },
+            5: { title: 'Python Operator Quest' },
+            6: { title: 'Python If-Else Quest' },
+            7: { title: 'Python Loop Quest' },
+            8: { title: 'Python Function Quest' },
+            9: { title: 'Python List Quest' },
+            10: { title: 'Python GUI Quest' },
+            11: { title: 'Python Unit Test Quest' },
+            12: { title: 'Python Debugging Quest' }
+        };
+        const MIMO_GAMES = {
+            1: [
+                {
+                    goal: 'แสดงผลข้อความ <code>พร้อมเริ่มเรียนแล้ว!</code> ออกทางหน้าจอ',
+                    starter: 'print(___)',
+                    chips: ["'พร้อมเริ่มเรียนแล้ว!'", '"พร้อมเริ่มเรียนแล้ว!"', "'เริ่มเรียน'", 'พร้อมเริ่มเรียนแล้ว!'],
+                    expect: 'พร้อมเริ่มเรียนแล้ว!',
+                    hint: "ข้อความต้องอยู่ในเครื่องหมายคำพูด เช่น 'พร้อมเริ่มเรียนแล้ว!'"
+                },
+                {
+                    goal: 'เติมคอมเมนต์ <code># บทที่ 1</code> ไว้บรรทัดแรก แล้วให้โปรแกรมแสดงผล <code>Python</code>',
+                    starter: "___\nprint('Python')",
+                    chips: ['# บทที่ 1', '// บทที่ 1', '<!-- บทที่ 1 -->', 'print'],
+                    expect: 'Python',
+                    need: /^[ \t]*#/m, needMsg: 'คอมเมนต์ใน Python ต้องขึ้นต้นด้วยเครื่องหมาย #',
+                    hint: 'คอมเมนต์เริ่มด้วย # แล้ว Python จะข้ามบรรทัดนั้นไป'
+                },
+                {
+                    goal: 'แสดงผล 2 บรรทัด: บรรทัดแรก <code>Python</code> บรรทัดที่สอง <code>Fantasy</code>',
+                    starter: 'print(___)\nprint(___)',
+                    chips: ["'Python'", "'Fantasy'", "'python'", "'fantasy'"],
+                    expect: 'Python\nFantasy',
+                    needMany: 2, needMsg: 'ต้องใช้ print() สองครั้ง เพื่อแสดง 2 บรรทัด',
+                    hint: 'ใช้ print() บรรทัดละหนึ่งครั้ง แล้วเติมข้อความของแต่ละบรรทัด'
+                },
+                {
+                    goal: 'ใช้ <code>print()</code> แสดงผลตัวเลข <code>2026</code> (ไม่ต้องมีเครื่องหมายคำพูด)',
+                    starter: 'print(___)',
+                    chips: ['2026', "'2026'", '2025', '20 26'],
+                    expect: '2026',
+                    need: /print\(\s*2026\s*\)/, needMsg: 'ตัวเลขไม่ต้องใส่เครื่องหมายคำพูด ใช้ 2026 ได้เลย',
+                    hint: 'ตัวเลขไม่ต้องใส่เครื่องหมายคำพูด เขียน 2026 ในวงเล็บ print() ได้เลย'
+                }
+            ],
+            3: [
+            {
+                goal: 'แสดงผลข้อความ <code>สวัสดีชาวโลก</code> ออกทางหน้าจอ',
+                starter: 'print(___)',
+                chips: ["'สวัสดีชาวโลก'", '"สวัสดีชาวโลก"', "'สวัสดี'", 'สวัสดีชาวโลก'],
+                expect: 'สวัสดีชาวโลก',
+                hint: "ข้อความต้องอยู่ในเครื่องหมายคำพูด เช่น 'ข้อความ'",
+                hintCode: "print('สวัสดีชาวโลก')"
+            },
+            {
+                goal: 'ใช้ <code>print()</code> แสดงผล <code>150</code> จากการคำนวณ <code>100 + 50</code>',
+                starter: 'print(100 ___ 50)',
+                chips: ['+', '-', '*', '/'],
+                expect: '150',
+                need: /\+/, needMsg: 'ลองใช้เครื่องหมาย + ให้ Python ช่วยคำนวณ',
+                hint: 'print(100 + 50)',
+                hintCode: 'print(100 + 50)'
+            },
+            {
+                goal: 'แสดงผล 2 บรรทัด: บรรทัดแรก <code>Python</code> บรรทัดที่สอง <code>สนุกมาก</code>',
+                starter: 'print(___)\nprint(___)',
+                chips: ["'Python'", "'สนุกมาก'", "'python'", "'สนุก'"],
+                expect: 'Python\nสนุกมาก',
+                needMany: 2, needMsg: 'ต้องใช้ print() สองครั้ง เพื่อแสดง 2 บรรทัด',
+                hint: 'ใช้ print() บรรทัดละหนึ่งครั้ง',
+                hintCode: "print('Python')\nprint('สนุกมาก')"
+            },
+            {
+                goal: 'แสดงผลข้อความ <code>คะแนน: 100</code>',
+                starter: 'print(___, ___)',
+                chips: ["'คะแนน:'", '100', "'คะแนน'", '200'],
+                expect: 'คะแนน: 100',
+                hint: "print('คะแนน:', 100) จะใส่ช่องว่างระหว่างข้อความกับตัวเลขให้",
+                hintCode: "print('คะแนน:', 100)"
+            }
+        ],
+            4: [
+                {
+                    goal: 'กำหนดข้อความ <code>เจ้าชาย</code> ให้ตัวแปร <code>name</code> แล้วแสดงค่าจากตัวแปร',
+                    starter: 'name = ___\nprint(name)',
+                    chips: ["'เจ้าชาย'", 'เจ้าชาย', "'name'", 'print'],
+                    expect: 'เจ้าชาย',
+                    hint: "ข้อความต้องอยู่ในเครื่องหมายคำพูด เช่น 'เจ้าชาย'",
+                    hintCode: "name = 'เจ้าชาย'\nprint(name)"
+                },
+                {
+                    goal: 'กำหนดค่า <code>999</code> ให้ตัวแปร <code>knight_power</code> แล้วแสดงผล <code>พลังปัจจุบัน: 999</code>',
+                    starter: "knight_power = ___\nprint('พลังปัจจุบัน:', knight_power)",
+                    chips: ['999', "'999'", 'knight_power', '100'],
+                    expect: 'พลังปัจจุบัน: 999',
+                    hint: 'ตัวเลขไม่ต้องใส่เครื่องหมายคำพูด ใช้ 999 ได้เลย',
+                    hintCode: "knight_power = 999\nprint('พลังปัจจุบัน:', knight_power)"
+                },
+                {
+                    goal: 'เปลี่ยนค่าตัวแปร <code>score</code> จาก 10 เป็น <code>50</code> แล้วแสดงผล',
+                    starter: 'score = 10\nscore = ___\nprint(score)',
+                    chips: ['50', "'50'", 'score', '10'],
+                    expect: '50',
+                    hint: 'เขียน score = 50 อีกครั้ง ค่าใหม่จะทับค่าเดิม',
+                    hintCode: 'score = 10\nscore = 50\nprint(score)'
+                },
+                {
+                    goal: 'สร้าง 2 ตัวแปร: <code>hero</code> เป็นข้อความ <code>นักรบ</code> และ <code>level</code> เป็นเลข <code>5</code> แล้วแสดงทั้งสองค่า',
+                    starter: 'hero = ___\nlevel = ___\nprint(hero, level)',
+                    chips: ["'นักรบ'", '5', 'นักรบ', '3'],
+                    expect: 'นักรบ 5',
+                    hint: "hero เก็บข้อความต้องมีเครื่องหมายคำพูด ส่วน level เก็บตัวเลขใช้ 5",
+                    hintCode: "hero = 'นักรบ'\nlevel = 5\nprint(hero, level)"
+                }
+            ],
+            5: [
+                {
+                    goal: 'คำนวณ <code>total_power = sword_atk + shield_def</code> แล้วแสดงผล',
+                    starter: 'sword_atk = 50\nshield_def = 30\ntotal_power = sword_atk ___ shield_def\nprint(total_power)',
+                    chips: ['+', '-', '*', '/'],
+                    expect: '80',
+                    hint: '50 + 30 = 80 ใช้เครื่องหมาย +',
+                    hintCode: 'sword_atk = 50\nshield_def = 30\ntotal_power = sword_atk + shield_def\nprint(total_power)'
+                },
+                {
+                    goal: 'ใช้ <code>print()</code> แสดงผลการคูณ <code>2 * 3</code>',
+                    starter: 'print(2 ___ 3)',
+                    chips: ['*', '+', '-', '**'],
+                    expect: '6',
+                    hint: 'เครื่องหมายคูณใน Python คือ *',
+                    hintCode: 'print(2 * 3)'
+                },
+                {
+                    goal: 'หาเศษจากการหาร <code>10</code> ด้วย <code>3</code> (ผลลัพธ์คือ 1)',
+                    starter: 'print(10 ___ 3)',
+                    chips: ['%', '/', '//', '**'],
+                    expect: '1',
+                    hint: 'เครื่องหมาย % หาเศษจากการหาร เช่น 10 % 3 ได้ 1',
+                    hintCode: 'print(10 % 3)'
+                },
+                {
+                    goal: 'แสดงผล <code>2 + 3 * 4</code> โดยให้ Python คิดให้',
+                    starter: 'print(2 + 3 ___ 4)',
+                    chips: ['*', '+', '-', '/'],
+                    expect: '14',
+                    hint: 'ให้ * ทำงานก่อน + จึงได้ 2 + 12 = 14',
+                    hintCode: 'print(2 + 3 * 4)'
+                }
+            ],
+            6: [
+                {
+                    goal: 'เติมเงื่อนไขให้ <code>bravery = 100</code> แสดงข้อความ <code>ผ่านเกณฑ์แล้ว! ยินดีด้วย</code>',
+                    starter: "bravery = 100\nif bravery ___ 80:\n    print('ผ่านเกณฑ์แล้ว! ยินดีด้วย')\nelse:\n    print('ยังไม่ผ่านเกณฑ์ ลองอีกครั้งนะ')",
+                    chips: ['>=', '>', '<=', '=='],
+                    expect: 'ผ่านเกณฑ์แล้ว! ยินดีด้วย',
+                    hint: '100 มากกว่าหรือเท่ากับ 80 ใช้ >=',
+                    hintCode: "bravery = 100\nif bravery >= 80:\n    print('ผ่านเกณฑ์แล้ว! ยินดีด้วย')\nelse:\n    print('ยังไม่ผ่านเกณฑ์ ลองอีกครั้งนะ')"
+                },
+                {
+                    goal: 'กำหนดค่า <code>bravery</code> ให้เงื่อนไข <code>bravery >= 80</code> เป็นเท็จ แล้วให้โปรแกรมแสดงข้อความใน else',
+                    starter: "bravery = ___\nif bravery >= 80:\n    print('ผ่านเกณฑ์แล้ว! ยินดีด้วย')\nelse:\n    print('ยังไม่ผ่านเกณฑ์ ลองอีกครั้งนะ')",
+                    chips: ['50', '80', '100', "'50'"],
+                    expect: 'ยังไม่ผ่านเกณฑ์ ลองอีกครั้งนะ',
+                    hint: 'ต้องได้ค่าที่น้อยกว่า 80 เช่น 50',
+                    hintCode: "bravery = 50\nif bravery >= 80:\n    print('ผ่านเกณฑ์แล้ว! ยินดีด้วย')\nelse:\n    print('ยังไม่ผ่านเกณฑ์ ลองอีกครั้งนะ')"
+                },
+                {
+                    goal: 'เติมเงื่อนไข <code>elif</code> ให้ <code>score = 75</code> แสดงคำว่า <code>ผ่าน</code>',
+                    starter: "score = 75\nif score >= 80:\n    print('ดีมาก')\nelif score ___ 50:\n    print('ผ่าน')\nelse:\n    print('ต้องพยายามอีก')",
+                    chips: ['>=', '<=', '==', '<'],
+                    expect: 'ผ่าน',
+                    hint: '75 มากกว่าหรือเท่ากับ 50 ใช้ >=',
+                    hintCode: "score = 75\nif score >= 80:\n    print('ดีมาก')\nelif score >= 50:\n    print('ผ่าน')\nelse:\n    print('ต้องพยายามอีก')"
+                },
+                {
+                    goal: "เติมเครื่องหมายเปรียบเทียบให้โปรแกรมตรวจรหัสผ่าน <code>'python'</code> ถูกต้อง",
+                    starter: "password = 'python'\nif password ___ 'python':\n    print('เข้าสู่ระบบสำเร็จ')\nelse:\n    print('รหัสผ่านไม่ถูกต้อง')",
+                    chips: ['==', '!=', '>=', '<='],
+                    expect: 'เข้าสู่ระบบสำเร็จ',
+                    hint: '== ใช้เปรียบเทียบว่าค่าเท่ากันหรือไม่',
+                    hintCode: "password = 'python'\nif password == 'python':\n    print('เข้าสู่ระบบสำเร็จ')\nelse:\n    print('รหัสผ่านไม่ถูกต้อง')"
+                }
+            ],
+            7: [
+                {
+                    goal: 'เติมจำนวนรอบให้ <code>for i in range(1, ___)</code> วนครบ 5 รอบ (แสดง รอบที่ 1 ถึง 5)',
+                    starter: "for i in range(1, ___):\n    print('รอบที่:', i)",
+                    chips: ['6', '5', '1', '0'],
+                    expect: 'รอบที่: 1\nรอบที่: 2\nรอบที่: 3\nรอบที่: 4\nรอบที่: 5',
+                    hint: 'range(1, 6) เริ่มที่ 1 และไม่รวม 6 จึงวน 5 รอบ',
+                    hintCode: "for i in range(1, 6):\n    print('รอบที่:', i)"
+                },
+                {
+                    goal: 'เติมจำนวนให้ <code>for i in range(___)</code> แสดงผล 0, 1, 2',
+                    starter: 'for i in range(___):\n    print(i)',
+                    chips: ['3', '2', '4', '0'],
+                    expect: '0\n1\n2',
+                    hint: 'range(3) เริ่มที่ 0 และหยุดก่อน 3',
+                    hintCode: 'for i in range(3):\n    print(i)'
+                },
+                {
+                    goal: 'เติมเงื่อนไข <code>while</code> ให้แสดงค่า 1 ถึง 4 แล้วหยุด',
+                    starter: 'count = 1\nwhile count ___ 4:\n    print(count)\n    count = count + 1',
+                    chips: ['<=', '<', '>=', '!='],
+                    expect: '1\n2\n3\n4',
+                    hint: 'ต้องวนถึง 4 และหยุดที่ 5 ใช้ count <= 4',
+                    hintCode: 'count = 1\nwhile count <= 4:\n    print(count)\n    count = count + 1'
+                },
+                {
+                    goal: 'เติมค่าใน <code>print()</code> ให้แสดงเลข 3, 2, 1 ตามลำดับ',
+                    starter: "i = 3\nwhile i >= 1:\n    print('นับถอยหลัง:', ___)\n    i = i - 1",
+                    chips: ['i', '3', '1', 'i - 1'],
+                    expect: 'นับถอยหลัง: 3\nนับถอยหลัง: 2\nนับถอยหลัง: 1',
+                    hint: 'ต้องพิมพ์ค่าปัจจุบันของ i จึงใส่ชื่อตัวแปร i',
+                    hintCode: "i = 3\nwhile i >= 1:\n    print('นับถอยหลัง:', i)\n    i = i - 1"
+                }
+            ],
+            8: [
+                {
+                    goal: 'เติมคำสั่งเรียกใช้ฟังก์ชัน <code>greet()</code> เพื่อแสดงข้อความ',
+                    starter: "def greet():\n    print('สวัสดี ยินดีที่ได้รู้จัก')\n\n___",
+                    chips: ['greet()', 'greet', 'print(greet)', 'def greet():'],
+                    expect: 'สวัสดี ยินดีที่ได้รู้จัก',
+                    hint: 'เรียกใช้ฟังก์ชันด้วยชื่อตามด้วยวงเล็บ greet()',
+                    hintCode: "def greet():\n    print('สวัสดี ยินดีที่ได้รู้จัก')\n\ngreet()"
+                },
+                {
+                    goal: 'เติมพารามิเตอร์ใน <code>print()</code> ให้ <code>greet()</code> ใช้ชื่อที่ส่งเข้ามาได้',
+                    starter: "def greet(name):\n    print('สวัสดี', ___)\n\ngreet('สมชาย')\ngreet('สมหญิง')",
+                    chips: ['name', "'name'", "'สมชาย'", 'greet'],
+                    expect: 'สวัสดี สมชาย\nสวัสดี สมหญิง',
+                    hint: 'ใช้ชื่อพารามิเตอร์ name ไม่ต้องมีเครื่องหมายคำพูด',
+                    hintCode: "def greet(name):\n    print('สวัสดี', name)\n\ngreet('สมชาย')\ngreet('สมหญิง')"
+                },
+                {
+                    goal: 'เติมค่าที่ส่งให้ <code>add(2, ___)</code> ให้ได้ผลลัพธ์ 5',
+                    starter: 'def add(a, b):\n    return a + b\n\nresult = add(2, ___)\nprint(result)',
+                    chips: ['3', '2', "'3'", '+'],
+                    expect: '5',
+                    hint: '2 + 3 = 5 ส่งเลข 3 (ไม่มีเครื่องหมายคำพูด)',
+                    hintCode: 'def add(a, b):\n    return a + b\n\nresult = add(2, 3)\nprint(result)'
+                },
+                {
+                    goal: 'เติมคำสั่งเรียกฟังก์ชัน <code>say_hi()</code> อีกครั้ง เพื่อแสดงข้อความ 2 ครั้ง',
+                    starter: "def say_hi():\n    print('สวัสดี')\n\n___\nsay_hi()",
+                    chips: ['say_hi()', 'say_hi', "'say_hi()'", 'print'],
+                    expect: 'สวัสดี\nสวัสดี',
+                    hint: 'เรียกฟังก์ชันด้วย say_hi() ที่มีวงเล็บปิด',
+                    hintCode: "def say_hi():\n    print('สวัสดี')\n\nsay_hi()\nsay_hi()"
+                }
+            ],
+            9: [
+                {
+                    goal: 'เติมชื่อสินค้าให้ List <code>items</code> แล้วแสดง <code>รายการที่เลือก: สมุด</code>',
+                    starter: "items = ['ปากกา', ___, 'ไม้บรรทัด']\nprint('รายการที่เลือก:', items[1])",
+                    chips: ["'สมุด'", 'สมุด', "'ปากกา'", '2'],
+                    expect: 'รายการที่เลือก: สมุด',
+                    hint: "ข้อความใน List ต้องมีเครื่องหมายคำพูด ใช้ 'สมุด'",
+                    hintCode: "items = ['ปากกา', 'สมุด', 'ไม้บรรทัด']\nprint('รายการที่เลือก:', items[1])"
+                },
+                {
+                    goal: 'เติมลำดับใน <code>items[___]</code> ให้แสดงชิ้นที่ 3 (<code>ไม้บรรทัด</code>)',
+                    starter: "items = ['ปากกา', 'สมุด', 'ไม้บรรทัด']\nprint(items[___])",
+                    chips: ['2', '3', '1', '0'],
+                    expect: 'ไม้บรรทัด',
+                    hint: 'ลำดับใน List เริ่มที่ 0 ชิ้นที่ 3 จึงเป็น 2',
+                    hintCode: "items = ['ปากกา', 'สมุด', 'ไม้บรรทัด']\nprint(items[2])"
+                },
+                {
+                    goal: "เติมคำสั่งเพิ่ม <code>'ไม้บรรทัด'</code> ต่อท้าย List แล้วแสดงชิ้นสุดท้าย",
+                    starter: "items = ['ปากกา', 'สมุด']\nitems.___('ไม้บรรทัด')\nprint(items[2])",
+                    chips: ['append', 'add', 'remove', 'pop'],
+                    expect: 'ไม้บรรทัด',
+                    hint: 'List ใช้ append() เพื่อเพิ่มข้อมูลต่อท้าย',
+                    hintCode: "items = ['ปากกา', 'สมุด']\nitems.append('ไม้บรรทัด')\nprint(items[2])"
+                },
+                {
+                    goal: "กำหนดค่า <code>5</code> ให้ key <code>'level'</code> ใน Dictionary แล้วแสดง <code>level + 1</code>",
+                    starter: "hero = {'name': 'นักรบ', 'level': ___}\nprint(hero['level'] + 1)",
+                    chips: ['5', "'5'", '10', "'level'"],
+                    expect: '6',
+                    hint: 'เก็บ 5 เป็นตัวเลข (ไม่มีเครื่องหมายคำพูด) แล้ว 5 + 1 = 6',
+                    hintCode: "hero = {'name': 'นักรบ', 'level': 5}\nprint(hero['level'] + 1)"
+                }
+            ],
+            10: [
+                {
+                    goal: 'สร้างหน้าต่างหลัก <code>root = tk.Tk()</code> แล้วตั้งชื่อหน้าต่างเป็น <code>โปรแกรมทักทาย</code>',
+                    starter: "import tkinter as tk\n\nroot = tk.Tk()\nroot.title(___)\n\nroot.mainloop()",
+                    chips: ["'โปรแกรมทักทาย'", 'โปรแกรมทักทาย', "'tkinter'", 'tk.Tk()'],
+                    check: function (model, code) {
+                        if (!model.window) return 'ต้องสร้างหน้าต่างด้วย root = tk.Tk() ก่อน';
+                        if (!/\.title\s*\(\s*['\"][^'\"]*['\"]\s*\)/.test(code)) return 'ชื่อหน้าต่างต้องอยู่ในเครื่องหมายคำพูด เช่น root.title(\'...\')';
+                        if (model.window.title !== 'โปรแกรมทักทาย') return "ชื่อหน้าต่างยังไม่ใช่ 'โปรแกรมทักทาย'";
+                        return true;
+                    },
+                    hint: "ใส่ชื่อหน้าต่างในวงเล็บ root.title('...') โดยมีเครื่องหมายคำพูด"
+                },
+                {
+                    goal: 'เพิ่ม <code>Label</code> แสดงข้อความ <code>ยินดีต้อนรับ!</code> บนหน้าต่าง',
+                    starter: "import tkinter as tk\n\nroot = tk.Tk()\nroot.title('โปรแกรมทักทาย')\n\nwelcome = tk.Label(root, text=___)\nwelcome.pack(pady=8)\n\nroot.mainloop()",
+                    chips: ["'ยินดีต้อนรับ!'", "'สวัสดี'", "'tk.Label'", "'Label'"],
+                    check: function (model, code) {
+                        if (!model.window) return 'ต้องสร้างหน้าต่างด้วย root = tk.Tk() ก่อน';
+                        const lbl = model.widgets.find(w => w.type === 'Label');
+                        if (!lbl) return 'ยังไม่พบ Label บนหน้าต่าง';
+                        if (!/\.Label\s*\([^)]*text\s*=\s*['\"]/.test(code)) return 'ข้อความใน Label ต้องอยู่ในเครื่องหมายคำพูด';
+                        if (lbl.text !== 'ยินดีต้อนรับ!') return "Label ยังแสดงข้อความ '" + (lbl.text || '') + "' ไม่ใช่ 'ยินดีต้อนรับ!'";
+                        return true;
+                    },
+                    hint: "ใส่ข้อความที่ต้องการแสดงใน text='...' ของ tk.Label"
+                },
+                {
+                    goal: 'เพิ่มช่องกรอกข้อความ <code>Entry</code> ชื่อตัวแปร <code>name_entry</code> บนหน้าต่าง',
+                    starter: "import tkinter as tk\n\nroot = tk.Tk()\nroot.title('โปรแกรมทักทาย')\n\nwelcome = tk.Label(root, text='ยินดีต้อนรับ!')\nwelcome.pack(pady=8)\n\nname_entry = tk.___(root)\nname_entry.pack()\n\nroot.mainloop()",
+                    chips: ['Entry', 'Label', 'Button', 'Tk'],
+                    check: function (model) {
+                        if (!model.window) return 'ต้องสร้างหน้าต่างด้วย root = tk.Tk() ก่อน';
+                        if (!model.widgets.some(w => w.type === 'Entry')) return 'ยังไม่พบช่องกรอก Entry บนหน้าต่าง';
+                        if (!model.widgets.some(w => w.type === 'Label')) return 'ต้องมี Label ต้อนรับอยู่บนหน้าต่างด้วย';
+                        return true;
+                    },
+                    hint: 'ช่องกรอกข้อความใน tkinter สร้างด้วย tk.Entry(root)'
+                },
+                {
+                    goal: "ให้ปุ่ม 'ทักทาย' ใช้ชื่อจากช่องกรอก: <code>welcome.config(text='สวัสดี ' + ___)</code>",
+                    starter: "import tkinter as tk\n\nroot = tk.Tk()\nroot.title('โปรแกรมทักทาย')\n\nwelcome = tk.Label(root, text='ยินดีต้อนรับ!')\nwelcome.pack(pady=8)\n\nname_entry = tk.Entry(root)\nname_entry.pack()\n\ndef say_hello():\n    welcome.config(text='สวัสดี ' + ___)\n\nhello_btn = tk.Button(root, text='ทักทาย', command=say_hello)\nhello_btn.pack(pady=8)\n\nroot.mainloop()",
+                    chips: ['name_entry.get()', 'name_entry', "'name_entry.get()'", 'welcome.get()'],
+                    check: function (model) {
+                        if (!model.window) return 'ต้องสร้างหน้าต่างด้วย root = tk.Tk() ก่อน';
+                        if (!model.widgets.some(w => w.type === 'Entry')) return 'ต้องมีช่องกรอก Entry บนหน้าต่าง';
+                        if (!model.widgets.some(w => w.type === 'Button' && w.command === 'say_hello')) return 'ต้องมีปุ่มที่เรียก say_hello';
+                        const fn = model.funcs.say_hello || [];
+                        const line = fn.find(s => /^welcome\.(?:config|configure)\s*\(/.test(s));
+                        if (!line) return 'ฟังก์ชัน say_hello ต้องสั่ง welcome.config(text=...)';
+                        const opts = tkOpts(line.slice(line.indexOf('(') + 1, line.lastIndexOf(')')));
+                        if (opts.text == null) return 'ต้องกำหนด text= ใน welcome.config(...)';
+                        model.values['name_entry'] = 'สมชาย';
+                        const got = String(tkEvalExpr(opts.text, model));
+                        delete model.values['name_entry'];
+                        if (got !== 'สวัสดี สมชาย') return "ยังไม่ถูกต้อง: ใช้ name_entry.get() ต่อท้าย 'สวัสดี ' เพื่อดึงชื่อจากช่องกรอก";
+                        return true;
+                    },
+                    hint: 'ดึงข้อความในช่องกรอกด้วย name_entry.get() โดยไม่ต้องใส่เครื่องหมายคำพูด'
+                }
+            ],
+            11: [
+                {
+                    goal: 'เติมค่าที่คาดหวังใน <code>assert</code> ให้การทดสอบผ่าน',
+                    starter: "def test_logic():\n    assert 1 + 1 == ___\n    print('การทดสอบผ่าน!')\n\ntest_logic()",
+                    chips: ['2', '1', '3', "'2'"],
+                    expect: 'การทดสอบผ่าน!',
+                    hint: '1 + 1 เท่ากับ 2 ใส่ตัวเลข 2 โดยไม่มีเครื่องหมายคำพูด',
+                    hintCode: "def test_logic():\n    assert 1 + 1 == 2\n    print('การทดสอบผ่าน!')\n\ntest_logic()"
+                },
+                {
+                    goal: 'เติมเครื่องหมายเปรียบเทียบใน <code>assert</code> ให้ค่าทั้งสองเท่ากัน',
+                    starter: "def test_equal():\n    assert 5 ___ 5\n    print('ค่าทั้งสองเท่ากัน')\n\ntest_equal()",
+                    chips: ['==', '!=', '>', '<'],
+                    expect: 'ค่าทั้งสองเท่ากัน',
+                    hint: 'ตรวจว่าสองค่าเท่ากันใช้ ==',
+                    hintCode: "def test_equal():\n    assert 5 == 5\n    print('ค่าทั้งสองเท่ากัน')\n\ntest_equal()"
+                },
+                {
+                    goal: 'เติมจำนวนสมาชิกที่คาดหวังให้ <code>assert len(items) == ___</code> ผ่าน',
+                    starter: "items = ['ปากกา', 'สมุด', 'ไม้บรรทัด']\nassert len(items) == ___\nprint('จำนวนสมาชิกถูกต้อง')",
+                    chips: ['3', '2', '0', "'3'"],
+                    expect: 'จำนวนสมาชิกถูกต้อง',
+                    hint: 'items มีสมาชิก 3 ชิ้น ใส่ตัวเลข 3',
+                    hintCode: "items = ['ปากกา', 'สมุด', 'ไม้บรรทัด']\nassert len(items) == 3\nprint('จำนวนสมาชิกถูกต้อง')"
+                },
+                {
+                    goal: 'เติมคำสั่ง <code>assert</code> ให้ <code>test_math()</code> ตรวจทั้งสองข้อและผ่าน',
+                    starter: "def test_math():\n    ___ 2 * 3 == 6\n    assert 10 - 4 == 6\n    print('ทุกข้อสอบผ่าน')\n\ntest_math()",
+                    chips: ['assert', 'print', 'if', 'return'],
+                    expect: 'ทุกข้อสอบผ่าน',
+                    hint: 'ใช้ assert ตรวจเงื่อนไข ถ้าผิดจะหยุดพร้อม error',
+                    hintCode: "def test_math():\n    assert 2 * 3 == 6\n    assert 10 - 4 == 6\n    print('ทุกข้อสอบผ่าน')\n\ntest_math()"
+                }
+            ],
+            12: [
+                {
+                    goal: 'แก้ Bug ให้โปรแกรมแสดง <code>ผลรวม: 15</code> (x = 10, y = 5)',
+                    starter: "x = 10\ny = 5\nprint('ผลรวม:', x ___ y)",
+                    chips: ['+', '-', '*', '/'],
+                    expect: 'ผลรวม: 15',
+                    hint: '10 + 5 = 15 ใช้เครื่องหมาย +',
+                    hintCode: "x = 10\ny = 5\nprint('ผลรวม:', x + y)"
+                },
+                {
+                    goal: 'แก้ Bug ชื่อตัวแปรให้โปรแกรมแสดง <code>ชื่อ: นักรบ</code>',
+                    starter: "name = 'นักรบ'\nprint('ชื่อ:', ___)",
+                    chips: ['name', "'name'", 'nmae', 'Name'],
+                    expect: 'ชื่อ: นักรบ',
+                    hint: 'ตัวแปรชื่อ name พิมพ์ให้ตรงตัวพิมพ์และไม่มีเครื่องหมายคำพูด',
+                    hintCode: "name = 'นักรบ'\nprint('ชื่อ:', name)"
+                },
+                {
+                    goal: 'แก้ Bug ลำดับใน List ให้แสดงชิ้นแรก (<code>ปากกา</code>)',
+                    starter: "items = ['ปากกา', 'สมุด', 'ไม้บรรทัด']\nprint('ชิ้นแรก:', items[___])",
+                    chips: ['0', '1', '2', '-1'],
+                    expect: 'ชิ้นแรก: ปากกา',
+                    hint: 'ลำดับแรกของ List เริ่มที่ 0',
+                    hintCode: "items = ['ปากกา', 'สมุด', 'ไม้บรรทัด']\nprint('ชิ้นแรก:', items[0])"
+                },
+                {
+                    goal: 'แก้ Bug เงื่อนไข <code>while</code> ให้แสดงเลข 1 ถึง 5',
+                    starter: 'i = 1\nwhile i ___ 5:\n    print(i)\n    i = i + 1',
+                    chips: ['<=', '<', '>', '=='],
+                    expect: '1\n2\n3\n4\n5',
+                    hint: 'ต้องวนถึง 5 และหยุดที่ 6 ใช้ i <= 5',
+                    hintCode: 'i = 1\nwhile i <= 5:\n    print(i)\n    i = i + 1'
+                }
+            ]
+        };
+        function mimoChallenges() {
+            const l = lessons[currentIdx];
+            return (l && MIMO_GAMES[l.id]) ? MIMO_GAMES[l.id] : [];
+        }
+        let mimoGame = { active: false, idx: 0, done: false, passed: [], busy: false, chips: [], pendingNext: false };
+        let fcFlowPassed = false;
+        let mimoIntroShown = false;
+
+        function mimoNormalize(s) {
+            return String(s ?? '').replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
+        }
+
+        function mimoSetFeedback(type, html) {
+            const fb = document.getElementById('mimo-feedback');
+            if (!fb) return;
+            fb.className = 'mimo-feedback' + (type ? ' ' + type : '');
+            fb.innerHTML = html;
+        }
+
+        function initMimoGame(lessonId) {
+            mimoIntroShown = false;
+            document.getElementById('mimo-intro-modal')?.remove();
+            const card = document.getElementById('mimo-game');
+            if (!MIMO_GAMES[lessonId]) {
+                mimoGame = { active: false, idx: 0, done: false, passed: [], busy: false, chips: [], pendingNext: false };
+                if (card) card.classList.add('hidden');
+                mimoRenderChips();
+                updateCodeGutter();
+                return;
+            }
+            mimoGame = { active: true, idx: 0, done: false, passed: [], busy: false, chips: [], pendingNext: false };
+            fcFlowPassed = false;
+            fcRewarded = false;
+            const titleEl = document.getElementById('mimo-game-title');
+            if (titleEl) titleEl.innerText = (MIMO_GAME_META[lessonId] && MIMO_GAME_META[lessonId].title) || 'Python Quest';
+            if (card) card.classList.remove('hidden');
+            mimoLoadChallenge();
+            mimoSetFeedback('', 'พร้อมเริ่มด่านที่ 1 — เติมโค้ดแล้วกด "ตรวจโค้ด"');
+            mimoRender();
+        }
+
+        function mimoLoadChallenge() {
+            const ch = mimoChallenges()[mimoGame.idx];
+            const ed = document.getElementById('code-editor');
+            if (ch && ed) ed.value = ch.starter || '';
+            mimoGame.pendingNext = false;
+            mimoGame.chips = (ch && ch.chips) ? fcShuffle(ch.chips) : [];
+            window.guiModel = null;
+            mimoRenderChips();
+            updateCodeGutter();
+            const out = document.getElementById('console-output');
+            if (out) { out.className = ''; out.innerText = 'พร้อมตรวจโค้ด — กด "ตรวจโค้ด" เมื่อเขียนเสร็จ'; }
+            document.getElementById('ai-fix-btn')?.classList.add('hidden');
+            document.getElementById('gui-preview')?.classList.add('hidden');
+        }
+
+        function updateCodeGutter() {
+            const ed = document.getElementById('code-editor');
+            const gutter = document.getElementById('code-gutter');
+            if (!ed || !gutter) return;
+            const lines = Math.max(1, ed.value.split('\n').length);
+            let txt = '';
+            for (let i = 1; i <= lines; i++) txt += i + (i < lines ? '\n' : '');
+            gutter.textContent = txt;
+            gutter.scrollTop = ed.scrollTop;
+        }
+
+        function mimoRenderChips() {
+            const bar = document.getElementById('mimo-blanks');
+            const row = document.getElementById('mimo-chip-row');
+            if (!bar || !row) return;
+            const ch = mimoChallenges()[mimoGame.idx];
+            if (!mimoGame.active || mimoGame.done || mimoGame.pendingNext || !ch) {
+                bar.classList.add('hidden');
+                row.innerHTML = '';
+                return;
+            }
+            bar.classList.remove('hidden');
+            row.innerHTML = mimoGame.chips.map(t =>
+                `<button type="button" class="mimo-chip-btn" data-tok="${escapeHtml(t)}" onclick="mimoInsertChip(this.dataset.tok)">${escapeHtml(t)}</button>`
+            ).join('');
+        }
+
+        function mimoInsertChip(token) {
+            if (!mimoGame.active || mimoGame.busy) return;
+            if (mimoGame.pendingNext) {
+                mimoSetFeedback('', 'ด่านนี้ผ่านแล้ว — กด "ด่านถัดไป" เมื่อพร้อม');
+                return;
+            }
+            const ed = document.getElementById('code-editor');
+            if (!ed) return;
+            const v = ed.value;
+            const i = v.indexOf('___');
+            if (i === -1) {
+                mimoSetFeedback('err', 'ช่องว่างเต็มแล้ว — กด "ล้างช่องว่าง" ก่อนถ้าต้องการเปลี่ยนคำตอบ');
+                return;
+            }
+            ed.value = v.slice(0, i) + token + v.slice(i + 3);
+            updateCodeGutter();
+            mimoSetFeedback('', 'เติม <code>' + escapeHtml(token) + '</code> ลงช่องว่างแล้ว — กด "ตรวจโค้ด" เมื่อพร้อม');
+        }
+
+        function mimoResetBlanks() {
+            if (!mimoGame.active || mimoGame.busy) return;
+            const ch = mimoChallenges()[mimoGame.idx];
+            if (!ch) return;
+            const ed = document.getElementById('code-editor');
+            if (ed) ed.value = ch.starter || '';
+            updateCodeGutter();
+            document.getElementById('console-output').innerText = 'พร้อมตรวจโค้ด — กด "ตรวจโค้ด" เมื่อเขียนเสร็จ';
+            mimoSetFeedback('', 'ล้างช่องว่างแล้ว — แตะบล็อกเพื่อเติมใหม่ได้เลย');
+        }
+
+        function mimoRender() {
+            const l = lessons[currentIdx];
+            if (!l || !MIMO_GAMES[l.id]) return;
+            const ch = mimoChallenges()[mimoGame.idx];
+            const total = mimoChallenges().length;
+            const lvl = document.getElementById('mimo-lvl');
+            if (lvl) lvl.innerText = mimoGame.done ? 'ผ่านครบทุกด่าน' : 'ด่าน ' + (mimoGame.idx + 1) + '/' + total;
+            const bar = document.getElementById('mimo-progress-bar');
+            if (bar) bar.style.width = Math.round(mimoGame.passed.length / total * 100) + '%';
+            const count = document.getElementById('mimo-progress-label');
+            if (count) count.innerText = mimoGame.passed.length + '/' + total + ' ด่าน';
+            const needFlow = !!FC_CONFIGS[l.id];
+            const goal = document.getElementById('mimo-goal-text');
+            if (goal) goal.innerHTML = mimoGame.done
+                ? (needFlow
+                    ? 'ผ่านด่านเขียนโค้ดครบแล้ว! ต่อไปทำ <code>ผังงาน (Flowchart)</code> ให้ผ่าน แล้วกดตรวจ'
+                    : 'ผ่านด่านเขียนโค้ดครบแล้ว!')
+                : (ch ? ch.goal : '');
+            const checkBtn = document.getElementById('mimo-check-btn');
+            if (checkBtn) checkBtn.classList.toggle('hidden', mimoGame.done || mimoGame.pendingNext);
+            const nextBtn = document.getElementById('mimo-next-btn');
+            if (nextBtn) nextBtn.classList.toggle('hidden', !mimoGame.pendingNext);
+            const chipCode = document.getElementById('mimo-chip-code');
+            if (chipCode) chipCode.innerHTML = 'โค้ด ' + (mimoGame.done ? '✅ ผ่านครบ' : mimoGame.passed.length + '/' + total);
+            const chipFlow = document.getElementById('mimo-chip-flow');
+            if (chipFlow) {
+                chipFlow.classList.toggle('hidden', !needFlow);
+                chipFlow.innerHTML = 'ผังงาน ' + (fcFlowPassed ? '✅ ผ่าน' : 'ยังไม่ผ่าน');
+            }
+            const toFlow = document.getElementById('mimo-to-flow');
+            if (toFlow) toFlow.classList.toggle('hidden', !(needFlow && mimoGame.done && !fcFlowPassed));
+            const helpBtn = document.getElementById('mimo-help-btn');
+            if (helpBtn) helpBtn.classList.toggle('hidden', l.id !== 1);
+            const rewardTxt = document.getElementById('mimo-reward-text');
+            if (rewardTxt) {
+                const alreadyCompleted = currentUser.completed.includes(l.id);
+                const passed = mimoGame.done && (!needFlow || fcFlowPassed);
+                let txt = needFlow ? 'รับ +10 XP เมื่อตรวจผ่านทั้งโค้ดและผังงาน' : 'รับ +10 XP เมื่อผ่านด่านเขียนโค้ดครบทุกด่าน';
+                if (alreadyCompleted) txt = 'จบบทนี้แล้ว — ฝึกซ้ำได้ แต่ไม่มี XP เพิ่ม';
+                else if (fcRewarded) txt = needFlow ? '✅ ตรวจผ่านทั้งโค้ดและผังงานแล้ว รับ +10 XP' : '✅ ผ่านด่านเขียนโค้ดครบแล้ว รับ +10 XP';
+                else if (passed) txt = 'กำลังตรวจสิทธิ์รับ XP...';
+                else if (needFlow) txt += ' (ยังขาด: ' + (!mimoGame.done && !fcFlowPassed ? 'ด่านเขียนโค้ด และ ผังงาน' : (!mimoGame.done ? 'ด่านเขียนโค้ด' : 'ผังงาน')) + ')';
+                rewardTxt.innerText = txt;
+            }
+        }
+
+        function showMimoIntro() {
+            const l = lessons[currentIdx];
+            if (!l || l.id !== 1) return;
+            mimoIntroShown = true;
+            document.getElementById('mimo-intro-modal')?.remove();
+            const m = document.createElement('div');
+            m.className = 'modal-bg';
+            m.id = 'mimo-intro-modal';
+            m.style.zIndex = '130';
+            m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-label="วิธีเล่นเกมเขียนโค้ด">
+                <div class="modal-head">
+                    <div class="modal-badge"><i class="fas fa-gamepad"></i></div>
+                    <div>
+                        <div class="modal-title">วิธีเล่นเกมเขียนโค้ด</div>
+                        <div class="modal-sub">${escapeHtml(l.tag)} • Python Intro Quest</div>
+                    </div>
+                </div>
+                <ol class="mimo-intro-list">
+                    <li>อ่าน <b>ภารกิจ</b> ด้านบน ว่าโจทย์ต้องการผลลัพธ์อะไร</li>
+                    <li>แตะบล็อกคำด้านล่างช่องโค้ด เพื่อเติมลงช่องว่าง <code>___</code> (พิมพ์เองก็ได้)</li>
+                    <li>กด <b>ตรวจโค้ด</b> ระบบจะเทียบผลลัพธ์กับโจทย์ให้</li>
+                    <li>ผ่านด่านแล้ว กด <b>ด่านถัดไป</b> ทำต่อจนครบ 4 ด่าน</li>
+                    <li>ติดตรงไหน กด <b>ขอคำใบ้</b> หรือ <b>ล้างช่องว่าง</b> เพื่อเริ่มใหม่</li>
+                </ol>
+                <p class="mimo-intro-xp">ผ่านครบ 4 ด่าน รับ +10 XP (ครั้งเดียวต่อการเปิดบท)</p>
+                <button type="button" class="btn block" onclick="this.closest('.modal-bg').remove()"><i class="fas fa-play"></i> เริ่มเล่นเลย</button>
+            </div>`;
+            m.addEventListener('click', (e) => { if (e.target === m) m.remove(); });
+            document.body.appendChild(m);
+        }
+
+        function mimoHint() {
+            if (!mimoGame.active || mimoGame.done) return;
+            const ch = mimoChallenges()[mimoGame.idx];
+            if (!ch) return;
+            mimoSetFeedback('', '<b>คำใบ้:</b> ' + escapeHtml(ch.hint));
+        }
+
+        function mimoNextChallenge() {
+            if (!mimoGame.active || !mimoGame.pendingNext) return;
+            mimoGame.pendingNext = false;
+            mimoAdvance();
+        }
+
+        function mimoAdvance() {
+            mimoGame.passed.push(mimoGame.idx);
+            mimoGame.idx++;
+            if (mimoGame.idx >= mimoChallenges().length) {
+                mimoGame.done = true;
+                mimoRenderChips();
+                mimoSetFeedback('ok', !!FC_CONFIGS[lessons[currentIdx].id]
+                    ? 'ผ่านครบทุกด่านแล้ว! ไปทำผังงานให้ผ่าน แล้วระบบจะตรวจและให้คะแนน'
+                    : 'ผ่านครบทุกด่านแล้ว! กำลังตรวจสิทธิ์รับ XP');
+                mimoRender();
+            } else {
+                mimoLoadChallenge();
+                mimoSetFeedback('ok', 'ถูกต้อง! ผ่านด่านที่ ' + mimoGame.passed.length + ' — เริ่มด่านที่ ' + (mimoGame.idx + 1));
+                mimoRender();
+            }
+        }
+
+        async function mimoCheck() {
+            if (!mimoGame.active || mimoGame.busy) return;
+            if (mimoGame.pendingNext) {
+                mimoSetFeedback('', 'ด่านนี้ผ่านแล้ว — กด "ด่านถัดไป" เมื่อพร้อม');
+                return;
+            }
+            const ch = mimoChallenges()[mimoGame.idx];
+            if (!ch) {
+                if (mimoGame.done) mimoSetFeedback('ok', !!FC_CONFIGS[lessons[currentIdx].id]
+                    ? 'ผ่านด่านเขียนโค้ดครบแล้ว! ต่อไปทำผังงานให้ผ่าน แล้วระบบจะให้คะแนน'
+                    : 'ผ่านด่านเขียนโค้ดครบแล้ว!');
+                return;
+            }
+            const out = document.getElementById('console-output');
+            const code = document.getElementById('code-editor').value;
+            const checkBtn = document.getElementById('mimo-check-btn');
+            if (!code.trim()) {
+                mimoSetFeedback('err', 'ยังไม่ได้เขียนโค้ด — พิมพ์โค้ดก่อนแล้วค่อยกดตรวจ');
+                return;
+            }
+            if (/\btkinter\b/.test(code) || /\btk\.Tk\s*\(/.test(code)) {
+                mimoGame.busy = true;
+                if (checkBtn) checkBtn.disabled = true;
+                try {
+                    const model = parseTkinterGui(code);
+                    window.guiModel = model;
+                    renderGuiPreview(model);
+                    document.getElementById('gui-preview').classList.remove('hidden');
+                    if (!model.window) {
+                        out.className = 'err';
+                        out.innerText = 'ไม่พบหน้าต่าง GUI — ต้องมี root = tk.Tk()';
+                        mimoSetFeedback('err', 'ยังไม่ผ่าน: ต้องสร้างหน้าต่างด้วย root = tk.Tk() ก่อน');
+                        return;
+                    }
+                    out.className = 'ok';
+                    out.innerText = `🪟 GUI Preview: แสดงหน้าต่างจำลอง "${model.window.title}" (${model.widgets.length} widget)`;
+                    const verdict = typeof ch.check === 'function' ? ch.check(model, code) : true;
+                    if (verdict === true) {
+                        const last = mimoGame.idx >= mimoChallenges().length - 1;
+                        if (last) {
+                            mimoAdvance();
+                            await attemptMimoReward();
+                            if (window.innerWidth < 1000) document.getElementById('gui-preview').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        } else {
+                            mimoGame.pendingNext = true;
+                            mimoRenderChips();
+                            mimoRender();
+                            mimoSetFeedback('ok', 'ถูกต้อง! ผ่านด่านที่ ' + (mimoGame.passed.length + 1) + ' — ลองเล่น GUI Preview ด้านล่าง แล้วกด "ด่านถัดไป"');
+                            if (window.innerWidth < 1000) document.getElementById('gui-preview').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    } else {
+                        out.className = 'err';
+                        mimoSetFeedback('err', 'ยังไม่ผ่าน: ' + escapeHtml(String(verdict || 'ยังไม่ตรงกับโจทย์')));
+                    }
+                } finally {
+                    mimoGame.busy = false;
+                    if (checkBtn) checkBtn.disabled = false;
+                }
+                return;
+            }
+            mimoGame.busy = true;
+            if (checkBtn) checkBtn.disabled = true;
+            out.className = '';
+            out.innerText = 'กำลังตรวจโค้ด...';
+            try {
+                if (!pyodide) throw new Error('Python ยังโหลดไม่เสร็จ รอสักครู่แล้วลองอีกครั้ง');
+                await pyodide.runPythonAsync(`import sys, io; sys.stdout = io.StringIO()`);
+                await pyodide.runPythonAsync(code);
+                const res = String(await pyodide.runPythonAsync('sys.stdout.getvalue()') ?? '');
+                out.innerText = mimoNormalize(res) || '(ไม่มีผลลัพธ์)'; out.className = 'ok';
+                if (ch.need && !ch.need.test(code)) {
+                    out.className = 'err';
+                    mimoSetFeedback('err', 'ยังไม่ผ่าน: ' + escapeHtml(ch.needMsg));
+                    return;
+                }
+                if (ch.needMany && (code.match(/\bprint\s*\(/g) || []).length < ch.needMany) {
+                    out.className = 'err';
+                    mimoSetFeedback('err', 'ยังไม่ผ่าน: ' + escapeHtml(ch.needMsg));
+                    return;
+                }
+                if (mimoNormalize(res) === mimoNormalize(ch.expect)) {
+                    const last = mimoGame.idx >= mimoChallenges().length - 1;
+                    if (last) {
+                        mimoAdvance();
+                        await attemptMimoReward();
+                    } else {
+                        mimoGame.pendingNext = true;
+                        mimoRenderChips();
+                        mimoRender();
+                        mimoSetFeedback('ok', 'ถูกต้อง! ผ่านด่านที่ ' + (mimoGame.passed.length + 1) + ' — กด "ด่านถัดไป" เมื่อพร้อม');
+                    }
+                } else {
+                    out.className = 'err';
+                    mimoSetFeedback('err', 'ยังไม่ผ่าน: ผลลัพธ์ไม่ตรงกับโจทย์<br>ต้องได้:<br><code>' + escapeHtml(mimoNormalize(ch.expect)) + '</code><br>ที่ได้:<br><code>' + escapeHtml(mimoNormalize(res) || '(ไม่มีผลลัพธ์)') + '</code>');
+                }
+            } catch (err) {
+                out.innerText = err.message; out.className = 'err';
+                document.getElementById('ai-fix-btn')?.classList.remove('hidden');
+                mimoSetFeedback('err', 'ยังไม่ผ่าน: โค้ดมี error — แก้ตามข้อความใน Forge Output แล้วลองใหม่');
+            } finally {
+                mimoGame.busy = false;
+                if (checkBtn) checkBtn.disabled = false;
+            }
+        }
+
+        async function attemptMimoReward() {
+            const l = lessons[currentIdx];
+            if (!l || !MIMO_GAMES[l.id]) return;
+            const alreadyCompleted = currentUser.completed.includes(l.id);
+            const needFlow = !!FC_CONFIGS[l.id];
+            const passed = mimoGame.done && (!needFlow || fcFlowPassed);
+            if (!alreadyCompleted && passed && !fcRewarded) {
+                fcRewarded = true;
+                await grantPoints(10, needFlow ? 'ผ่านทั้งโค้ดและผังงาน!' : 'ผ่านด่านเขียนโค้ดครบแล้ว!');
+            }
+            mimoRender();
+        }
+
         async function runCode() {
+            if (mimoGame.active) { await mimoCheck(); return; }
             const out = document.getElementById('console-output');
             const code = document.getElementById('code-editor').value;
             out.innerText = "Forging energy...";
@@ -2887,6 +3778,7 @@
                 fcSlots = cfg.order.map(() => null);
                 fcPalette = fcShuffle(cfg.order);
                 fcRewarded = false;
+                fcFlowPassed = false;
                 fcBusy = false;
             }
             fcResetOutput();
@@ -3102,10 +3994,19 @@
             out.className = 'ok';
             if (runBtn) runBtn.disabled = false;
             const lessonId = lessons[currentIdx].id;
-            const alreadyCompleted = currentUser.completed.includes(lessonId);
-            if (!fcRewarded && (!fcCfg.sharedPracticeReward || !alreadyCompleted)) {
-                fcRewarded = true;
-                grantPoints(10, 'ฝึกผังงานสำเร็จ!');
+            if (MIMO_GAMES[lessonId]) {
+                fcFlowPassed = true;
+                if (!mimoGame.done) {
+                    addLine('ℹ ยังไม่ได้รับ XP: ต้องผ่านด่านเขียนโค้ดให้ครบก่อน ระบบจะให้ +10 XP เมื่อผ่านทั้งโค้ดและผังงาน');
+                    out.scrollTop = out.scrollHeight;
+                }
+                await attemptMimoReward();
+            } else {
+                const alreadyCompleted = currentUser.completed.includes(lessonId);
+                if (!fcRewarded && (!fcCfg.sharedPracticeReward || !alreadyCompleted)) {
+                    fcRewarded = true;
+                    grantPoints(10, 'ฝึกผังงานสำเร็จ!');
+                }
             }
             fcBusy = false;
         }
@@ -3269,6 +4170,16 @@
         markQuestAlive();
         setInterval(markQuestAlive, 2000);
         bindFlowchartDrag();
+        (function bindCodeGutter() {
+            const ed = document.getElementById('code-editor');
+            if (!ed) return;
+            ed.addEventListener('input', updateCodeGutter);
+            ed.addEventListener('scroll', () => {
+                const g = document.getElementById('code-gutter');
+                if (g) g.scrollTop = ed.scrollTop;
+            });
+            updateCodeGutter();
+        })();
     </script>
 </body>
 </html>
