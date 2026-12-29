@@ -7,7 +7,7 @@
     "itemName": "นักแสดงผล",
     "itemIcon": "📢",
     "docLink": "https://drive.google.com/file/d/18tSQkMcKZtFS5g45QjSMDhf6Yo1ujVnC/view?usp=sharing",
-    "video": "https://www.youtube.com/embed/W00CABuXRtI",
+    "video": "https://www.youtube.com/embed/DkzAwjbLP3Y",
     "text": "<p>การใช้คำสั่ง print() คือการแสดงผลข้อมูลออกมาสู่หน้าจอ เป็นคำสั่งพื้นฐานที่ใช้บ่อยที่สุดใน Python</p>",
     "initCode": "print('สวัสดีชาวโลก')",
     "quizzes": [
