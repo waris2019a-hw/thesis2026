@@ -567,6 +567,24 @@
             padding: 1px 5px; border-radius: 5px; color: #a5f3fc;
         }
         .mimo-intro-xp { font-size: 11px; color: var(--muted); line-height: 1.6; margin: 12px 0 14px; }
+        .mimo-intro-close {
+            position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%;
+            border: 1px solid var(--line); background: rgba(3, 8, 18, .65); color: #dbeafe;
+            display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer;
+        }
+        .mimo-intro-close:hover { background: rgba(239, 68, 68, .25); color: #fff; }
+        .modal-card.mimo-video-modal { width: 100%; max-width: min(92vw, 760px); max-height: 92dvh; overflow-y: auto; }
+        .modal-card.mimo-video-modal .mimo-intro-close {
+            top: 14px; right: 14px; width: 46px; height: 46px; font-size: 19px;
+            background: rgba(3, 8, 18, .85); border-color: rgba(255, 255, 255, .28);
+        }
+        .mimo-video-modal .modal-head { padding-right: 52px; }
+        .mimo-video-modal .modal-badge { width: 52px; height: 52px; font-size: 22px; }
+        .mimo-video-modal .modal-title { font-size: 20px; }
+        .mimo-video-modal .modal-sub { font-size: 13px; }
+        .mimo-video-modal .mimo-intro-xp { font-size: 13px; }
+        .mimo-video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+        .mimo-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
         .mimo-blanks {
             display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;
             border-top: 1px solid var(--line-soft); background: rgba(0, 229, 255, .04);
@@ -1838,6 +1856,7 @@
                 document.getElementById('login-modal').classList.add('hidden');
                 document.getElementById('app').classList.remove('hidden');
                 loadLesson(0);
+                maybeShowVideoIntro();
             } catch (e) {
                 console.warn("Login search failed:", e);
                 status.innerText = 'เกิดข้อผิดพลาด - ลองอีกครั้ง';
@@ -1940,6 +1959,7 @@
                         document.getElementById('login-modal').classList.add('hidden');
                         document.getElementById('app').classList.remove('hidden');
                         loadLesson(0);
+                        maybeShowVideoIntro();
                     }, 1000);
                 } else {
                     status.className = 'text-[10px] font-bold mt-2 text-center';
@@ -1983,6 +2003,7 @@
                 document.getElementById('login-modal').classList.add('hidden');
                 document.getElementById('app').classList.remove('hidden');
                 loadLesson(0);
+                if (lessons.some(x => x.id === 1)) maybeShowVideoIntro();
             }
 
             // โหลด Pyodide และ Firebase แบบ background (ไม่บล็อก UI)
@@ -2052,9 +2073,7 @@
             const drawerOpen = document.getElementById('sidebar')?.classList.contains('open');
             if (!drawerOpen) setActiveNav(target === 3 ? 'forge' : null);
             if (target === 4) refreshBadgeState();
-            if (target === 3 && lessons[currentIdx] && lessons[currentIdx].id === 1 && mimoGame.active && !mimoIntroShown && !document.getElementById('mimo-intro-modal')) {
-                setTimeout(showMimoIntro, 300);
-            }
+
             if (scroll) {
                 const main = document.getElementById('main-scroll');
                 if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3178,7 +3197,6 @@
         }
 
         function initMimoGame(lessonId) {
-            mimoIntroShown = false;
             document.getElementById('mimo-intro-modal')?.remove();
             const card = document.getElementById('mimo-game');
             if (!MIMO_GAMES[lessonId]) {
@@ -3318,34 +3336,37 @@
         }
 
         function showMimoIntro() {
-            const l = lessons[currentIdx];
+            const l = lessons[0] || lessons[currentIdx];
             if (!l || l.id !== 1) return;
-            mimoIntroShown = true;
+            const videoSrc = l.video ? l.video + (l.video.includes('?') ? '&' : '?') + 'autoplay=1&rel=0' : 'https://www.youtube.com/embed/nfGhkBS-Zzo?autoplay=1&rel=0';
             document.getElementById('mimo-intro-modal')?.remove();
             const m = document.createElement('div');
             m.className = 'modal-bg';
             m.id = 'mimo-intro-modal';
             m.style.zIndex = '130';
-            m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-label="วิธีเล่นเกมเขียนโค้ด">
+            m.innerHTML = `<div class="modal-card mimo-video-modal" style="position:relative" role="dialog" aria-modal="true" aria-label="วิดีโอแนะนำการใช้งาน">
+                <button type="button" class="mimo-intro-close" aria-label="ปิดวิดีโอแนะนำ" onclick="dismissVideoIntro()"><i class="fas fa-times"></i></button>
                 <div class="modal-head">
-                    <div class="modal-badge"><i class="fas fa-gamepad"></i></div>
+                    <div class="modal-badge"><i class="fas fa-play"></i></div>
                     <div>
-                        <div class="modal-title">วิธีเล่นเกมเขียนโค้ด</div>
-                        <div class="modal-sub">${escapeHtml(l.tag)} • Python Intro Quest</div>
+                        <div class="modal-title">วิดีโอแนะนำการใช้งาน</div>
+                        <div class="modal-sub">${escapeHtml(l.tag)} • ${escapeHtml(l.title)}</div>
                     </div>
                 </div>
-                <ol class="mimo-intro-list">
-                    <li>อ่าน <b>ภารกิจ</b> ด้านบน ว่าโจทย์ต้องการผลลัพธ์อะไร</li>
-                    <li>แตะบล็อกคำด้านล่างช่องโค้ด เพื่อเติมลงช่องว่าง <code>___</code> (พิมพ์เองก็ได้)</li>
-                    <li>กด <b>ตรวจโค้ด</b> ระบบจะเทียบผลลัพธ์กับโจทย์ให้</li>
-                    <li>ผ่านด่านแล้ว กด <b>ด่านถัดไป</b> ทำต่อจนครบ 4 ด่าน</li>
-                    <li>ติดตรงไหน กด <b>ขอคำใบ้</b> หรือ <b>ล้างช่องว่าง</b> เพื่อเริ่มใหม่</li>
-                </ol>
-                <p class="mimo-intro-xp">ผ่านครบ 4 ด่าน รับ +10 XP (ครั้งเดียวต่อการเปิดบท)</p>
-                <button type="button" class="btn block" onclick="this.closest('.modal-bg').remove()"><i class="fas fa-play"></i> เริ่มเล่นเลย</button>
+                <div class="mimo-video-frame">
+                    <iframe src="${escapeHtml(videoSrc)}" title="วิดีโอแนะนำการใช้งาน Python Quest" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <p class="mimo-intro-xp">ดูวิดีโอแนะนำการใช้งานก่อนเริ่มเรียน กดปุ่ม ✕ มุมขวาบนเพื่อปิดได้ทุกเมื่อ</p>
             </div>`;
-            m.addEventListener('click', (e) => { if (e.target === m) m.remove(); });
+            m.addEventListener('click', (e) => { if (e.target === m) dismissVideoIntro(); });
             document.body.appendChild(m);
+        }
+
+        function dismissVideoIntro() {
+            document.getElementById('mimo-intro-modal')?.remove();
+        }
+        function maybeShowVideoIntro() {
+            setTimeout(showMimoIntro, 400);
         }
 
         function mimoHint() {
