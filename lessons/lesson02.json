@@ -7,7 +7,7 @@
     "itemName": "นักออกแบบผังงาน",
     "itemIcon": "🗺️",
     "docLink": "https://drive.google.com/file/d/1P6_41Gv-O9JwMm8nOmJ-1zh__uRHZlgc/view?usp=sharing",
-    "video": "https://www.youtube.com/embed/6JJDrcpvjAM",
+    "video": "https://www.youtube.com/embed/pUwLBHnFlIM",
     "text": "<p>Flowchart คือการวางลำดับความคิดให้ชัดเจนก่อนเริ่มเขียนโค้ด เพื่อให้เห็นภาพรวมของโปรแกรม</p>",
     "initCode": "# โปรแกรมบวกเลข x + 1\nx = 10\nresult = x + 1\nprint('ค่าเดิมของ x คือ:', x)\nprint('เมื่อ x + 1 จะได้ผลลัพธ์คือ:', result)",
     "quizzes": [

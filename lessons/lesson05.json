@@ -7,7 +7,7 @@
     "itemName": "นักคำนวณ",
     "itemIcon": "🧮",
     "docLink": "https://drive.google.com/file/d/1gEI1DvGogcbGdntIFOMKnh8tPD9WfjeW/view?usp=sharing",
-    "video": "https://www.youtube.com/embed/mpphF5UaG1M",
+    "video": "https://www.youtube.com/embed/tQ4nmE6IlOo",
     "text": "<p>จัดการค่าตัวเลขด้วยเครื่องหมายคณิตศาสตร์ เช่น บวก ลบ คูณ หาร และยังรวมถึงเครื่องหมายเปรียบเทียบ</p>",
     "initCode": "sword_atk = 50\nshield_def = 30\ntotal_power = sword_atk + shield_def\nprint(total_power)",
     "quizzes": [

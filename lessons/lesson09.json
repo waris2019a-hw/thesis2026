@@ -7,7 +7,7 @@
     "itemName": "นักจัดการข้อมูล",
     "itemIcon": "📦",
     "docLink": "https://drive.google.com/file/d/1bcwKe06a8-2Wbir6rNhVP-hWK8V9NrRt/view?usp=sharing",
-    "video": "https://www.youtube.com/embed/4k5bz9CfXQY",
+    "video": "https://www.youtube.com/embed/DxU_60uChz4",
     "text": "<p>จัดการข้อมูลจำนวนมากด้วย List, Tuple และ Dictionary เพื่อให้ทำงานกับชุดข้อมูลได้อย่างมีประสิทธิภาพ</p>",
     "initCode": "items = ['ปากกา', 'สมุด', 'ไม้บรรทัด']\nprint('รายการที่เลือก:', items[1])",
     "quizzes": [

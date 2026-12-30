@@ -7,7 +7,7 @@
     "itemName": "นักจัดการตัวแปร",
     "itemIcon": "🎒",
     "docLink": "https://drive.google.com/file/d/1FTn-mKS1Apr4EhSuk9g_P6clIGPSsx3K/view?usp=sharing",
-    "video": "https://www.youtube.com/embed/AWBnk1FE_44",
+    "video": "https://www.youtube.com/embed/16eBDTnHeaI",
     "text": "<p>ตัวแปรคือที่เก็บค่าข้อมูลต่างๆ เช่น ตัวเลข ข้อความ เพื่อนำไปใช้งานภายหลังในโปรแกรม</p>",
     "initCode": "knight_power = 999\nprint('พลังปัจจุบัน:', knight_power)",
     "quizzes": [
