@@ -1627,7 +1627,7 @@
                                 <div class="min-w-0">
                                     <p class="eyebrow">Lesson Badge</p>
                                     <p class="badge-name" id="badge-name">Badge ประจำบท</p>
-                                    <p class="badge-status" id="badge-status">ทำแบบทดสอบหลังเรียนให้เสร็จก่อน</p>
+                                    <p class="badge-status" id="badge-status">ทำแบบทดสอบหลังเรียนให้ได้อย่างน้อย 3/5 คะแนนก่อน</p>
                                 </div>
                             </div>
                             <button id="badge-btn" class="btn gold" onclick="claimBadge()" disabled>รับ Badge</button>
@@ -2390,6 +2390,7 @@
             if (res) res.innerText = `คุณได้คะแนน ${score} / ${qs.length} • ${saved ? 'บันทึกคะแนนลงในระบบเรียบร้อยแล้ว' : 'ยังบันทึกคะแนนไม่สำเร็จ'} `;
             if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> ส่งแล้ว'; }
             if (kind === 'post') {
+                saveLocalPosttestScore(l.id, score, qs.length);
                 notePosttestOpened();
                 refreshBadgeState();
             }
@@ -2399,6 +2400,25 @@
         // --- Lesson Badge: รับหลังทำ Post-test เสร็จ ---
         let posttestResult = null;
         const POSTTEST_OPENED_KEY = 'pq_posttest_opened';
+        const BADGE_MIN_SCORE = 3;
+        const LOCAL_POSTTEST_SCORE_KEY = 'pq_posttest_local_scores';
+
+        function localPosttestScores() {
+            try { return JSON.parse(localStorage.getItem(LOCAL_POSTTEST_SCORE_KEY) || '{}') || {}; } catch (e) { return {}; }
+        }
+
+        function saveLocalPosttestScore(lessonId, score, total) {
+            try {
+                const map = localPosttestScores();
+                map[lessonId] = { score: score, total: total };
+                localStorage.setItem(LOCAL_POSTTEST_SCORE_KEY, JSON.stringify(map));
+            } catch (e) { }
+        }
+
+        function getLocalPosttestScore(lessonId) {
+            const entry = localPosttestScores()[lessonId];
+            return (entry && typeof entry.score === 'number') ? entry : null;
+        }
 
         function posttestOpenedList() {
             try { return JSON.parse(localStorage.getItem(POSTTEST_OPENED_KEY) || '[]'); } catch (e) { return []; }
@@ -2413,7 +2433,6 @@
                     localStorage.setItem(POSTTEST_OPENED_KEY, JSON.stringify(list));
                 }
             }
-            document.getElementById('badge-card')?.classList.remove('hidden');
             refreshBadgeState();
         }
 
@@ -2463,21 +2482,35 @@
             const res = await fetchPosttest(lessonId);
             if (!lessons[currentIdx] || lessons[currentIdx].id !== lessonId) return;
 
-            if (!res && !posttestOpenedList().includes(lessonId)) {
-                card.classList.add('hidden');
+            // Use saved result, or the local score if the save failed
+            const local = getLocalPosttestScore(lessonId);
+            const result = res || (local ? { score: local.score, total: local.total } : null);
+            const hasScore = result && typeof result.score === 'number';
+            const status = document.getElementById('badge-status');
+
+            // Always show the card, but allow the claim only with a score of at least 3/5
+            card.classList.remove('hidden');
+            posttestResult = null;
+
+            if (!hasScore) {
+                card.classList.add('locked');
+                card.classList.remove('claimed');
+                btn.disabled = true;
+                status.innerText = 'ยังไม่มีคะแนนแบบทดสอบหลังเรียน • ส่งคำตอบให้ได้อย่างน้อย 3/5 คะแนนก่อนจึงจะรับ Badge ได้';
                 return;
             }
-            card.classList.remove('hidden');
+            if (result.score < BADGE_MIN_SCORE) {
+                card.classList.add('locked');
+                card.classList.remove('claimed');
+                btn.disabled = true;
+                status.innerText = `ได้ ${result.score}/${result.total || 5} คะแนน • ต้องได้อย่างน้อย 3/5 คะแนนจึงจะรับ Badge ได้ — ทำแบบทดสอบหลังเรียนใหม่ได้`;
+                return;
+            }
+
             card.classList.remove('locked');
             btn.disabled = false;
-            posttestResult = res;
-
-            if (res) {
-                const scoreTxt = (res.score !== undefined) ? `ได้ ${res.score}/${res.total || 5} คะแนน` : 'ทำครบแล้ว';
-                document.getElementById('badge-status').innerText = `ทำแบบทดสอบหลังเรียนแล้ว • ${scoreTxt} — กดรับ Badge`;
-            } else {
-                document.getElementById('badge-status').innerText = 'เปิดแบบทดสอบหลังเรียนแล้ว • ถ้าทำเสร็จ กดรับ Badge ได้เลย';
-            }
+            posttestResult = result;
+            status.innerText = `ทำแบบทดสอบหลังเรียนแล้ว • ได้ ${result.score}/${result.total || 5} คะแนน — กดรับ Badge`;
         }
 
         async function claimBadge() {
@@ -2485,7 +2518,13 @@
             if (!l || badgeList().includes(l.id)) return;
             const btn = document.getElementById('badge-btn');
             if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังบันทึก...'; }
-            const res = posttestResult || await fetchPosttest(l.id);
+            const res = posttestResult || await fetchPosttest(l.id) || (() => { const local = getLocalPosttestScore(l.id); return local ? { score: local.score, total: local.total } : null; })();
+            const score = (res && typeof res.score === 'number') ? res.score : null;
+            if (score === null || score < BADGE_MIN_SCORE) {
+                posttestResult = null;
+                refreshBadgeState();
+                return;
+            }
             if (!badgeList().includes(l.id)) badgeList().push(l.id);
             saveLocalData();
             syncToFirebase();
