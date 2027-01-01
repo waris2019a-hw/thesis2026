@@ -1631,6 +1631,7 @@
                                 </div>
                             </div>
                             <button id="badge-btn" class="btn gold" onclick="claimBadge()" disabled>รับ Badge</button>
+                            <button type="button" id="badge-retake" class="btn ghost hidden" onclick="retakePosttestFromBadge()"><i class="fas fa-redo"></i> ทำข้อสอบใหม่</button>
                             <button class="badge-refresh" onclick="refreshBadgeState()"><i class="fas fa-sync"></i> ตรวจผลอีกครั้ง</button>
                         </div>
                     </div>
@@ -2308,6 +2309,7 @@
                 <div id="tq-${kind}-result" class="tq-result hidden"></div>
                 <div class="tq-actions">
                     <button type="button" class="btn" id="tq-${kind}-submit" onclick="submitTestPanel('${kind}')"><i class="fas fa-paper-plane"></i> ส่งคำตอบ</button>
+                    <button type="button" class="btn ghost hidden" id="tq-${kind}-retake" onclick="retakeTestPanel('${kind}')"><i class="fas fa-redo"></i> ทำข้อสอบใหม่</button>
                 </div>`;
         }
 
@@ -2390,11 +2392,39 @@
             if (res) res.innerText = `คุณได้คะแนน ${score} / ${qs.length} • ${saved ? 'บันทึกคะแนนลงในระบบเรียบร้อยแล้ว' : 'ยังบันทึกคะแนนไม่สำเร็จ'} `;
             if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> ส่งแล้ว'; }
             if (kind === 'post') {
+                const retakeBtn = document.getElementById('tq-post-retake');
+                if (retakeBtn) retakeBtn.classList.toggle('hidden', score >= BADGE_MIN_SCORE);
+            }
+            if (kind === 'post') {
                 saveLocalPosttestScore(l.id, score, qs.length);
                 notePosttestOpened();
                 refreshBadgeState();
             }
             renderArmoryBadges();
+        }
+
+        function retakeTestPanel(kind) {
+            const l = lessons[currentIdx];
+            if (!l) return;
+            const qs = TEST_QUESTION_BANK[l.id] || [];
+            const panel = document.getElementById(kind + 'test-panel');
+            const u = getTestStudent();
+            if (!qs.length || !panel) return;
+            if (!u) { alert('กรุณาเข้าสู่ระบบก่อนทำแบบทดสอบ'); return; }
+            testPanelState[kind] = { open: true, lessonId: l.id, answers: new Array(qs.length).fill(null), submitted: false };
+            panel.innerHTML = buildTestPanelHTML(kind, l, u, qs);
+            panel.classList.remove('hidden');
+            const label = document.getElementById(kind + 'test-btn-label');
+            if (label) label.innerText = 'ซ่อนแบบทดสอบ';
+            if (kind === 'post') notePosttestOpened();
+            try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { }
+        }
+
+        function retakePosttestFromBadge() {
+            const l = lessons[currentIdx];
+            const panel = document.getElementById('posttest-panel');
+            if (!l || !panel) return;
+            retakeTestPanel('post');
         }
 
         // --- Lesson Badge: รับหลังทำ Post-test เสร็จ ---
@@ -2491,6 +2521,8 @@
             // Always show the card, but allow the claim only with a score of at least 3/5
             card.classList.remove('hidden');
             posttestResult = null;
+            const badgeRetake = document.getElementById('badge-retake');
+            if (badgeRetake) badgeRetake.classList.add('hidden');
 
             if (!hasScore) {
                 card.classList.add('locked');
@@ -2503,7 +2535,8 @@
                 card.classList.add('locked');
                 card.classList.remove('claimed');
                 btn.disabled = true;
-                status.innerText = `ได้ ${result.score}/${result.total || 5} คะแนน • ต้องได้อย่างน้อย 3/5 คะแนนจึงจะรับ Badge ได้ — ทำแบบทดสอบหลังเรียนใหม่ได้`;
+                status.innerText = `ได้ ${result.score}/${result.total || 5} คะแนน • ต้องได้อย่างน้อย 3/5 คะแนนจึงจะรับ Badge ได้ — กด "ทำข้อสอบใหม่" เพื่อลองอีกครั้ง`;
+                if (badgeRetake) badgeRetake.classList.remove('hidden');
                 return;
             }
 
