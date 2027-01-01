@@ -1047,6 +1047,23 @@
         .slot-name { font-size: 11px; font-weight: 700; color: #dbe6f5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .slot-tag { font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
         @media (max-width: 420px) { .slot-tag { display: none; } .slot { width: 34px; height: 34px; font-size: 17px; } .slot-row { padding: 6px; gap: 7px; } }
+        .badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .badge-slot {
+            display: flex; align-items: center; gap: 8px; padding: 8px;
+            border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line-soft);
+        }
+        .badge-slot .medal {
+            width: 34px; height: 34px; flex: none; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; font-size: 17px;
+            background: rgba(0, 0, 0, .3); border: 2px solid rgba(148, 163, 184, .28);
+            filter: grayscale(1); opacity: .45;
+        }
+        .badge-slot.earned { border-color: rgba(245, 166, 35, .45); background: rgba(245, 166, 35, .08); }
+        .badge-slot.earned .medal { filter: none; opacity: 1; border-color: var(--gold); background: rgba(245, 166, 35, .16); box-shadow: 0 0 12px rgba(245, 166, 35, .3); }
+        .badge-slot .b-name { font-size: 11px; font-weight: 700; color: #dbe6f5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .badge-slot .b-state { font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+        .badge-slot.earned .b-state { color: var(--gold); }
+        @media (max-width: 420px) { .badge-grid { grid-template-columns: 1fr; } .badge-slot { padding: 6px; gap: 7px; } }
 
         /* ---------- Toast ---------- */
         .xp-toast {
@@ -1320,6 +1337,14 @@
                     <span class="text-xs font-bold" id="progress-percent" style="color:var(--cyan)">0%</span>
                 </div>
                 <div class="progress-track"><div id="progress-bar-fill" style="width:0%"></div></div>
+            </div>
+
+            <div class="mt-4">
+                <div class="flex justify-between items-end mb-1">
+                    <span class="eyebrow">🏅 Badges</span>
+                    <span class="text-xs font-bold" id="badge-count" style="color:var(--gold)">0/12</span>
+                </div>
+                <div id="armory-badges" class="badge-grid"></div>
             </div>
 
             <div id="skill-tree" class="skill-path"></div>
@@ -1632,7 +1657,7 @@
       //  const apiKey = "AIzaSyAocPCey-phtl_WFcr14_A6zQz89bg1r4E";
         const apiKey = "AIzaSyD3r1OrblEAvLQYv3Ito58nnpytlnX2a28";
 
-        let currentUser = { uid: null, username: '', password: '', studentId: '', fullName: '', classGroup: '', avatar: '🧙‍♂️', score: 0, rank: 'Novice', completed: [], inventory: [], badges: [] };
+        let currentUser = { uid: null, docId: null, username: '', password: '', studentId: '', fullName: '', classGroup: '', avatar: '🧙‍♂️', score: 0, rank: 'Novice', completed: [], inventory: [], badges: [] };
         let currentIdx = 0; let quizIdx = 0; let pyodide = null;
         let currentDocUrl = ''; let currentDocTitle = 'เอกสารความรู้';
         let currentStep = 1; const STEP_COUNT = 4;
@@ -1676,10 +1701,19 @@
             return false;
         }
 
+        function getKnightDocId() {
+            if (currentUser.docId) return currentUser.docId;
+            if (currentUser.uid && String(currentUser.uid).startsWith('student_')) return currentUser.uid;
+            if (currentUser.studentId) return 'student_' + currentUser.studentId;
+            return currentUser.uid || '';
+        }
+
         async function syncToFirebase() {
-            if (!currentUser.uid || !window.db || !currentUser.studentId) return;
+            if (!window.db || !currentUser.studentId) return;
+            const docId = getKnightDocId();
+            if (!docId) return;
             try {
-                await window.db.collection('artifacts').doc(window.appId).collection('public').doc('data').collection('knights').doc(currentUser.uid).set({
+                await window.db.collection('artifacts').doc(window.appId).collection('public').doc('data').collection('knights').doc(docId).set({
                     uid: currentUser.uid,
                     username: currentUser.username,
                     studentId: currentUser.studentId,
@@ -1851,15 +1885,17 @@
                     const snapshot = await knightsRef.get();
 
                     let foundData = null;
+                    let foundDocId = null;
                     snapshot.forEach(doc => {
                         const data = doc.data();
                         if ((data.username === username || data.studentId === username) && data.password === password) {
                             foundData = data;
+                            foundDocId = doc.id;
                         }
                     });
 
                     if (foundData) {
-                        currentUser = { ...currentUser, ...foundData, uid: window.auth?.currentUser?.uid || foundData.uid, username: username };
+                        currentUser = { ...currentUser, ...foundData, uid: window.auth?.currentUser?.uid || foundData.uid, docId: foundDocId, username: username };
                         status.innerText = 'เข้าสู่ระบบสำเร็จ!';
                     } else {
                         status.classList.add('hidden');
@@ -1970,6 +2006,7 @@
                     });
 
                     currentUser.uid = newUid;
+                    currentUser.docId = newUid;
                     status.className = 'text-[10px] font-bold mt-2 text-center';
                     status.style.color = '#6ee7b7';
                     status.innerText = 'ลงทะเบียนสำเร็จ! กำลังเข้าสู่ระบบ...';
@@ -2138,22 +2175,44 @@
                 const left = document.getElementById('inventory-left');
                 const right = document.getElementById('inventory-right');
                 left.innerHTML = ''; right.innerHTML = '';
-                lessons.forEach((l, i) => {
-                    const owned = currentUser.inventory.includes(l.id);
+                const ownedLessons = lessons.filter(l => (currentUser.inventory || []).includes(l.id));
+                const invCols = document.querySelector('#equipment-modal .inv-cols');
+                if (invCols) invCols.style.display = ownedLessons.length ? 'grid' : 'none';
+                ownedLessons.forEach((l, i) => {
                     const html = `<div class="slot-row">
-                        <div class="slot ${owned ? 'active' : ''}">${owned ? `<span>${l.itemIcon}</span>` : '<i class="fas fa-lock slot-lock"></i>'}</div>
+                        <div class="slot active"><span>${l.itemIcon}</span></div>
                         <div class="min-w-0">
-                            <p class="slot-name">${owned ? l.itemName : 'ล็อกอยู่'}</p>
+                            <p class="slot-name">${l.itemName}</p>
                             <p class="slot-tag">บทที่ ${String(l.id).padStart(2, '0')}</p>
                         </div>
                     </div>`;
-                    if (i < 6) left.innerHTML += html; else right.innerHTML += html;
+                    if (i % 2 === 0) left.innerHTML += html; else right.innerHTML += html;
                 });
                 const pct = Math.round((currentUser.inventory.length / lessons.length) * 100);
                 document.getElementById('progress-percent').innerText = pct + "%";
                 document.getElementById('progress-bar-fill').style.width = pct + "%";
+                renderArmoryBadges();
                 renderSkillTree();
             }
+        }
+
+        function renderArmoryBadges() {
+            const wrap = document.getElementById('armory-badges');
+            if (!wrap) return;
+            const owned = Array.isArray(currentUser.badges) ? currentUser.badges : [];
+            const earnedCount = lessons.filter(l => owned.includes(l.id)).length;
+            const countEl = document.getElementById('badge-count');
+            if (countEl) countEl.innerText = `${earnedCount}/${lessons.length}`;
+            wrap.innerHTML = lessons.map(l => {
+                const ok = owned.includes(l.id);
+                return `<div class="badge-slot ${ok ? 'earned' : ''}">
+                    <div class="medal">${ok ? l.itemIcon : '🔒'}</div>
+                    <div class="min-w-0">
+                        <p class="b-name">${l.badgeName || l.title}</p>
+                        <p class="b-state">${ok ? 'ได้รับแล้ว' : 'ยังไม่ได้รับ'}</p>
+                    </div>
+                </div>`;
+            }).join('');
         }
 
         function renderSkillTree() {
@@ -2334,6 +2393,7 @@
                 notePosttestOpened();
                 refreshBadgeState();
             }
+            renderArmoryBadges();
         }
 
         // --- Lesson Badge: รับหลังทำ Post-test เสร็จ ---
@@ -2430,6 +2490,7 @@
             saveLocalData();
             syncToFirebase();
             updateUI();
+            renderArmoryBadges();
             showBadgeModal(l, res);
             refreshBadgeState();
         }

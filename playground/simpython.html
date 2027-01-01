@@ -1,0 +1,3166 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Playground</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+:root{--bg:#0f1117;--panel:#171a23;--head:#1e2230;--line:#2a2f3d;--text:#e5e7eb;--muted:#8b93a7;--accent:#3b82f6;--ok:#22c55e;--err:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI","Noto Sans Thai",Tahoma,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--head);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:700;margin-right:6px}
+.btn{background:#2a3040;color:var(--text);border:1px solid #394055;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+.btn:hover{background:#343b4f}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.toggle.on{background:#1d3b2a;border-color:#2f7a4c;color:#bbf7d0}
+.btn.sm{padding:3px 8px;font-size:12px}
+#status{font-size:12px;color:var(--muted)}
+#status.ready{color:var(--ok)}
+.spacer{flex:1}
+main{flex:1;display:flex;min-height:0}
+#left{flex:1;display:flex;flex-direction:column;min-width:280px}
+#right{width:48%;display:flex;flex-direction:column;min-width:300px}
+#splitter{width:5px;cursor:col-resize;background:var(--line);flex:none}
+#splitter:hover{background:var(--accent)}
+.hidden{display:none!important}
+.panel{display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.panel-head{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--head);border-bottom:1px solid var(--line);font-size:13px;font-weight:600;flex:none}
+.panel-head .hint{font-weight:400;color:var(--muted);font-size:12px}
+.panel-head .right{margin-left:auto;display:flex;gap:6px}
+#editorPanel{flex:3}
+#consolePanel{flex:2;border-top:1px solid var(--line)}
+#editorBox{flex:1;min-height:0;position:relative}
+#editorBox .CodeMirror{position:absolute;inset:0;height:auto;font-size:17px;line-height:1.6;font-family:Consolas,"Fira Code",monospace}
+#console{flex:1;margin:0;padding:10px;overflow:auto;font:16px/1.6 Consolas,monospace;white-space:pre-wrap;word-break:break-word;background:#0b0d12}
+#console .err{color:var(--err)} #console .info{color:#7c86a2} #console .ok{color:var(--ok)}
+#flowPanel,#guiPanel{flex:1}
+#guiPanel{border-top:1px solid var(--line)}
+.fc-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border-bottom:1px solid var(--line);flex:none}
+.fc-chip{padding:4px 10px;border-radius:6px;background:var(--c);color:#fff;cursor:grab;font-size:12px;user-select:none}
+#fc-wrap{flex:1;overflow:auto;position:relative;background-color:#121520;background-image:radial-gradient(#2a3042 1px,transparent 1px);background-size:20px 20px;background-attachment:local}
+#fc-svg{display:block;touch-action:none;user-select:none}
+.fc-node{cursor:move}
+.fc-node .shape{stroke:rgba(0,0,0,.45);stroke-width:2}
+.fc-node.sel .shape{stroke:#facc15;stroke-width:3}
+.fc-node text{fill:#fff;font:13px Consolas,monospace;pointer-events:none}
+.port{fill:#fff;stroke:#1f2937;stroke-width:1.5;cursor:crosshair}
+.port:hover{fill:#facc15}
+.fc-edge{fill:none;stroke:#94a3b8;stroke-width:2}
+.fc-edge.sel{stroke:#facc15}
+.fc-edge.temp{stroke-dasharray:6 4;pointer-events:none}
+.fc-hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+.fc-elabel{fill:#cbd5e1;font-size:11px;pointer-events:none}
+#gui-host{flex:1;overflow:auto;padding:18px;display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:18px;background:#1b1f2a}
+#gui-host:empty::before{content:"ยังไม่มีหน้าต่าง GUI — เขียนโค้ด tkinter แล้วกด ▶ Run";color:var(--muted);margin:auto}
+.tk-window{background:#f0f0f0;border:1px solid #9aa3b2;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden;display:flex;flex-direction:column;color:#000;font:13px "Segoe UI","Noto Sans Thai",Tahoma,sans-serif;max-width:100%}
+.tk-window *{box-sizing:border-box}
+.tk-titlebar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#fdfdfd,#e6e8ec);border-bottom:1px solid #c8ccd4;font-size:12px;user-select:none}
+.tk-title{flex:1}
+.tk-close{border:none;background:#ff5f57;color:#fff;width:16px;height:16px;border-radius:50%;font-size:9px;cursor:pointer;padding:0}
+.tk-menubar{display:none;background:#fff;border-bottom:1px solid #ddd}
+.tk-mb-item{position:relative}
+.tk-mb-item>span{display:block;padding:4px 10px;cursor:default}
+.tk-mb-item>span:hover,.tk-mi:hover{background:#e5f1fb}
+.tk-dropdown{display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid #bbb;box-shadow:2px 4px 10px rgba(0,0,0,.2);min-width:170px;z-index:50;padding:3px 0}
+.tk-dropdown.open{display:block}
+.tk-mi{padding:5px 18px;display:flex;justify-content:space-between;gap:20px;white-space:nowrap}
+.tk-msep{height:1px;background:#ddd;margin:3px 0}
+.tk-body{min-width:180px;min-height:60px;background:#f0f0f0;overflow:hidden;position:relative}
+.tk-container{position:relative}
+.tk-parcel,.tk-packrest{min-width:0;min-height:0}
+.tk-w{font:inherit;max-width:100%}
+.tk-label{display:flex;align-items:center;justify-content:center;white-space:pre;padding:1px 2px}
+.tk-disabled{color:#a0a0a0}
+.tk-button{font:inherit;padding:3px 10px;background:#e1e1e1;border:1px solid #adadad;border-radius:2px;cursor:pointer;white-space:pre;color:#000}
+.tk-button:hover{background:#e5f1fb;border-color:#0078d7}
+.tk-button:active{background:#cce4f7}
+.tk-button:disabled{color:#999;background:#eee;border-color:#ccc}
+.tk-entry,.tk-spinbox,.tk-text,.tk-listbox,.tk-combobox,.tk-optionmenu{font:inherit;background:#fff;border:1px solid #7a7a7a;padding:2px 4px;color:#000}
+.tk-text{resize:none;font-family:Consolas,monospace}
+.tk-checkbutton,.tk-radiobutton{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:pre;padding:1px 2px}
+.tk-scale{display:inline-flex;flex-direction:column;font-size:12px;padding:2px}
+.tk-scale .val{text-align:center}
+.tk-scale.vertical{flex-direction:row;align-items:center;gap:4px}
+.tk-scale.vertical input{writing-mode:vertical-lr;height:100px}
+.tk-labelframe{border:2px groove #e4e4e4;padding:2px 6px 6px}
+.tk-lf-title{font-size:12px;padding:0 2px 4px}
+.tk-separator{background:#c8c8c8;height:1px;min-width:10px}
+.tk-separator.vertical{width:1px;height:auto;min-height:10px}
+.tk-nb-tabs{display:flex;gap:2px;border-bottom:1px solid #aaa}
+.tk-nb-tab{font:inherit;border:1px solid #aaa;border-bottom:none;background:#e4e4e4;padding:3px 12px;cursor:pointer}
+.tk-nb-tab.active{background:#fff}
+.tk-nb-body{background:#fff;border:1px solid #aaa;border-top:none;padding:4px}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">🐍 Python Playground</span>
+  <button id="runBtn" class="btn primary" disabled>▶ Run</button>
+  <select id="exampleSel" class="btn">
+    <option value="">📚 ตัวอย่างโค้ด...</option>
+    <option value="hello">พื้นฐาน: print / input</option>
+    <option value="ifelse">พื้นฐาน: if / elif / else</option>
+    <option value="loop">พื้นฐาน: for / while</option>
+    <option value="counter">tkinter: ตัวนับเลข</option>
+    <option value="form">tkinter: แบบฟอร์ม (grid)</option>
+    <option value="calc">tkinter: เครื่องคิดเลข</option>
+    <option value="canvas">tkinter: Canvas ลูกบอลเด้ง</option>
+  </select>
+  <button id="dlBtn" class="btn">💾 ดาวน์โหลด .py</button>
+  <button id="clrCodeBtn" class="btn">🧹 ล้างโค้ด</button>
+  <span id="status">⏳ กำลังโหลด Python (Pyodide)...</span>
+  <span class="spacer"></span>
+  <button id="toggleFlow" class="btn toggle">🔀 Flowchart</button>
+  <button id="toggleGui" class="btn toggle">🖼️ GUI Preview</button>
+</header>
+<main>
+  <section id="left">
+    <div id="editorPanel" class="panel">
+      <div class="panel-head">📝 main.py <span class="hint">Ctrl + Enter = รัน</span></div>
+      <div id="editorBox"><textarea id="code"></textarea></div>
+    </div>
+    <div id="consolePanel" class="panel">
+      <div class="panel-head">🖥️ Console <div class="right"><button id="clearBtn" class="btn sm">ล้าง</button></div></div>
+      <pre id="console"></pre>
+    </div>
+  </section>
+  <div id="splitter"></div>
+  <section id="right">
+    <div id="flowPanel" class="panel">
+      <div class="panel-head">🔀 Flowchart
+        <span class="hint">ลากบล็อก • ลากจุด ○ เพื่อเชื่อม • ดับเบิลคลิกแก้ไข • Delete ลบ</span>
+        <div class="right"><button class="btn sm" data-close="flow">✕</button></div>
+      </div>
+      <div class="fc-toolbar">
+        <div class="fc-chip" draggable="true" data-type="start" style="--c:#16a34a">⬭ เริ่ม</div>
+        <div class="fc-chip" draggable="true" data-type="input" style="--c:#9333ea">▱ รับค่า</div>
+        <div class="fc-chip" draggable="true" data-type="process" style="--c:#2563eb">▭ ประมวลผล</div>
+        <div class="fc-chip" draggable="true" data-type="decision" style="--c:#d97706">◇ เงื่อนไข</div>
+        <div class="fc-chip" draggable="true" data-type="output" style="--c:#0891b2">▱ แสดงผล</div>
+        <div class="fc-chip" draggable="true" data-type="end" style="--c:#dc2626">⬭ จบ</div>
+        <span class="spacer"></span>
+        <button id="fcGen" class="btn sm">⚙️ สร้างโค้ด</button>
+        <button id="fcGenRun" class="btn sm primary">▶ สร้าง &amp; รัน</button>
+        <button id="fcDel" class="btn sm">🗑 ลบ</button>
+        <button id="fcSample" class="btn sm">ตัวอย่าง</button>
+        <button id="fcClear" class="btn sm">ล้าง</button>
+      </div>
+      <div id="fc-wrap">
+        <svg id="fc-svg" width="1200" height="900" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="fc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+          <g id="fc-edges"></g><g id="fc-nodes"></g>
+          <path id="fc-temp" class="fc-edge temp" d=""/>
+        </svg>
+      </div>
+    </div>
+    <div id="guiPanel" class="panel">
+      <div class="panel-head">🖼️ GUI Preview (tkinter)
+        <div class="right"><button id="guiReset" class="btn sm">รีเซ็ต</button><button class="btn sm" data-close="gui">✕</button></div>
+      </div>
+      <div id="gui-host"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== tkinter จำลอง ===================== -->
+<script type="text/x-python" data-file="__init__.py">
+"""tkinter จำลอง: วาดวิดเจ็ตเป็น HTML/SVG ในแผง GUI Preview"""
+import math as _math
+import re as _re
+import traceback as _tb
+import js as _js
+from pyodide.ffi import create_proxy as _create_proxy, create_once_callable as _once
+
+_doc = _js.document
+TkVersion = TclVersion = 8.6
+
+
+class TclError(Exception):
+    pass
+
+
+END = 'end'; INSERT = 'insert'; CURRENT = 'current'; ANCHOR = 'anchor'; ALL = 'all'
+SEL = 'sel'; SEL_FIRST = 'sel.first'; SEL_LAST = 'sel.last'
+LEFT = 'left'; RIGHT = 'right'; TOP = 'top'; BOTTOM = 'bottom'; BOTH = 'both'; X = 'x'; Y = 'y'; NONE = 'none'
+N = 'n'; S = 's'; E = 'e'; W = 'w'; NE = 'ne'; NW = 'nw'; SE = 'se'; SW = 'sw'; NS = 'ns'; EW = 'ew'; NSEW = 'nsew'; CENTER = 'center'
+NORMAL = 'normal'; DISABLED = 'disabled'; ACTIVE = 'active'; HIDDEN = 'hidden'; READONLY = 'readonly'
+HORIZONTAL = 'horizontal'; VERTICAL = 'vertical'
+FLAT = 'flat'; RAISED = 'raised'; SUNKEN = 'sunken'; GROOVE = 'groove'; RIDGE = 'ridge'; SOLID = 'solid'
+WORD = 'word'; CHAR = 'char'; SINGLE = 'single'; BROWSE = 'browse'; MULTIPLE = 'multiple'; EXTENDED = 'extended'
+TRUE = 1; FALSE = 0; YES = 'yes'; NO = 'no'
+ROUND = 'round'; BUTT = 'butt'; PROJECTING = 'projecting'; MITER = 'miter'; BEVEL = 'bevel'
+FIRST = 'first'; LAST = 'last'; PIESLICE = 'pieslice'; CHORD = 'chord'; ARC = 'arc'
+
+_SVGNS = 'http://www.w3.org/2000/svg'
+_proxies = []
+_timers = []
+_listeners = []
+_radio_default = []
+_st = {'root': None, 'n': 0, 'closer': False}
+
+
+def _px(func):
+    p = _create_proxy(func)
+    _proxies.append(p)
+    return p
+
+
+def _safe(func, *args):
+    try:
+        return func(*args)
+    except SystemExit:
+        return None
+    except Exception:
+        _tb.print_exc()
+        return None
+
+
+def _num(v, default=0):
+    try:
+        return int(float(v))
+    except Exception:
+        return default
+
+
+def _pair(v):
+    if isinstance(v, (list, tuple)):
+        a = v[0] if v else 0
+        b = v[1] if len(v) > 1 else a
+    else:
+        a = b = v
+    return float(a or 0), float(b or 0)
+
+
+def _host():
+    return _doc.getElementById('gui-host')
+
+
+def _reset():
+    for t in _timers:
+        try:
+            _js.clearTimeout(t)
+        except Exception:
+            pass
+    _timers.clear()
+    for ev, p in _listeners:
+        try:
+            _doc.removeEventListener(ev, p)
+        except Exception:
+            pass
+    _listeners.clear()
+    h = _host()
+    if h is not None:
+        h.innerHTML = ''
+    for p in _proxies:
+        try:
+            p.destroy()
+        except Exception:
+            pass
+    _proxies.clear()
+    _radio_default.clear()
+    _st.update(root=None, n=0, closer=False)
+
+
+# ---------------- Variables ----------------
+class Variable:
+    _default = ''
+
+    def __init__(self, master=None, value=None, name=None):
+        self._value = self._default if value is None else value
+        self._watchers = []
+        self._traces = {}
+        self._name = name or 'PY_VAR%d' % id(self)
+
+    def __str__(self):
+        return self._name
+
+    def _coerce(self, v):
+        return v
+
+    def get(self):
+        return self._coerce(self._value)
+
+    def set(self, value):
+        self._value = value
+        for w in list(self._watchers):
+            _safe(w)
+        for cb in list(self._traces.values()):
+            _safe(cb, self._name, '', 'write')
+
+    initialize = set
+
+    def _watch(self, fn):
+        self._watchers.append(fn)
+
+    def trace_add(self, mode, callback):
+        name = 'trace%d' % (len(self._traces) + 1)
+        self._traces[name] = callback
+        return name
+
+    trace = trace_variable = trace_add
+
+    def trace_remove(self, mode, cbname):
+        self._traces.pop(cbname, None)
+
+    trace_vdelete = trace_remove
+
+
+class StringVar(Variable):
+    def _coerce(self, v):
+        return '' if v is None else str(v)
+
+
+class IntVar(Variable):
+    _default = 0
+
+    def _coerce(self, v):
+        if isinstance(v, (bool, int)):
+            return int(v)
+        try:
+            return int(float(str(v).strip()))
+        except Exception:
+            raise TclError('expected integer but got "%s"' % v)
+
+
+class DoubleVar(Variable):
+    _default = 0.0
+
+    def _coerce(self, v):
+        try:
+            return float(v)
+        except Exception:
+            raise TclError('expected floating-point number but got "%s"' % v)
+
+
+class BooleanVar(Variable):
+    _default = False
+
+    def _coerce(self, v):
+        if isinstance(v, str):
+            return v.strip().lower() in ('1', 'true', 'yes', 'on')
+        return bool(v)
+
+
+# ---------------- Fonts ----------------
+_FAMILY = {'TkDefaultFont': '"Segoe UI"', 'TkFixedFont': 'Consolas, monospace', 'Helvetica': 'Helvetica, Arial',
+           'Courier': '"Courier New", monospace', 'Times': '"Times New Roman", serif'}
+
+
+def _font_css(f):
+    if f is None or f == '':
+        return None
+    if hasattr(f, '_tuple'):
+        f = f._tuple()
+    if isinstance(f, str):
+        m = _re.match(r'^\{([^}]*)\}\s*(.*)', f.strip())
+        parts = ([m.group(1)] + m.group(2).split()) if m else f.split()
+    else:
+        parts = list(f)
+    family = str(parts[0]) if parts else 'TkDefaultFont'
+    size = 10
+    if len(parts) > 1:
+        size = _num(parts[1], 10)
+    style = ' '.join(str(p) for p in parts[2:]).lower()
+    px = -size if size < 0 else size * 1.333
+    return {'fontFamily': _FAMILY.get(family, '"%s"' % family) + ', "Noto Sans Thai", sans-serif',
+            'fontSize': '%.1fpx' % px, 'fontWeight': 'bold' if 'bold' in style else 'normal',
+            'fontStyle': 'italic' if 'italic' in style else 'normal',
+            'textDecoration': 'underline' if 'underline' in style else ('line-through' if 'overstrike' in style else 'none')}
+
+
+def _apply_font(el, f):
+    css = _font_css(f)
+    if css:
+        for k, v in css.items():
+            setattr(el.style, k, v)
+
+
+# ---------------- Events ----------------
+_KEYSYM = {'Enter': 'Return', 'Escape': 'Escape', 'ArrowUp': 'Up', 'ArrowDown': 'Down', 'ArrowLeft': 'Left',
+           'ArrowRight': 'Right', ' ': 'space', 'Backspace': 'BackSpace', 'Delete': 'Delete', 'Tab': 'Tab'}
+_MODS = {'Control', 'Shift', 'Alt', 'Command', 'Meta', 'Double', 'Triple', 'B1', 'B2', 'B3', 'Any'}
+
+
+class Event:
+    def __repr__(self):
+        return '<Event %s x=%s y=%s keysym=%s>' % (self.type, self.x, self.y, self.keysym)
+
+
+def _keysym(e):
+    k = getattr(e, 'key', None) or ''
+    return _KEYSYM.get(k, k)
+
+
+def _key_match(e, name):
+    key = getattr(e, 'key', None) or ''
+    return _KEYSYM.get(key, key) == name or (len(name) == 1 and key.lower() == name.lower())
+
+
+def _parse_seq(seq):
+    seq = str(seq)
+    if seq.startswith('<<'):
+        return {'ListboxSelect': 'change', 'ComboboxSelected': 'change', 'Modified': 'input',
+                'NotebookTabChanged': 'tk-tab'}.get(seq[2:-2]), None
+    if not seq.startswith('<'):
+        return 'keydown', (lambda e: getattr(e, 'key', None) == seq)
+    parts = seq[1:-1].split('-')
+    mods = []
+    while len(parts) > 1 and parts[0] in _MODS:
+        mods.append(parts.pop(0))
+    base = parts[0]
+    detail = parts[1] if len(parts) > 1 else None
+    if base.isdigit():
+        base, detail = 'Button', base
+
+    def mod_ok(e):
+        return not (('Control' in mods and not e.ctrlKey) or ('Shift' in mods and not e.shiftKey)
+                    or ('Alt' in mods and not e.altKey))
+
+    if base in ('Button', 'ButtonPress', 'ButtonRelease'):
+        dom = 'mouseup' if base == 'ButtonRelease' else ('dblclick' if 'Double' in mods else 'mousedown')
+        if detail and detail.isdigit():
+            btn = {'1': 0, '2': 1, '3': 2}.get(detail, 0)
+            return dom, (lambda e: e.button == btn and mod_ok(e))
+        return dom, mod_ok
+    if base == 'Motion':
+        masks = {'B1': 1, 'B2': 4, 'B3': 2}
+        held = [masks[m] for m in mods if m in masks]
+        if held:
+            return 'mousemove', (lambda e: (int(e.buttons) & held[0]) != 0)
+        return 'mousemove', None
+    simple = {'Enter': 'mouseenter', 'Leave': 'mouseleave', 'FocusIn': 'focus', 'FocusOut': 'blur', 'MouseWheel': 'wheel'}
+    if base in simple:
+        return simple[base], None
+    if base in ('Configure', 'Destroy', 'Map', 'Unmap', 'Visibility', 'Expose'):
+        return None, None
+    if base in ('Key', 'KeyPress', 'KeyRelease'):
+        dom = 'keyup' if base == 'KeyRelease' else 'keydown'
+        if detail:
+            return dom, (lambda e: _key_match(e, detail) and mod_ok(e))
+        return dom, mod_ok
+    return 'keydown', (lambda e: _key_match(e, base) and mod_ok(e))
+
+
+def _make_event(widget, e):
+    ev = Event()
+    ev.widget = widget
+    ev.type = str(getattr(e, 'type', ''))
+    ev.x = ev.y = ev.x_root = ev.y_root = 0
+    if getattr(e, 'clientX', None) is not None:
+        try:
+            r = widget._evt_el().getBoundingClientRect()
+            ev.x, ev.y = _num(e.clientX - r.left), _num(e.clientY - r.top)
+            ev.x_root, ev.y_root = _num(e.screenX), _num(e.screenY)
+        except Exception:
+            pass
+    key = getattr(e, 'key', None)
+    ev.char = key if (key and len(key) == 1) else ('\r' if key == 'Enter' else '')
+    ev.keysym = _keysym(e) if key else '??'
+    ev.keycode = _num(getattr(e, 'keyCode', 0))
+    b = getattr(e, 'button', None)
+    ev.num = (_num(b) + 1) if b is not None else '??'
+    dy = getattr(e, 'deltaY', None)
+    ev.delta = -_num(dy) if dy is not None else 0
+    ev.width = ev.height = ev.state = 0
+    return ev
+
+
+# ---------------- helpers ----------------
+_ALIASES = {'bg': 'background', 'fg': 'foreground', 'bd': 'borderwidth'}
+_RELIEF = {'flat': 'solid', 'raised': 'outset', 'sunken': 'inset', 'groove': 'groove', 'ridge': 'ridge', 'solid': 'solid'}
+_CURSORS = {'hand2': 'pointer', 'hand1': 'pointer', 'arrow': 'default', 'xterm': 'text', 'crosshair': 'crosshair',
+            'watch': 'wait', 'fleur': 'move', 'tcross': 'crosshair'}
+_FLEX = {'start': 'flex-start', 'center': 'center', 'end': 'flex-end'}
+
+
+def _anchor_hv(anchor):
+    a = str(anchor or 'center').lower()
+    if a == 'center':
+        return 'center', 'center'
+    return ('start' if 'w' in a else ('end' if 'e' in a else 'center'),
+            'start' if 'n' in a else ('end' if 's' in a else 'center'))
+
+
+def _init_common(w):
+    w.children = {}
+    w._opts = {}
+    w._gcols = {}
+    w._grows = {}
+    w._gmaxc = w._gmaxr = -1
+    w._pack_level = None
+    w._pack_rests = []
+
+
+# ---------------- Menu ----------------
+def _close_menus(*a):
+    for d in _doc.querySelectorAll('.tk-dropdown.open'):
+        d.classList.remove('open')
+
+
+def _menu_invoke(ent):
+    var = ent.get('variable')
+    if ent['kind'] == 'check' and var is not None:
+        on, off = ent.get('onvalue', 1), ent.get('offvalue', 0)
+        var.set(off if var._value == on else on)
+    elif ent['kind'] == 'radio' and var is not None:
+        var.set(ent.get('value'))
+    if ent.get('command'):
+        _safe(ent['command'])
+
+
+def _fill_menu(box, menu, depth=0):
+    for ent in menu.entries:
+        kind = ent['kind']
+        if kind == 'separator':
+            s = _doc.createElement('div')
+            s.className = 'tk-msep'
+            box.appendChild(s)
+            continue
+        it = _doc.createElement('div')
+        it.className = 'tk-mi'
+        it.style.paddingLeft = '%dpx' % (18 + depth * 14)
+        var = ent.get('variable')
+        mark = ''
+        if kind == 'check' and var is not None and var._value == ent.get('onvalue', 1):
+            mark = '✓ '
+        if kind == 'radio' and var is not None and str(var._value) == str(ent.get('value')):
+            mark = '• '
+        lab = _doc.createElement('span')
+        lab.textContent = mark + str(ent.get('label', '')) + (' ▸' if kind == 'cascade' else '')
+        acc = _doc.createElement('span')
+        acc.style.color = '#888'
+        acc.textContent = str(ent.get('accelerator', '') or '')
+        it.appendChild(lab)
+        it.appendChild(acc)
+        box.appendChild(it)
+        if kind == 'cascade':
+            if ent.get('menu') is not None:
+                _fill_menu(box, ent['menu'], depth + 1)
+        else:
+            it.addEventListener('click', _px(lambda e, ent=ent: _menu_invoke(ent)))
+
+
+def _render_menubar(bar, menu):
+    bar.innerHTML = ''
+    if menu is None:
+        bar.style.display = 'none'
+        return
+    bar.style.display = 'flex'
+    if not _st['closer']:
+        p = _px(_close_menus)
+        _doc.addEventListener('click', p)
+        _listeners.append(('click', p))
+        _st['closer'] = True
+    for ent in menu.entries:
+        item = _doc.createElement('div')
+        item.className = 'tk-mb-item'
+        lab = _doc.createElement('span')
+        lab.textContent = str(ent.get('label', ''))
+        item.appendChild(lab)
+        if ent['kind'] == 'cascade' and ent.get('menu') is not None:
+            drop = _doc.createElement('div')
+            drop.className = 'tk-dropdown'
+            item.appendChild(drop)
+
+            def toggle(e, drop=drop, sub=ent['menu']):
+                e.stopPropagation()
+                was = drop.classList.contains('open')
+                _close_menus()
+                if not was:
+                    drop.innerHTML = ''
+                    _fill_menu(drop, sub)
+                    drop.classList.add('open')
+            lab.addEventListener('click', _px(toggle))
+        elif ent['kind'] != 'separator':
+            lab.addEventListener('click', _px(lambda e, ent=ent: _menu_invoke(ent)))
+        bar.appendChild(item)
+
+
+class Menu:
+    def __init__(self, master=None, tearoff=1, **kw):
+        self.master = master
+        self.entries = []
+
+    def add_command(self, label='', command=None, **kw):
+        self.entries.append(dict(kw, kind='command', label=label, command=command))
+
+    def add_cascade(self, label='', menu=None, **kw):
+        self.entries.append(dict(kw, kind='cascade', label=label, menu=menu))
+
+    def add_separator(self, **kw):
+        self.entries.append({'kind': 'separator'})
+
+    def add_checkbutton(self, label='', variable=None, command=None, **kw):
+        self.entries.append(dict(kw, kind='check', label=label, variable=variable, command=command))
+
+    def add_radiobutton(self, label='', variable=None, value=None, command=None, **kw):
+        self.entries.append(dict(kw, kind='radio', label=label, variable=variable, value=value, command=command))
+
+    def entryconfigure(self, index, **kw):
+        if isinstance(index, int) and 0 <= index < len(self.entries):
+            self.entries[index].update(kw)
+
+    entryconfig = entryconfigure
+
+    def invoke(self, index):
+        if isinstance(index, int) and 0 <= index < len(self.entries):
+            _menu_invoke(self.entries[index])
+
+    def configure(self, **kw):
+        pass
+
+    config = configure
+
+    def delete(self, *a):
+        pass
+
+    post = tk_popup = unpost = delete
+
+
+# ---------------- Misc (base) ----------------
+class Misc:
+    _doc_keys = False
+    _char_units = False
+
+    def _container(self):
+        return self.el
+
+    def _evt_el(self):
+        return self.el
+
+    def _after_config(self):
+        pass
+
+    def configure(self, cnf=None, **kw):
+        if cnf:
+            kw = dict(cnf, **kw)
+        if not kw:
+            return dict(self._opts)
+        for k, v in kw.items():
+            k = _ALIASES.get(k, k)
+            self._opts[k] = v
+            try:
+                self._apply(k, v)
+            except Exception:
+                _tb.print_exc()
+
+    config = configure
+
+    def cget(self, key):
+        return self._opts.get(_ALIASES.get(key, key), '')
+
+    def __getitem__(self, key):
+        return self.cget(key)
+
+    def __setitem__(self, key, value):
+        self.configure(**{key: value})
+
+    def keys(self):
+        return list(self._opts)
+
+    def _apply(self, k, v):
+        st = self.el.style
+        if k == 'background':
+            st.background = str(v)
+        elif k == 'foreground':
+            st.color = str(v)
+        elif k == 'font':
+            _apply_font(self.el, v)
+        elif k in ('borderwidth', 'relief'):
+            self._apply_border()
+        elif k == 'width':
+            self._set_width(v)
+        elif k == 'height':
+            self._set_height(v)
+        elif k == 'padx':
+            a, b = _pair(v)
+            st.paddingLeft, st.paddingRight = '%gpx' % a, '%gpx' % b
+        elif k == 'pady':
+            a, b = _pair(v)
+            st.paddingTop, st.paddingBottom = '%gpx' % a, '%gpx' % b
+        elif k == 'padding':
+            vals = [float(x) for x in (list(v) if isinstance(v, (list, tuple)) else str(v).split())] or [0]
+            if len(vals) == 1:
+                st.padding = '%gpx' % vals[0]
+            elif len(vals) == 2:
+                st.padding = '%gpx %gpx' % (vals[1], vals[0])
+            else:
+                while len(vals) < 4:
+                    vals.append(vals[len(vals) - 2])
+                st.padding = '%gpx %gpx %gpx %gpx' % (vals[1], vals[2], vals[3], vals[0])
+        elif k == 'cursor':
+            st.cursor = _CURSORS.get(str(v), 'default')
+        elif k == 'state':
+            self._set_state(str(v))
+        elif k == 'text':
+            self._set_text(v)
+        elif k == 'textvariable':
+            self._bind_var(v)
+        elif k == 'justify':
+            st.textAlign = str(v)
+        elif k == 'wraplength':
+            if v:
+                st.maxWidth = '%gpx' % float(v)
+                st.whiteSpace = 'pre-wrap'
+        elif k == 'anchor':
+            h, vv = _anchor_hv(v)
+            st.justifyContent, st.alignItems = _FLEX[h], _FLEX[vv]
+
+    def _apply_border(self):
+        rel = str(self._opts.get('relief', 'flat'))
+        bw = self._opts.get('borderwidth', None)
+        bw = _num(2 if (bw is None and rel != 'flat') else (bw or 0))
+        if bw <= 0:
+            self.el.style.border = 'none'
+        elif rel == 'flat':
+            self.el.style.border = '%dpx solid transparent' % bw
+        else:
+            s = _RELIEF.get(rel, 'solid')
+            self.el.style.border = '%dpx %s %s' % (bw, s, '#888' if s == 'solid' else '#d4d4d4')
+
+    def _set_width(self, v):
+        v = float(v or 0)
+        self.el.style.width = '' if v <= 0 else (('%gch' % (v + 1)) if self._char_units else '%gpx' % v)
+
+    def _set_height(self, v):
+        v = float(v or 0)
+        self.el.style.height = '' if v <= 0 else (('%gem' % (v * 1.45)) if self._char_units else '%gpx' % v)
+
+    def _set_state(self, v):
+        try:
+            self.el.disabled = (v == 'disabled')
+        except Exception:
+            pass
+        self.el.classList.toggle('tk-disabled', v == 'disabled')
+
+    def _set_text(self, v):
+        self.el.textContent = str(v)
+
+    def _bind_var(self, var):
+        if isinstance(var, Variable):
+            self._var = var
+            self._set_text(var._value)
+            var._watch(lambda: self._set_text(var._value))
+
+    # ----- events -----
+    def bind(self, sequence=None, func=None, add=None):
+        if not sequence or func is None:
+            return None
+        dom, flt = _parse_seq(sequence)
+        if dom is None:
+            return None
+        widget = self
+
+        def handler(e):
+            try:
+                if flt is not None and not flt(e):
+                    return
+            except Exception:
+                return
+            if _safe(func, _make_event(widget, e)) == 'break':
+                e.preventDefault()
+
+        if dom in ('keydown', 'keyup') and self._doc_keys:
+            def doc_handler(e):
+                host, t = _host(), e.target
+                if host is not None and (str(t.tagName) == 'BODY' or host.contains(t)):
+                    if str(t.tagName) == 'BODY' and _keysym(e) in ('Up', 'Down', 'Left', 'Right', 'space'):
+                        e.preventDefault()
+                    handler(e)
+            p = _px(doc_handler)
+            _doc.addEventListener(dom, p)
+            _listeners.append((dom, p))
+        else:
+            self._evt_el().addEventListener(dom, _px(handler))
+        return 'bind%d' % len(_proxies)
+
+    def bind_all(self, sequence=None, func=None, add=None):
+        old, self._doc_keys = self._doc_keys, True
+        try:
+            return self.bind(sequence, func, add)
+        finally:
+            self._doc_keys = old
+
+    def unbind(self, *a):
+        pass
+
+    event_generate = unbind
+
+    # ----- timers -----
+    def after(self, ms, func=None, *args):
+        if func is None:
+            return None
+        box = []
+
+        def fire():
+            if box and box[0] in _timers:
+                _timers.remove(box[0])
+            _safe(func, *args)
+        tid = _js.setTimeout(_once(fire), max(0, _num(ms)))
+        box.append(tid)
+        _timers.append(tid)
+        return tid
+
+    def after_idle(self, func, *args):
+        return self.after(0, func, *args)
+
+    def after_cancel(self, id):
+        try:
+            _js.clearTimeout(id)
+            if id in _timers:
+                _timers.remove(id)
+        except Exception:
+            pass
+
+    # ----- misc -----
+    def update(self, *a):
+        pass
+
+    update_idletasks = mainloop = quit = wait_window = wait_variable = bell = option_add = update
+    grid_propagate = pack_propagate = lift = tkraise = lower = xview = yview = update
+
+    def focus_set(self):
+        try:
+            self._evt_el().focus()
+        except Exception:
+            pass
+
+    focus = focus_force = focus_set
+
+    def clipboard_clear(self):
+        pass
+
+    def clipboard_append(self, text, **kw):
+        try:
+            _js.navigator.clipboard.writeText(str(text))
+        except Exception:
+            pass
+
+    def winfo_width(self):
+        return max(1, _num(self.el.getBoundingClientRect().width, 1))
+
+    def winfo_height(self):
+        return max(1, _num(self.el.getBoundingClientRect().height, 1))
+
+    winfo_reqwidth = winfo_width
+    winfo_reqheight = winfo_height
+
+    def winfo_x(self):
+        return 0
+
+    winfo_y = winfo_rootx = winfo_rooty = winfo_x
+
+    def winfo_screenwidth(self):
+        return _num(_js.window.screen.width, 1920)
+
+    def winfo_screenheight(self):
+        return _num(_js.window.screen.height, 1080)
+
+    def winfo_exists(self):
+        return 1 if self.el.isConnected else 0
+
+    winfo_ismapped = winfo_exists
+
+    def winfo_children(self):
+        return list(self.children.values())
+
+    def winfo_class(self):
+        return type(self).__name__
+
+    def winfo_toplevel(self):
+        w = self
+        while getattr(w, 'master', None) is not None:
+            w = w.master
+        return w
+
+    def columnconfigure(self, index, weight=0, minsize=0, **kw):
+        for i in (index if isinstance(index, (list, tuple)) else [index]):
+            self._gcols[_num(i)] = (float(weight or 0), _num(minsize))
+        self._grid_template()
+
+    def rowconfigure(self, index, weight=0, minsize=0, **kw):
+        for i in (index if isinstance(index, (list, tuple)) else [index]):
+            self._grows[_num(i)] = (float(weight or 0), _num(minsize))
+        self._grid_template()
+
+    grid_columnconfigure = columnconfigure
+    grid_rowconfigure = rowconfigure
+
+    def _grid_template(self):
+        def tmpl(n, conf):
+            out = []
+            for i in range(n):
+                w, ms = conf.get(i, (0, 0))
+                out.append('minmax(%dpx, %gfr)' % (ms, w) if w else ('minmax(%dpx, auto)' % ms if ms else 'auto'))
+            return ' '.join(out)
+        c = self._container()
+        c.style.gridTemplateColumns = tmpl(max([self._gmaxc] + list(self._gcols)) + 1, self._gcols)
+        c.style.gridTemplateRows = tmpl(max([self._gmaxr] + list(self._grows)) + 1, self._grows)
+
+    def grid_size(self):
+        return (self._gmaxc + 1, self._gmaxr + 1)
+
+    def grid_slaves(self, *a, **kw):
+        return list(self.children.values())
+
+    pack_slaves = place_slaves = grid_slaves
+
+
+# ---------------- Tk / Toplevel ----------------
+class _TkStub:
+    def call(self, *a):
+        return ''
+
+    eval = call
+
+
+class Tk(Misc):
+    _doc_keys = True
+
+    def __init__(self, *args, **kw):
+        _init_common(self)
+        self.master = None
+        self._name = '.'
+        self._protocols = {}
+        self.tk = _TkStub()
+        win = _doc.createElement('div')
+        win.className = 'tk-window'
+        bar = _doc.createElement('div')
+        bar.className = 'tk-titlebar'
+        self._title_el = _doc.createElement('span')
+        self._title_el.className = 'tk-title'
+        self._title_el.textContent = 'tk'
+        close = _doc.createElement('button')
+        close.className = 'tk-close'
+        close.textContent = '✕'
+        close.addEventListener('click', _px(lambda e: self._on_close()))
+        bar.appendChild(self._title_el)
+        bar.appendChild(close)
+        self._bar = bar
+        self._menubar = _doc.createElement('div')
+        self._menubar.className = 'tk-menubar'
+        body = _doc.createElement('div')
+        body.className = 'tk-body tk-container'
+        for x in (bar, self._menubar, body):
+            win.appendChild(x)
+        self.win, self.el = win, body
+        if _host() is not None:
+            _host().appendChild(win)
+        if _st['root'] is None:
+            _st['root'] = self
+
+    def __str__(self):
+        return '.'
+
+    def _apply(self, k, v):
+        if k == 'menu':
+            mb = self._menubar
+            _js.setTimeout(_once(lambda: _render_menubar(mb, v)), 0)
+        elif k in ('width', 'height'):
+            setattr(self.el.style, k, '%gpx' % float(v))
+        else:
+            Misc._apply(self, k, v)
+
+    def _on_close(self):
+        fn = self._protocols.get('WM_DELETE_WINDOW')
+        _safe(fn) if fn else self.destroy()
+
+    def protocol(self, name=None, func=None):
+        if func is not None:
+            self._protocols[name] = func
+
+    def title(self, string=None):
+        if string is None:
+            return str(self._title_el.textContent)
+        self._title_el.textContent = str(string)
+
+    wm_title = title
+
+    def geometry(self, newGeometry=None):
+        if newGeometry is None:
+            return '%dx%d+0+0' % (self.winfo_width(), self.winfo_height())
+        m = _re.match(r'^\s*(\d+)x(\d+)', str(newGeometry))
+        if m:
+            self.el.style.width = m.group(1) + 'px'
+            self.el.style.height = m.group(2) + 'px'
+
+    def minsize(self, width=None, height=None):
+        if width:
+            self.el.style.minWidth = '%dpx' % _num(width)
+        if height:
+            self.el.style.minHeight = '%dpx' % _num(height)
+
+    def maxsize(self, *a, **kw):
+        pass
+
+    resizable = iconbitmap = iconphoto = transient = grab_set = grab_release = maxsize
+
+    def attributes(self, *args, **kw):
+        for i in range(0, len(args) - 1, 2):
+            if str(args[i]) == '-alpha':
+                self.win.style.opacity = str(args[i + 1])
+        return ''
+
+    def overrideredirect(self, flag=None):
+        if flag is not None:
+            self._bar.style.display = 'none' if flag else ''
+
+    def withdraw(self):
+        self.win.style.display = 'none'
+
+    iconify = withdraw
+
+    def deiconify(self):
+        self.win.style.display = ''
+
+    def state(self, newstate=None):
+        return 'normal'
+
+    def destroy(self):
+        try:
+            self.win.remove()
+        except Exception:
+            pass
+        if _st['root'] is self:
+            _st['root'] = None
+
+
+class Toplevel(Tk):
+    def __init__(self, master=None, cnf=None, **kw):
+        Tk.__init__(self)
+        self.master = master or _st['root']
+        if cnf:
+            kw = dict(cnf, **kw)
+        if kw:
+            self.configure(**kw)
+
+
+def Tcl(*a, **kw):
+    return _TkStub()
+
+
+def mainloop(n=0):
+    pass
+
+
+# ---------------- Widget base ----------------
+class Widget(Misc):
+    _tag = 'div'
+
+    def __init__(self, master=None, cnf=None, **kw):
+        if master is None:
+            master = _st['root'] or Tk()
+        _init_common(self)
+        self.master = master
+        _st['n'] += 1
+        self._name = '!%s%d' % (type(self).__name__.lower(), _st['n'])
+        try:
+            master.children[self._name] = self
+        except Exception:
+            pass
+        self._parcel = self._saved = self._manager = self._var = None
+        self.el = _doc.createElement(self._tag)
+        self.el.classList.add('tk-w')
+        self.el.classList.add('tk-' + type(self).__name__.lower())
+        if cnf:
+            kw = dict(cnf, **kw)
+        self._build(kw)
+        self.configure(**kw)
+        self._after_config()
+
+    def __str__(self):
+        p = str(self.master)
+        return ('' if p == '.' else p) + '.' + self._name
+
+    def _build(self, kw):
+        pass
+
+    def _detach(self):
+        try:
+            (self._parcel if self._parcel is not None else self.el).remove()
+        except Exception:
+            pass
+        self._parcel = None
+        st = self.el.style
+        for p in ('position', 'left', 'top', 'gridRow', 'gridColumn', 'justifySelf', 'alignSelf', 'margin', 'transform', 'flex'):
+            setattr(st, p, '')
+        if self._saved is not None:
+            st.width, st.height = self._saved
+            self._saved = None
+        self._manager = None
+
+    def pack(self, cnf=None, **kw):
+        if cnf:
+            kw = dict(cnf, **kw)
+        self._detach()
+        m = self.master
+        if m._pack_level is None:
+            m._pack_level = m._container()
+        level = m._pack_level
+        side = str(kw.get('side', 'top')).lower()
+        fill = str(kw.get('fill', 'none')).lower()
+        expand = kw.get('expand', False) not in (False, 0, '0', 'no', 'false', None, '')
+        h, v = _anchor_hv(kw.get('anchor', 'center'))
+        ls = level.style
+        ls.display = 'flex'
+        ls.flexDirection = {'top': 'column', 'bottom': 'column-reverse', 'left': 'row', 'right': 'row-reverse'}.get(side, 'column')
+        ls.alignItems = 'stretch'
+        parcel = _doc.createElement('div')
+        parcel.className = 'tk-parcel'
+        ps = parcel.style
+        ps.display = 'flex'
+        ps.flexDirection = 'column'
+        ps.flex = '1 1 0px' if expand else '0 0 auto'
+        ps.justifyContent = _FLEX[v]
+        px0, px1 = _pair(kw.get('padx', 0))
+        py0, py1 = _pair(kw.get('pady', 0))
+        ps.padding = '%gpx %gpx %gpx %gpx' % (py0, px1, py1, px0)
+        st = self.el.style
+        self._saved = (st.width, st.height)
+        if fill in ('x', 'both'):
+            st.alignSelf = 'stretch'
+            st.width = '100%'
+        else:
+            st.alignSelf = _FLEX[h]
+        if fill in ('y', 'both'):
+            st.flex = '1 1 auto'
+            st.minHeight = '0'
+        if 'ipadx' in kw:
+            st.paddingLeft = st.paddingRight = '%gpx' % float(kw['ipadx'])
+        if 'ipady' in kw:
+            st.paddingTop = st.paddingBottom = '%gpx' % float(kw['ipady'])
+        parcel.appendChild(self.el)
+        rest = _doc.createElement('div')
+        rest.className = 'tk-packrest'
+        rest.style.display = 'flex'
+        rest.style.flex = '0 0 auto'
+        level.appendChild(parcel)
+        level.appendChild(rest)
+        if expand:
+            for r in m._pack_rests:
+                r.style.flex = '1 1 0px'
+        m._pack_rests.append(rest)
+        m._pack_level = rest
+        self._parcel = parcel
+        self._manager = 'pack'
+
+    pack_configure = pack
+
+    def grid(self, cnf=None, **kw):
+        if cnf:
+            kw = dict(cnf, **kw)
+        self._detach()
+        m = self.master
+        c = m._container()
+        c.style.display = 'grid'
+        c.style.alignContent = c.style.justifyContent = 'start'
+        row = _num(kw['row']) if 'row' in kw else m._gmaxr + 1
+        col = _num(kw.get('column', kw.get('col', 0)))
+        rs = max(1, _num(kw.get('rowspan', 1), 1))
+        cs = max(1, _num(kw.get('columnspan', 1), 1))
+        st = self.el.style
+        self._saved = (st.width, st.height)
+        st.gridRow = '%d / span %d' % (row + 1, rs)
+        st.gridColumn = '%d / span %d' % (col + 1, cs)
+        sticky = kw.get('sticky', '')
+        sticky = (''.join(sticky) if isinstance(sticky, (list, tuple)) else str(sticky)).lower()
+        if 'e' in sticky and 'w' in sticky:
+            st.justifySelf, st.width = 'stretch', 'auto'
+        else:
+            st.justifySelf = 'start' if 'w' in sticky else ('end' if 'e' in sticky else 'center')
+        if 'n' in sticky and 's' in sticky:
+            st.alignSelf, st.height = 'stretch', 'auto'
+        else:
+            st.alignSelf = 'start' if 'n' in sticky else ('end' if 's' in sticky else 'center')
+        px0, px1 = _pair(kw.get('padx', 0))
+        py0, py1 = _pair(kw.get('pady', 0))
+        st.margin = '%gpx %gpx %gpx %gpx' % (py0, px1, py1, px0)
+        if 'ipadx' in kw:
+            st.paddingLeft = st.paddingRight = '%gpx' % float(kw['ipadx'])
+        if 'ipady' in kw:
+            st.paddingTop = st.paddingBottom = '%gpx' % float(kw['ipady'])
+        m._gmaxr = max(m._gmaxr, row + rs - 1)
+        m._gmaxc = max(m._gmaxc, col + cs - 1)
+        c.appendChild(self.el)
+        m._grid_template()
+        self._manager = 'grid'
+
+    grid_configure = grid
+
+    def place(self, cnf=None, **kw):
+        if cnf:
+            kw = dict(cnf, **kw)
+        self._detach()
+        st = self.el.style
+        self._saved = (st.width, st.height)
+        st.position = 'absolute'
+        st.left = 'calc(%g%% + %gpx)' % (float(kw.get('relx', 0)) * 100, float(kw.get('x', 0)))
+        st.top = 'calc(%g%% + %gpx)' % (float(kw.get('rely', 0)) * 100, float(kw.get('y', 0)))
+        if 'width' in kw:
+            st.width = '%gpx' % float(kw['width'])
+        if 'height' in kw:
+            st.height = '%gpx' % float(kw['height'])
+        if 'relwidth' in kw:
+            st.width = 'calc(%g%% + %gpx)' % (float(kw['relwidth']) * 100, float(kw.get('width', 0)))
+        if 'relheight' in kw:
+            st.height = 'calc(%g%% + %gpx)' % (float(kw['relheight']) * 100, float(kw.get('height', 0)))
+        h, v = _anchor_hv(kw.get('anchor', 'nw'))
+        tx = {'start': '0', 'center': '-50%', 'end': '-100%'}
+        st.transform = 'translate(%s, %s)' % (tx[h], tx[v])
+        self.master._container().appendChild(self.el)
+        self._manager = 'place'
+
+    place_configure = place
+
+    def pack_forget(self):
+        self._detach()
+
+    grid_forget = grid_remove = place_forget = pack_forget
+
+    def pack_info(self):
+        return {}
+
+    grid_info = place_info = pack_info
+
+    def winfo_manager(self):
+        return self._manager or ''
+
+    def destroy(self):
+        for ch in list(self.children.values()):
+            ch.destroy()
+        self._detach()
+        self.master.children.pop(self._name, None)
+
+    def invoke(self):
+        pass
+
+    flash = invoke
+
+
+# ---------------- Widgets ----------------
+class Frame(Widget):
+    def _build(self, kw):
+        self.el.classList.add('tk-container')
+
+
+class LabelFrame(Widget):
+    def _build(self, kw):
+        self._legend = _doc.createElement('div')
+        self._legend.className = 'tk-lf-title'
+        self._body = _doc.createElement('div')
+        self._body.className = 'tk-container'
+        self.el.appendChild(self._legend)
+        self.el.appendChild(self._body)
+
+    def _container(self):
+        return self._body
+
+    def _set_text(self, v):
+        self._legend.textContent = str(v)
+
+
+class Label(Widget):
+    _char_units = True
+
+
+Message = Label
+
+
+class Button(Widget):
+    _tag = 'button'
+    _char_units = True
+
+    def _build(self, kw):
+        self.el.type = 'button'
+        self.el.addEventListener('click', _px(lambda e: self.invoke()))
+
+    def invoke(self):
+        if str(self._opts.get('state', 'normal')) == 'disabled':
+            return None
+        cmd = self._opts.get('command')
+        return _safe(cmd) if cmd else None
+
+
+class Entry(Widget):
+    _tag = 'input'
+    _char_units = True
+
+    def _build(self, kw):
+        self.el.type = 'text'
+        self._set_width(20)
+        self.el.addEventListener('input', _px(lambda e: self._sync()))
+
+    def _sync(self):
+        if self._var is not None:
+            self._var.set(str(self.el.value))
+
+    def _bind_var(self, var):
+        if not isinstance(var, Variable):
+            return
+        self._var = var
+        self.el.value = str(var._value)
+
+        def upd():
+            if str(self.el.value) != str(var._value):
+                self.el.value = str(var._value)
+        var._watch(upd)
+
+    def _apply(self, k, v):
+        if k == 'show':
+            self.el.type = 'password' if v else 'text'
+        elif k == 'state':
+            self.el.disabled = (str(v) == 'disabled')
+            self.el.readOnly = (str(v) == 'readonly')
+        else:
+            Widget._apply(self, k, v)
+
+    def _idx(self, i):
+        n = len(str(self.el.value))
+        if i == 'end':
+            return n
+        if i == 'insert':
+            s = self.el.selectionStart
+            return n if s is None else int(s)
+        return max(0, min(n, _num(i, n)))
+
+    def get(self):
+        return str(self.el.value)
+
+    def insert(self, index, string):
+        v, i = str(self.el.value), self._idx(index)
+        self.el.value = v[:i] + str(string) + v[i:]
+        self._sync()
+
+    def delete(self, first, last=None):
+        v, i = str(self.el.value), self._idx(first)
+        j = i + 1 if last is None else self._idx(last)
+        i, j = min(i, j), max(i, j)
+        self.el.value = v[:i] + v[j:]
+        self._sync()
+
+    def icursor(self, index):
+        try:
+            i = self._idx(index)
+            self.el.setSelectionRange(i, i)
+        except Exception:
+            pass
+
+    def select_range(self, start, end):
+        try:
+            self.el.setSelectionRange(self._idx(start), self._idx(end))
+        except Exception:
+            pass
+
+    selection_range = select_range
+
+    def select_clear(self):
+        pass
+
+    selection_clear = select_clear
+
+    def index(self, i):
+        return self._idx(i)
+
+
+class Spinbox(Entry):
+    def _build(self, kw):
+        Entry._build(self, kw)
+        vals = kw.get('values')
+        if vals:
+            vals = vals.split() if isinstance(vals, str) else list(vals)
+            self.el.value = str(vals[0])
+        else:
+            self.el.type = 'number'
+            self.el.value = str(kw.get('from_', 0))
+        self.el.addEventListener('input', _px(lambda e: _safe(self._opts['command']) if self._opts.get('command') else None))
+
+    def _apply(self, k, v):
+        if k == 'from_':
+            self.el.min = str(v)
+        elif k == 'to':
+            self.el.max = str(v)
+        elif k == 'increment':
+            self.el.step = str(v)
+        elif k not in ('values', 'command', 'wrap', 'format'):
+            Entry._apply(self, k, v)
+
+
+class Text(Widget):
+    _tag = 'textarea'
+    _char_units = True
+
+    def _build(self, kw):
+        self.el.spellcheck = False
+        self._set_width(60)
+        self._set_height(12)
+
+    def _set_height(self, v):
+        self.el.style.height = '%gem' % (float(v or 1) * 1.3 + 0.6)
+
+    def _apply(self, k, v):
+        if k == 'state':
+            self.el.readOnly = (str(v) == 'disabled')
+        elif k == 'wrap':
+            self.el.wrap = 'off' if str(v) == 'none' else 'soft'
+        else:
+            Widget._apply(self, k, v)
+
+    def _pos(self, index):
+        full = str(self.el.value) + '\n'
+        s, adj = str(index).strip(), 0
+        m = _re.match(r'^(.*?)\s*([+-])\s*(\d+)\s*(c|chars)?', s)
+        if m and m.group(1):
+            s = m.group(1).strip()
+            adj = int(m.group(3)) * (1 if m.group(2) == '+' else -1)
+        if s == 'end':
+            p = len(full)
+        elif s in ('insert', 'current'):
+            ss = self.el.selectionStart
+            p = len(full) - 1 if ss is None else int(ss)
+        elif s == 'sel.first':
+            p = int(self.el.selectionStart)
+        elif s == 'sel.last':
+            p = int(self.el.selectionEnd)
+        elif '.' in s:
+            a, b = s.split('.', 1)
+            lines = full.split('\n')
+            line = max(1, _num(a, 1))
+            if line > len(lines) - 1:
+                p = len(full) - 1
+            else:
+                ll = len(lines[line - 1])
+                p = sum(len(l) + 1 for l in lines[:line - 1]) + (ll if b == 'end' else min(_num(b), ll))
+        else:
+            p = len(full)
+        return max(0, min(len(full), p + adj))
+
+    def get(self, index1='1.0', index2=None):
+        full = str(self.el.value) + '\n'
+        i = self._pos(index1)
+        return full[i:(i + 1 if index2 is None else self._pos(index2))]
+
+    def insert(self, index, chars, *tags):
+        if str(self._opts.get('state', 'normal')) == 'disabled':
+            return
+        v = str(self.el.value)
+        i = min(self._pos(index), len(v))
+        self.el.value = v[:i] + str(chars) + v[i:]
+
+    def delete(self, index1, index2=None):
+        if str(self._opts.get('state', 'normal')) == 'disabled':
+            return
+        v = str(self.el.value)
+        i = min(self._pos(index1), len(v))
+        j = i + 1 if index2 is None else min(self._pos(index2), len(v))
+        i, j = min(i, j), max(i, j)
+        self.el.value = v[:i] + v[j:]
+
+    def index(self, index):
+        full = str(self.el.value) + '\n'
+        p = self._pos(index)
+        return '%d.%d' % (full[:p].count('\n') + 1, p - (full.rfind('\n', 0, p) + 1))
+
+    def see(self, index):
+        self.el.scrollTop = self.el.scrollHeight
+
+    def mark_set(self, *a, **kw):
+        pass
+
+    tag_configure = tag_config = tag_add = tag_remove = tag_bind = tag_delete = edit_undo = edit_redo = mark_set
+
+    def edit_modified(self, flag=None):
+        return 0
+
+
+class _Toggle(Widget):
+    """ฐานของ Checkbutton / Radiobutton"""
+    _tag = 'label'
+    _kind = 'checkbox'
+
+    def _build(self, kw):
+        self._box = _doc.createElement('input')
+        self._box.type = self._kind
+        self._lbl = _doc.createElement('span')
+        self.el.appendChild(self._box)
+        self.el.appendChild(self._lbl)
+        self._tvar = None
+        self._box.addEventListener('change', _px(self._changed))
+
+    def _set_text(self, v):
+        self._lbl.textContent = str(v)
+
+    def _apply(self, k, v):
+        if k == 'variable':
+            self._link(v)
+        elif k in ('onvalue', 'offvalue', 'value'):
+            self._refresh()
+        elif k == 'state':
+            self._box.disabled = (str(v) == 'disabled')
+            Widget._apply(self, k, v)
+        else:
+            Widget._apply(self, k, v)
+
+    def _link(self, var):
+        if isinstance(var, Variable):
+            self._tvar = var
+            var._watch(self._refresh)
+            self._refresh()
+
+    def _run_cmd(self):
+        cmd = self._opts.get('command')
+        return _safe(cmd) if cmd else None
+
+
+class Checkbutton(_Toggle):
+    def _build(self, kw):
+        _Toggle._build(self, kw)
+        if 'variable' not in kw:
+            self._link(IntVar())
+
+    def _refresh(self):
+        if self._tvar is not None:
+            on, val = self._opts.get('onvalue', 1), self._tvar._value
+            self._box.checked = bool(val == on or str(val) == str(on))
+
+    def _setv(self, checked):
+        if self._tvar is not None:
+            self._tvar.set(self._opts.get('onvalue', 1) if checked else self._opts.get('offvalue', 0))
+
+    def _changed(self, e=None):
+        self._setv(bool(self._box.checked))
+        self._run_cmd()
+
+    def select(self):
+        self._setv(True)
+
+    def deselect(self):
+        self._setv(False)
+
+    def toggle(self):
+        self._setv(not bool(self._box.checked))
+
+    def invoke(self):
+        self.toggle()
+        return self._run_cmd()
+
+
+class Radiobutton(_Toggle):
+    _kind = 'radio'
+
+    def _build(self, kw):
+        _Toggle._build(self, kw)
+        if 'variable' not in kw:
+            if not _radio_default:
+                _radio_default.append(StringVar())
+            self._link(_radio_default[0])
+
+    def _link(self, var):
+        if isinstance(var, Variable):
+            self._box.name = 'tkrb%d' % id(var)
+        _Toggle._link(self, var)
+
+    def _refresh(self):
+        if self._tvar is not None and 'value' in self._opts:
+            val, cur = self._opts['value'], self._tvar._value
+            self._box.checked = bool(cur == val or str(cur) == str(val))
+
+    def _changed(self, e=None):
+        if self._box.checked:
+            self.select()
+        self._run_cmd()
+
+    def select(self):
+        if self._tvar is not None:
+            self._tvar.set(self._opts.get('value'))
+
+    def deselect(self):
+        self._box.checked = False
+
+    def invoke(self):
+        self.select()
+        return self._run_cmd()
+
+
+class Scale(Widget):
+    _orient = 'vertical'
+    _float = False
+
+    def _build(self, kw):
+        self._lab = _doc.createElement('div')
+        self._val = _doc.createElement('div')
+        self._val.className = 'val'
+        self._inp = _doc.createElement('input')
+        self._inp.type = 'range'
+        self._inp.min, self._inp.max, self._inp.value = '0', '100', '0'
+        self._inp.step = '0.01' if self._float else '1'
+        self._svar = None
+        self._vertical = str(kw.get('orient', self._orient)) == 'vertical'
+        if self._vertical:
+            self.el.classList.add('vertical')
+        for e in (self._lab, self._val, self._inp):
+            self.el.appendChild(e)
+        if self._float:
+            self._val.style.display = 'none'
+        self._inp.addEventListener('input', _px(self._moved))
+
+    def _apply(self, k, v):
+        if k == 'from_':
+            self._inp.min = str(v)
+        elif k == 'to':
+            self._inp.max = str(v)
+        elif k == 'resolution':
+            self._inp.step = str(v)
+        elif k == 'variable':
+            if isinstance(v, Variable):
+                self._svar = v
+                v._watch(self._refresh)
+        elif k == 'label':
+            self._lab.textContent = str(v)
+        elif k == 'length':
+            setattr(self._inp.style, 'height' if self._vertical else 'width', '%gpx' % float(v))
+        elif k == 'showvalue':
+            self._val.style.display = '' if v else 'none'
+        elif k == 'value':
+            self.set(v)
+        elif k == 'state':
+            self._inp.disabled = (str(v) == 'disabled')
+        elif k in ('background', 'foreground', 'font', 'relief', 'borderwidth'):
+            Widget._apply(self, k, v)
+
+    def get(self):
+        v = float(self._inp.value)
+        return int(v) if (not self._float and v.is_integer()) else v
+
+    def set(self, value):
+        self._inp.value = str(value)
+        self._val.textContent = str(self.get())
+        if self._svar is not None:
+            self._svar.set(self.get())
+
+    def _moved(self, e=None):
+        self._val.textContent = str(self.get())
+        if self._svar is not None:
+            self._svar.set(self.get())
+        if self._opts.get('command'):
+            _safe(self._opts['command'], str(self.get()))
+
+    def _refresh(self):
+        try:
+            self._inp.value = str(float(self._svar._value))
+            self._val.textContent = str(self.get())
+        except Exception:
+            pass
+
+    def _after_config(self):
+        if self._svar is not None:
+            self._refresh()
+        else:
+            self._val.textContent = str(self.get())
+
+
+class Listbox(Widget):
+    _tag = 'select'
+    _char_units = True
+
+    def _build(self, kw):
+        self.el.size = 10
+        self._set_width(20)
+        self._lvar = None
+
+    def _set_height(self, v):
+        self.el.size = max(2, _num(v, 10))
+
+    def _apply(self, k, v):
+        if k == 'selectmode':
+            self.el.multiple = str(v) in ('multiple', 'extended')
+        elif k == 'listvariable':
+            if isinstance(v, Variable):
+                self._lvar = v
+                v._watch(self._pull)
+                self._pull()
+        else:
+            Widget._apply(self, k, v)
+
+    def _opt(self, i):
+        return self.el.options.item(i)
+
+    def size(self):
+        return int(self.el.options.length)
+
+    def _i(self, i, end_is_last=True):
+        if str(i) == 'end':
+            return self.size() - 1 if end_is_last else self.size()
+        if str(i) in ('active', 'anchor'):
+            return max(0, int(self.el.selectedIndex))
+        return _num(i)
+
+    def insert(self, index, *elements):
+        i = self._i(index, False)
+        for k, t in enumerate(elements):
+            o = _doc.createElement('option')
+            o.textContent = str(t)
+            if i + k < self.size():
+                self.el.insertBefore(o, self._opt(i + k))
+            else:
+                self.el.appendChild(o)
+        self._push()
+
+    def delete(self, first, last=None):
+        i = self._i(first)
+        j = i if last is None else min(self._i(last), self.size() - 1)
+        for k in range(j, i - 1, -1):
+            if self._opt(k) is not None:
+                self._opt(k).remove()
+        self._push()
+
+    def get(self, first, last=None):
+        n = self.size()
+        if last is None:
+            i = self._i(first)
+            return str(self._opt(i).textContent) if 0 <= i < n else ''
+        return tuple(str(self._opt(k).textContent) for k in range(self._i(first), min(self._i(last), n - 1) + 1))
+
+    def curselection(self):
+        return tuple(k for k in range(self.size()) if self._opt(k).selected)
+
+    def selection_set(self, first, last=None):
+        i = self._i(first)
+        for k in range(i, (i if last is None else self._i(last)) + 1):
+            if 0 <= k < self.size():
+                self._opt(k).selected = True
+
+    def selection_clear(self, *a):
+        for k in range(self.size()):
+            self._opt(k).selected = False
+
+    select_set = selection_set
+    select_clear = selection_clear
+
+    def activate(self, *a):
+        pass
+
+    see = activate
+
+    def itemconfigure(self, index, **kw):
+        o = self._opt(self._i(index))
+        if o is not None:
+            if kw.get('background', kw.get('bg')):
+                o.style.background = str(kw.get('background', kw.get('bg')))
+            if kw.get('foreground', kw.get('fg')):
+                o.style.color = str(kw.get('foreground', kw.get('fg')))
+
+    itemconfig = itemconfigure
+
+    def _pull(self):
+        v = self._lvar._value
+        self.el.innerHTML = ''
+        for t in (v.split() if isinstance(v, str) else list(v or ())):
+            o = _doc.createElement('option')
+            o.textContent = str(t)
+            self.el.appendChild(o)
+
+    def _push(self):
+        if self._lvar is not None:
+            self._lvar._value = tuple(str(self._opt(k).textContent) for k in range(self.size()))
+
+
+class OptionMenu(Widget):
+    _tag = 'select'
+
+    def __init__(self, master, variable, value=None, *values, **kw):
+        self._cmd = kw.pop('command', None)
+        Widget.__init__(self, master, **kw)
+        self._ovar = variable
+        for v in ([value] if value is not None else []) + list(values):
+            o = _doc.createElement('option')
+            o.value = o.textContent = str(v)
+            self.el.appendChild(o)
+        if variable is not None:
+            if value is not None and not variable._value:
+                variable.set(value)
+            self.el.value = str(variable._value)
+            variable._watch(lambda: setattr(self.el, 'value', str(variable._value)))
+        self.el.addEventListener('change', _px(self._changed))
+
+    def _changed(self, e=None):
+        v = str(self.el.value)
+        if self._ovar is not None:
+            self._ovar.set(v)
+        if self._cmd:
+            _safe(self._cmd, v)
+
+
+class Scrollbar(Widget):
+    """เบราว์เซอร์มี scrollbar ในตัว จึงซ่อนวิดเจ็ตนี้"""
+
+    def _build(self, kw):
+        self.el.style.display = 'none'
+
+    def _apply(self, k, v):
+        pass
+
+    def set(self, *a):
+        pass
+
+    def get(self):
+        return (0.0, 1.0)
+
+
+class PhotoImage:
+    def __init__(self, *a, **kw):
+        self._w, self._h = _num(kw.get('width', 0)), _num(kw.get('height', 0))
+
+    def width(self):
+        return self._w
+
+    def height(self):
+        return self._h
+
+    def zoom(self, *a, **kw):
+        return self
+
+    subsample = copy = zoom
+
+    def put(self, *a, **kw):
+        pass
+
+    blank = configure = config = put
+
+
+# ---------------- Canvas (วาดด้วย SVG) ----------------
+class Canvas(Widget):
+    _DEF = {'line': {'fill': 'black', 'width': 1}, 'rectangle': {'fill': '', 'outline': 'black', 'width': 1},
+            'oval': {'fill': '', 'outline': 'black', 'width': 1}, 'polygon': {'fill': 'black', 'outline': '', 'width': 1},
+            'arc': {'fill': '', 'outline': 'black', 'width': 1, 'start': 0, 'extent': 90, 'style': 'pieslice'},
+            'text': {'fill': 'black', 'text': '', 'anchor': 'center', 'font': None},
+            'window': {'anchor': 'center'}, 'image': {'anchor': 'center'}}
+    _TAG = {'line': 'polyline', 'rectangle': 'rect', 'oval': 'ellipse', 'polygon': 'polygon',
+            'arc': 'path', 'text': 'text', 'window': 'g', 'image': 'g'}
+
+    def _build(self, kw):
+        self._svg = _doc.createElementNS(_SVGNS, 'svg')
+        self._svg.setAttribute('width', '100%')
+        self._svg.setAttribute('height', '100%')
+        self._svg.style.display = 'block'
+        self.el.appendChild(self._svg)
+        st = self.el.style
+        st.position, st.overflow, st.background = 'relative', 'hidden', 'white'
+        st.width, st.height = '378px', '265px'
+        self._items = {}
+        self._next = 1
+        self._tagbinds = []
+        self._current = None
+        self._svg.addEventListener('mouseover', _px(self._hover))
+
+    def _detach(self):
+        Widget._detach(self)
+        self.el.style.position = 'relative'
+
+    def _hover(self, e):
+        t = e.target.closest('[data-iid]')
+        self._current = int(t.getAttribute('data-iid')) if t is not None else None
+
+    def _flat(self, args):
+        out = []
+        for a in args:
+            out.extend(self._flat(a) if isinstance(a, (list, tuple)) else [float(a)])
+        return out
+
+    def _ids(self, t):
+        if isinstance(t, int) or str(t).isdigit():
+            return [int(t)] if int(t) in self._items else []
+        s = str(t)
+        if s == 'all':
+            return list(self._items)
+        if s == 'current':
+            return [self._current] if self._current in self._items else []
+        return [i for i, it in self._items.items() if s in it['tags']]
+
+    def _new(self, kind, args, kw):
+        el = _doc.createElementNS(_SVGNS, self._TAG[kind])
+        tags = kw.pop('tags', kw.pop('tag', ()))
+        tags = tags.split() if isinstance(tags, str) else list(tags)
+        iid = self._next
+        self._next += 1
+        el.setAttribute('data-iid', str(iid))
+        it = {'id': iid, 'type': kind, 'el': el, 'coords': self._flat(args), 'tags': tags,
+              'opts': dict(self._DEF[kind]), 'widget': None}
+        it['opts'].update(kw)
+        self._items[iid] = it
+        self._svg.appendChild(el)
+        for tag, dom, flt, func in self._tagbinds:
+            if tag in tags:
+                self._attach(it, dom, flt, func)
+        self._draw(it)
+        return iid
+
+    def _draw(self, it):
+        k, el, c, o = it['type'], it['el'], it['coords'], it['opts']
+        sa = el.setAttribute
+        if k in ('rectangle', 'oval', 'arc') and len(c) >= 4:
+            x1, y1, x2, y2 = min(c[0], c[2]), min(c[1], c[3]), max(c[0], c[2]), max(c[1], c[3])
+            if k == 'rectangle':
+                sa('x', x1); sa('y', y1); sa('width', x2 - x1); sa('height', y2 - y1)
+            elif k == 'oval':
+                sa('cx', (x1 + x2) / 2); sa('cy', (y1 + y2) / 2); sa('rx', (x2 - x1) / 2); sa('ry', (y2 - y1) / 2)
+            else:
+                cx, cy, rx, ry = (x1 + x2) / 2, (y1 + y2) / 2, (x2 - x1) / 2, (y2 - y1) / 2
+                st, ex = float(o.get('start', 0)), float(o.get('extent', 90))
+                if abs(ex) >= 360:
+                    ex = 359.99 if ex > 0 else -359.99
+                a0, a1 = _math.radians(st), _math.radians(st + ex)
+                p0 = (cx + rx * _math.cos(a0), cy - ry * _math.sin(a0))
+                p1 = (cx + rx * _math.cos(a1), cy - ry * _math.sin(a1))
+                d = 'M%g,%g A%g,%g 0 %d %d %g,%g' % (p0 + (rx, ry, 1 if abs(ex) > 180 else 0, 0 if ex > 0 else 1) + p1)
+                style = str(o.get('style', 'pieslice'))
+                if style == 'pieslice':
+                    d = 'M%g,%g L' % (cx, cy) + d[1:] + ' Z'
+                elif style == 'chord':
+                    d += ' Z'
+                sa('d', d)
+        elif k in ('line', 'polygon'):
+            sa('points', ' '.join('%g,%g' % (c[i], c[i + 1]) for i in range(0, len(c) - 1, 2)))
+        elif k == 'text' and len(c) >= 2:
+            el.textContent = ''
+            lines = str(o.get('text', '')).split('\n')
+            h, v = _anchor_hv(o.get('anchor', 'center'))
+            sa('x', c[0]); sa('y', c[1])
+            sa('text-anchor', {'start': 'start', 'center': 'middle', 'end': 'end'}[h])
+            n = len(lines)
+            first = {'start': 0.8, 'center': 0.35 - (n - 1) * 0.6, 'end': -(n - 1) * 1.2 - 0.25}[v]
+            for i, line in enumerate(lines):
+                ts = _doc.createElementNS(_SVGNS, 'tspan')
+                ts.setAttribute('x', c[0])
+                ts.setAttribute('dy', '%gem' % (first if i == 0 else 1.2))
+                ts.textContent = line
+                el.appendChild(ts)
+        elif k == 'window' and len(c) >= 2 and it['widget'] is not None:
+            h, v = _anchor_hv(o.get('anchor', 'center'))
+            tx = {'start': '0', 'center': '-50%', 'end': '-100%'}
+            s = it['widget'].el.style
+            s.position, s.left, s.top = 'absolute', '%gpx' % c[0], '%gpx' % c[1]
+            s.transform = 'translate(%s, %s)' % (tx[h], tx[v])
+        self._style(it)
+
+    def _style(self, it):
+        k, el, o = it['type'], it['el'], it['opts']
+        if k in ('window', 'image'):
+            return
+
+        def col(v):
+            return 'none' if v in (None, '') else str(v).replace(' ', '').lower()
+        if k == 'line':
+            el.setAttribute('fill', 'none')
+            el.setAttribute('stroke', col(o.get('fill')))
+            el.setAttribute('stroke-linecap', {'round': 'round', 'projecting': 'square'}.get(str(o.get('capstyle', '')), 'butt'))
+            el.setAttribute('stroke-linejoin', 'round')
+        elif k == 'text':
+            el.setAttribute('fill', col(o.get('fill')))
+            for kk, vv in (_font_css(o.get('font')) or _font_css(('TkDefaultFont', 9))).items():
+                setattr(el.style, kk, vv)
+        else:
+            fill = '' if (k == 'arc' and str(o.get('style')) == 'arc') else o.get('fill')
+            el.setAttribute('fill', col(fill))
+            el.setAttribute('stroke', col(o.get('outline')))
+        if k != 'text':
+            el.setAttribute('stroke-width', str(o.get('width', 1)))
+            dash = o.get('dash')
+            el.setAttribute('stroke-dasharray', ' '.join(str(x) for x in dash) if isinstance(dash, (list, tuple)) else ('6 4' if dash else 'none'))
+        el.style.display = 'none' if str(o.get('state', '')) == 'hidden' else ''
+
+    def create_line(self, *a, **kw):
+        return self._new('line', a, kw)
+
+    def create_rectangle(self, *a, **kw):
+        return self._new('rectangle', a, kw)
+
+    def create_oval(self, *a, **kw):
+        return self._new('oval', a, kw)
+
+    def create_polygon(self, *a, **kw):
+        return self._new('polygon', a, kw)
+
+    def create_arc(self, *a, **kw):
+        return self._new('arc', a, kw)
+
+    def create_text(self, *a, **kw):
+        return self._new('text', a, kw)
+
+    def create_image(self, *a, **kw):
+        kw.pop('image', None)
+        return self._new('image', a, kw)
+
+    def create_window(self, *a, **kw):
+        w = kw.pop('window', None)
+        iid = self._new('window', a, kw)
+        if w is not None:
+            w._detach()
+            self.el.appendChild(w.el)
+            w._manager = 'canvas'
+            self._items[iid]['widget'] = w
+            self._draw(self._items[iid])
+        return iid
+
+    def coords(self, tagOrId, *args):
+        ids = self._ids(tagOrId)
+        if not ids:
+            return []
+        it = self._items[ids[0]]
+        if not args:
+            return list(it['coords'])
+        it['coords'] = self._flat(args)
+        self._draw(it)
+
+    def move(self, tagOrId, dx, dy):
+        for i in self._ids(tagOrId):
+            it = self._items[i]
+            it['coords'] = [v + (dx if j % 2 == 0 else dy) for j, v in enumerate(it['coords'])]
+            self._draw(it)
+
+    def delete(self, *args):
+        for a in args:
+            for i in self._ids(a):
+                it = self._items.pop(i)
+                it['el'].remove()
+                if it['widget'] is not None:
+                    it['widget']._detach()
+
+    def itemconfigure(self, tagOrId, cnf=None, **kw):
+        if cnf:
+            kw = dict(cnf, **kw)
+        ids = self._ids(tagOrId)
+        if not kw:
+            return dict(self._items[ids[0]]['opts']) if ids else {}
+        for i in ids:
+            it = self._items[i]
+            t = kw.pop('tags', None) if 'tags' in kw else None
+            if t is not None:
+                it['tags'] = t.split() if isinstance(t, str) else list(t)
+            it['opts'].update(kw)
+            self._draw(it)
+
+    itemconfig = itemconfigure
+
+    def itemcget(self, tagOrId, option):
+        ids = self._ids(tagOrId)
+        return self._items[ids[0]]['opts'].get(option, '') if ids else ''
+
+    def type(self, tagOrId):
+        ids = self._ids(tagOrId)
+        return self._items[ids[0]]['type'] if ids else None
+
+    def gettags(self, tagOrId):
+        ids = self._ids(tagOrId)
+        return tuple(self._items[ids[0]]['tags']) if ids else ()
+
+    def addtag_withtag(self, newtag, tagOrId):
+        for i in self._ids(tagOrId):
+            if newtag not in self._items[i]['tags']:
+                self._items[i]['tags'].append(newtag)
+
+    def find_all(self):
+        return tuple(self._items)
+
+    def find_withtag(self, tagOrId):
+        return tuple(self._ids(tagOrId))
+
+    def _bb(self, it):
+        c = it['coords']
+        if it['type'] == 'text':
+            try:
+                b = it['el'].getBBox()
+                return (b.x, b.y, b.x + b.width, b.y + b.height)
+            except Exception:
+                return (c[0], c[1], c[0], c[1])
+        if not c:
+            return (0, 0, 0, 0)
+        xs, ys = c[0::2], c[1::2]
+        w = float(it['opts'].get('width', 1) or 0) / 2 if it['type'] != 'window' else 0
+        return (min(xs) - w, min(ys) - w, max(xs) + w, max(ys) + w)
+
+    def bbox(self, *args):
+        bs = [self._bb(self._items[i]) for a in (args or ('all',)) for i in self._ids(a)]
+        if not bs:
+            return None
+        return (int(min(b[0] for b in bs)), int(min(b[1] for b in bs)), int(max(b[2] for b in bs)), int(max(b[3] for b in bs)))
+
+    def find_overlapping(self, x1, y1, x2, y2):
+        return tuple(i for i, it in self._items.items()
+                     if (lambda b: b[0] <= x2 and b[2] >= x1 and b[1] <= y2 and b[3] >= y1)(self._bb(it)))
+
+    def find_closest(self, x, y, *a):
+        best, bd = None, None
+        for i, it in self._items.items():
+            b = self._bb(it)
+            dx, dy = max(b[0] - x, 0, x - b[2]), max(b[1] - y, 0, y - b[3])
+            if bd is None or dx * dx + dy * dy <= bd:
+                best, bd = i, dx * dx + dy * dy
+        return (best,) if best is not None else ()
+
+    def _attach(self, it, dom, flt, func):
+        def handler(e):
+            try:
+                if flt is not None and not flt(e):
+                    return
+            except Exception:
+                return
+            _safe(func, _make_event(self, e))
+        it['el'].addEventListener(dom, _px(handler))
+
+    def tag_bind(self, tagOrId, sequence=None, func=None, add=None):
+        if not sequence or func is None:
+            return None
+        dom, flt = _parse_seq(sequence)
+        if dom is None:
+            return None
+        for i in self._ids(tagOrId):
+            self._attach(self._items[i], dom, flt, func)
+        if not str(tagOrId).isdigit():
+            self._tagbinds.append((str(tagOrId), dom, flt, func))
+
+    def tag_raise(self, tagOrId, *a):
+        for i in self._ids(tagOrId):
+            self._svg.appendChild(self._items[i]['el'])
+
+    def tag_lower(self, tagOrId, *a):
+        for i in self._ids(tagOrId):
+            self._svg.insertBefore(self._items[i]['el'], self._svg.firstChild)
+
+    def canvasx(self, x, *a):
+        return float(x)
+
+    def canvasy(self, y, *a):
+        return float(y)
+</script>
+
+<script type="text/x-python" data-file="ttk.py">
+"""ttk จำลอง"""
+from tkinter import *
+from tkinter import Widget, Variable, TclError, _doc, _px, _safe, _num, _js
+from tkinter import Scale as _TkScale, OptionMenu as _TkOptionMenu, LabelFrame as _TkLabelFrame
+
+
+class Scale(_TkScale):
+    _orient = 'horizontal'
+    _float = True
+
+
+LabelFrame = Labelframe = _TkLabelFrame
+
+
+class OptionMenu(_TkOptionMenu):
+    def __init__(self, master, variable, default=None, *values, **kw):
+        _TkOptionMenu.__init__(self, master, variable, *values, **kw)
+        if default is not None and variable is not None:
+            variable.set(default)
+
+
+class Combobox(Widget):
+    _tag = 'select'
+    _char_units = True
+
+    def _build(self, kw):
+        self._vals = []
+        self._set_values([])
+        self._set_width(20)
+        self.el.addEventListener('change', _px(lambda e: self._var.set(self.get()) if self._var is not None else None))
+
+    def _apply(self, k, v):
+        if k == 'values':
+            self._set_values(v)
+        elif k == 'state':
+            self.el.disabled = (str(v) == 'disabled')
+        elif k not in ('postcommand', 'height', 'style', 'validate', 'validatecommand'):
+            Widget._apply(self, k, v)
+
+    def _set_values(self, vals):
+        cur = self.get() if self._vals else ''
+        self._vals = [str(x) for x in (vals.split() if isinstance(vals, str) else vals)]
+        self.el.innerHTML = ''
+        b = _doc.createElement('option')
+        b.value = ''
+        b.hidden = True
+        self.el.appendChild(b)
+        for s in self._vals:
+            o = _doc.createElement('option')
+            o.value = o.textContent = s
+            self.el.appendChild(o)
+        self._put(cur)
+
+    def _put(self, value):
+        s = str(value)
+        if s and s not in self._vals:
+            o = _doc.createElement('option')
+            o.value = o.textContent = s
+            self.el.appendChild(o)
+        self.el.value = s
+
+    def get(self):
+        return str(self.el.value)
+
+    def set(self, value):
+        self._put(value)
+        if self._var is not None and str(self._var._value) != str(value):
+            self._var.set(str(value))
+
+    def current(self, newindex=None):
+        if newindex is None:
+            return self._vals.index(self.get()) if self.get() in self._vals else -1
+        self.set(self._vals[int(newindex)])
+
+    def _bind_var(self, var):
+        if isinstance(var, Variable):
+            self._var = var
+            self._put(var._value)
+            var._watch(lambda: self._put(var._value) if str(self.el.value) != str(var._value) else None)
+
+
+class Progressbar(Widget):
+    _tag = 'progress'
+
+    def _build(self, kw):
+        self.el.max = '100'
+        self.el.value = '0'
+        self.el.style.width = '100px'
+        self._timer = None
+
+    def _setv(self, v):
+        self._opts['value'] = v
+        try:
+            self.el.value = str(float(v))
+        except Exception:
+            pass
+
+    def _apply(self, k, v):
+        if k == 'maximum':
+            self.el.max = str(v)
+        elif k == 'value':
+            self._setv(v)
+        elif k == 'length':
+            self.el.style.width = '%gpx' % float(v)
+        elif k == 'mode' and str(v) == 'indeterminate':
+            self.el.removeAttribute('value')
+        elif k == 'variable' and isinstance(v, Variable):
+            v._watch(lambda: self._setv(v._value))
+            self._setv(v._value)
+
+    def step(self, amount=1.0):
+        mx = float(self._opts.get('maximum', 100) or 100)
+        self._setv((float(self._opts.get('value', 0) or 0) + float(amount)) % mx)
+
+    def start(self, interval=50):
+        self.stop()
+
+        def tick():
+            self.step(1)
+            self._timer = self.after(interval, tick)
+        self._timer = self.after(interval, tick)
+
+    def stop(self):
+        if self._timer is not None:
+            self.after_cancel(self._timer)
+            self._timer = None
+
+
+class Separator(Widget):
+    def _build(self, kw):
+        if str(kw.get('orient', 'horizontal')) == 'vertical':
+            self.el.classList.add('vertical')
+
+    def _apply(self, k, v):
+        if k not in ('orient', 'style'):
+            Widget._apply(self, k, v)
+
+
+class Sizegrip(Widget):
+    def _build(self, kw):
+        self.el.style.display = 'none'
+
+
+class Notebook(Widget):
+    def _build(self, kw):
+        self._bar = _doc.createElement('div')
+        self._bar.className = 'tk-nb-tabs'
+        self._body = _doc.createElement('div')
+        self._body.className = 'tk-nb-body'
+        self.el.appendChild(self._bar)
+        self.el.appendChild(self._body)
+        self._pages = []
+        self._cur = -1
+
+    def _apply(self, k, v):
+        if k in ('width', 'height'):
+            setattr(self._body.style, 'min' + k.capitalize(), '%gpx' % float(v))
+        elif k != 'style':
+            Widget._apply(self, k, v)
+
+    def add(self, child, **kw):
+        child._detach()
+        page = _doc.createElement('div')
+        page.style.display = 'none'
+        page.appendChild(child.el)
+        btn = _doc.createElement('button')
+        btn.className = 'tk-nb-tab'
+        btn.type = 'button'
+        btn.textContent = str(kw.get('text', ''))
+        btn.addEventListener('click', _px(lambda e, w=child: self.select(w)))
+        self._bar.appendChild(btn)
+        self._body.appendChild(page)
+        self._pages.append({'w': child, 'btn': btn, 'page': page})
+        child._manager = 'notebook'
+        if self._cur < 0:
+            self.select(0)
+
+    def index(self, tab_id):
+        if isinstance(tab_id, int):
+            return tab_id
+        if str(tab_id) == 'current':
+            return self._cur
+        if str(tab_id) == 'end':
+            return len(self._pages)
+        for i, p in enumerate(self._pages):
+            if p['w'] is tab_id or str(p['w']) == str(tab_id):
+                return i
+        raise TclError('tab not found')
+
+    def select(self, tab_id=None):
+        if tab_id is None:
+            return str(self._pages[self._cur]['w']) if self._cur >= 0 else ''
+        idx = self.index(tab_id)
+        for i, p in enumerate(self._pages):
+            p['page'].style.display = 'block' if i == idx else 'none'
+            p['btn'].classList.toggle('active', i == idx)
+        if idx != self._cur:
+            self._cur = idx
+            self.el.dispatchEvent(_js.CustomEvent.new('tk-tab'))
+
+    def tab(self, tab_id, option=None, **kw):
+        p = self._pages[self.index(tab_id)]
+        if 'text' in kw:
+            p['btn'].textContent = str(kw['text'])
+        return str(p['btn'].textContent) if option == 'text' else {'text': str(p['btn'].textContent)}
+
+    def tabs(self):
+        return tuple(str(p['w']) for p in self._pages)
+
+
+class Style:
+    def __init__(self, master=None):
+        pass
+
+    def theme_use(self, themename=None):
+        return 'default' if themename is None else None
+
+    def theme_names(self):
+        return ('default', 'clam', 'alt', 'classic')
+
+    def configure(self, *a, **kw):
+        return {}
+
+    map = layout = element_create = theme_create = theme_settings = configure
+
+    def lookup(self, style, option, state=None, default=None):
+        return default or ''
+</script>
+
+<script type="text/x-python" data-file="messagebox.py">
+import js
+OK = 'ok'; CANCEL = 'cancel'; YES = 'yes'; NO = 'no'; INFO = 'info'; WARNING = 'warning'; ERROR = 'error'; QUESTION = 'question'
+
+
+def _t(icon, title, message):
+    return ('%s %s\n\n%s' % (icon, title or '', message or '')).strip()
+
+
+def showinfo(title=None, message=None, **kw):
+    js.window.alert(_t('ℹ️', title, message))
+    return OK
+
+
+def showwarning(title=None, message=None, **kw):
+    js.window.alert(_t('⚠️', title, message))
+    return OK
+
+
+def showerror(title=None, message=None, **kw):
+    js.window.alert(_t('❌', title, message))
+    return OK
+
+
+def askyesno(title=None, message=None, **kw):
+    return bool(js.window.confirm(_t('❓', title, message)))
+
+
+askokcancel = askretrycancel = askyesnocancel = askyesno
+
+
+def askquestion(title=None, message=None, **kw):
+    return YES if askyesno(title, message) else NO
+</script>
+
+<script type="text/x-python" data-file="simpledialog.py">
+import js
+
+
+def askstring(title, prompt, initialvalue=None, **kw):
+    r = js.window.prompt('%s\n\n%s' % (title, prompt), '' if initialvalue is None else str(initialvalue))
+    return None if r is None else str(r)
+
+
+def _ask(conv, kind, title, prompt, initialvalue=None, minvalue=None, maxvalue=None, **kw):
+    while True:
+        r = askstring(title, prompt, initialvalue)
+        if r is None:
+            return None
+        try:
+            v = conv(r)
+        except ValueError:
+            js.window.alert('กรุณาป้อน%sที่ถูกต้อง' % kind)
+            continue
+        if (minvalue is not None and v < minvalue) or (maxvalue is not None and v > maxvalue):
+            js.window.alert('ค่าต้องอยู่ระหว่าง %s ถึง %s' % (minvalue, maxvalue))
+            continue
+        return v
+
+
+def askinteger(title, prompt, **kw):
+    return _ask(int, 'จำนวนเต็ม', title, prompt, **kw)
+
+
+def askfloat(title, prompt, **kw):
+    return _ask(float, 'ตัวเลข', title, prompt, **kw)
+</script>
+
+<script type="text/x-python" data-file="font.py">
+NORMAL = 'normal'; BOLD = 'bold'; ITALIC = 'italic'; ROMAN = 'roman'
+
+
+class Font:
+    def __init__(self, root=None, font=None, name=None, exists=False, family='TkDefaultFont', size=10,
+                 weight='normal', slant='roman', underline=0, overstrike=0, **kw):
+        self.o = dict(family=family, size=size, weight=weight, slant=slant, underline=underline, overstrike=overstrike)
+
+    def _tuple(self):
+        st = [s for s, on in (('bold', self.o['weight'] == 'bold'), ('italic', self.o['slant'] == 'italic'),
+                               ('underline', self.o['underline']), ('overstrike', self.o['overstrike'])) if on]
+        return (self.o['family'], self.o['size']) + tuple(st)
+
+    def configure(self, **kw):
+        if not kw:
+            return dict(self.o)
+        self.o.update(kw)
+
+    config = configure
+
+    def cget(self, option):
+        return self.o.get(option)
+
+    def actual(self, option=None, displayof=None):
+        return self.o.get(option) if option else dict(self.o)
+
+    def measure(self, text, displayof=None):
+        return int(len(str(text)) * abs(self.o['size']) * 0.75)
+
+
+def families(root=None, displayof=None):
+    return ('Arial', 'Consolas', 'Courier New', 'Helvetica', 'Segoe UI', 'Tahoma', 'Times New Roman')
+</script>
+
+<script type="text/x-python" data-file="scrolledtext.py">
+from tkinter import Text
+
+
+class ScrolledText(Text):
+    pass
+</script>
+
+<script type="text/x-python" data-file="constants.py">
+from tkinter import *
+</script>
+
+<!-- ===================== แอปหลัก (JavaScript) ===================== -->
+<script>
+const $ = id => document.getElementById(id);
+
+const EX = {
+hello: `# พื้นฐาน Python
+name = input("ชื่อของคุณ: ")
+print(f"สวัสดี {name}!")
+
+total = 0
+for i in range(1, 6):
+    total += i
+    print("i =", i, "รวม =", total)
+
+nums = [5, 3, 8, 1]
+print("เรียงลำดับ:", sorted(nums))
+`,
+counter: `import tkinter as tk
+
+root = tk.Tk()
+root.title("ตัวนับเลข")
+root.geometry("260x150")
+
+count = tk.IntVar(value=0)
+tk.Label(root, textvariable=count, font=("Arial", 32, "bold"), fg="#2563eb").pack(pady=10)
+
+frame = tk.Frame(root)
+frame.pack()
+
+def change(d):
+    count.set(count.get() + d)
+    print("ค่าปัจจุบัน:", count.get())
+
+tk.Button(frame, text="−", width=5, command=lambda: change(-1)).pack(side="left", padx=4)
+tk.Button(frame, text="รีเซ็ต", command=lambda: count.set(0)).pack(side="left", padx=4)
+tk.Button(frame, text="+", width=5, command=lambda: change(1)).pack(side="left", padx=4)
+
+root.mainloop()
+`,
+form: `import tkinter as tk
+from tkinter import ttk, messagebox
+
+root = tk.Tk()
+root.title("แบบฟอร์มสมัครสมาชิก")
+
+ttk.Label(root, text="ชื่อ:").grid(row=0, column=0, sticky="w", padx=8, pady=4)
+name = ttk.Entry(root, width=25)
+name.grid(row=0, column=1, padx=8, pady=4)
+
+ttk.Label(root, text="อายุ:").grid(row=1, column=0, sticky="w", padx=8, pady=4)
+age = ttk.Spinbox(root, from_=1, to=120, width=23)
+age.grid(row=1, column=1, padx=8, pady=4)
+
+ttk.Label(root, text="จังหวัด:").grid(row=2, column=0, sticky="w", padx=8, pady=4)
+province = ttk.Combobox(root, values=["กรุงเทพฯ", "เชียงใหม่", "ขอนแก่น", "ภูเก็ต"], width=23)
+province.current(0)
+province.grid(row=2, column=1, padx=8, pady=4)
+
+gender = tk.StringVar(value="ชาย")
+g = ttk.Frame(root)
+g.grid(row=3, column=1, sticky="w", padx=8)
+for t in ("ชาย", "หญิง", "อื่นๆ"):
+    ttk.Radiobutton(g, text=t, value=t, variable=gender).pack(side="left")
+
+agree = tk.BooleanVar()
+ttk.Checkbutton(root, text="ยอมรับเงื่อนไข", variable=agree).grid(row=4, column=1, sticky="w", padx=8)
+
+def submit():
+    if not agree.get():
+        messagebox.showwarning("แจ้งเตือน", "กรุณายอมรับเงื่อนไขก่อน")
+        return
+    info = f"{name.get()} อายุ {age.get()} ปี, {gender.get()}, {province.get()}"
+    print("ส่งข้อมูล:", info)
+    messagebox.showinfo("สำเร็จ", info)
+
+ttk.Button(root, text="ส่งข้อมูล", command=submit).grid(row=5, column=0, columnspan=2, pady=10)
+root.mainloop()
+`,
+calc: `import tkinter as tk
+
+root = tk.Tk()
+root.title("เครื่องคิดเลข")
+
+expr = tk.StringVar()
+tk.Entry(root, textvariable=expr, font=("Consolas", 18), justify="right", width=14).grid(
+    row=0, column=0, columnspan=4, sticky="ew", padx=6, pady=6)
+
+def press(k):
+    if k == "C":
+        expr.set("")
+    elif k == "=":
+        try:
+            expr.set(str(eval(expr.get())))
+        except Exception:
+            expr.set("Error")
+    else:
+        expr.set(expr.get() + k)
+
+keys = ["7", "8", "9", "/", "4", "5", "6", "*", "1", "2", "3", "-", "C", "0", "=", "+"]
+for i, k in enumerate(keys):
+    tk.Button(root, text=k, width=4, font=("Arial", 14), command=lambda k=k: press(k)).grid(
+        row=1 + i // 4, column=i % 4, padx=3, pady=3, sticky="nsew")
+
+root.mainloop()
+`,
+canvas: `import tkinter as tk
+
+root = tk.Tk()
+root.title("ลูกบอลเด้ง")
+W, H = 360, 240
+canvas = tk.Canvas(root, width=W, height=H, bg="white")
+canvas.pack()
+
+ball = canvas.create_oval(20, 20, 60, 60, fill="tomato", outline="")
+canvas.create_text(W / 2, H - 14, text="คลิกบน Canvas เพื่อเปลี่ยนสี", fill="gray")
+dx, dy = 4, 3
+colors = ["tomato", "gold", "royalblue", "seagreen", "orchid"]
+
+def animate():
+    global dx, dy
+    canvas.move(ball, dx, dy)
+    x1, y1, x2, y2 = canvas.coords(ball)
+    if x1 <= 0 or x2 >= W:
+        dx = -dx
+    if y1 <= 0 or y2 >= H:
+        dy = -dy
+    root.after(20, animate)
+
+def change_color(event):
+    colors.append(colors.pop(0))
+    canvas.itemconfig(ball, fill=colors[0])
+    print("คลิกที่", event.x, event.y)
+
+canvas.bind("<Button-1>", change_color)
+animate()
+root.mainloop()
+`,
+ifelse: `# เงื่อนไข if / elif / else
+score = int(input("คะแนนสอบ (0-100): "))
+
+if score >= 80:
+    grade = "A"
+    print("เก่งมาก!")
+elif score >= 70:
+    grade = "B"
+    print("ดีมาก")
+elif score >= 60:
+    grade = "C"
+    print("ผ่าน")
+elif score >= 50:
+    grade = "D"
+    print("ผ่านแบบเฉียดฉิว")
+else:
+    grade = "F"
+    print("ยังไม่ผ่าน ต้องตั้งใจอีก")
+
+print("เกรดของคุณ:", grade)
+
+# เงื่อนไขซ้อนกัน
+if score >= 50:
+    if score >= 80:
+        print("ได้รางวัลพิเศษ")
+    else:
+        print("ไม่มีรางวัล")
+else:
+    print("มาสอบซ่อมนะ")
+`,
+loop: `# ลูป for และ while
+
+# 1) for กับ range
+for i in range(1, 6):
+    print("รอบที่", i)
+
+# 2) for กับ list
+def sum_list(nums):
+    total = 0
+    for n in nums:
+        total += n
+    return total
+
+print("ผลรวม:", sum_list([10, 20, 30]))
+
+# 3) while + break
+count = 0
+while True:
+    count += 1
+    if count > 3:
+        break
+    print("นับ:", count)
+
+# 4) continue ข้ามเลขคู่
+for i in range(1, 8):
+    if i % 2 == 0:
+        continue
+    print("เลขคี่:", i)
+`
+};
+
+// ---------------- Editor ----------------
+const cm = CodeMirror.fromTextArea($('code'), {
+  mode: 'python', theme: 'dracula', lineNumbers: true, indentUnit: 4, tabSize: 4,
+  matchBrackets: true, autoCloseBrackets: true,
+  extraKeys: {
+    'Ctrl-Enter': () => run(), 'Cmd-Enter': () => run(),
+    'Tab': c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ', 'end'),
+    'Shift-Tab': c => c.indentSelection('subtract')
+  }
+});
+cm.setValue(localStorage.getItem('pyplay.code') || EX.counter);
+let saveT;
+cm.on('change', () => { clearTimeout(saveT); saveT = setTimeout(() => localStorage.setItem('pyplay.code', cm.getValue()), 400); });
+
+// ---------------- Console ----------------
+const con = $('console');
+let tail = '';
+function out(text, cls = '') {
+  if (!text) return;
+  const last = con.lastChild;
+  if (last && last.dataset && last.dataset.cls === cls) last.textContent += text;
+  else {
+    const s = document.createElement('span');
+    s.dataset.cls = cls;
+    if (cls) s.className = cls;
+    s.textContent = text;
+    con.appendChild(s);
+  }
+  tail = (tail + text).split('\n').pop();
+  con.scrollTop = con.scrollHeight;
+}
+function setStatus(t, ok) { const s = $('status'); s.textContent = t; s.classList.toggle('ready', !!ok); }
+
+// ---------------- Pyodide ----------------
+const PY_RUNNER = `
+import sys
+sys.path.insert(0, '/tkshim')
+
+def __run(code):
+    import traceback
+    g = {'__name__': '__main__'}
+    try:
+        exec(compile(code, 'main.py', 'exec'), g)
+    except SystemExit:
+        pass
+    except BaseException as e:
+        traceback.print_exception(type(e), e, e.__traceback__.tb_next)
+    finally:
+        sys.stdout.flush()
+        sys.stderr.flush()
+
+def __reset_gui():
+    m = sys.modules.get('tkinter')
+    if m is not None:
+        m._reset()
+`;
+let pyodide = null, runFn = null, running = false;
+
+async function initPy() {
+  try {
+    pyodide = await loadPyodide();
+    pyodide.FS.mkdirTree('/tkshim/tkinter');
+    document.querySelectorAll('script[type="text/x-python"]').forEach(s =>
+      pyodide.FS.writeFile('/tkshim/tkinter/' + s.dataset.file, s.textContent));
+    const dOut = new TextDecoder(), dErr = new TextDecoder();
+    pyodide.setStdout({ write: b => { out(dOut.decode(b, { stream: true })); return b.length; } });
+    pyodide.setStderr({ write: b => { out(dErr.decode(b, { stream: true }), 'err'); return b.length; } });
+    pyodide.setStdin({ stdin: () => {
+      const r = prompt(tail.trim() || 'input():', '');
+      const v = r === null ? '' : r;
+      out(v + '\n', 'ok');
+      tail = '';
+      return v === '' ? '\n' : v;
+    }});
+    pyodide.runPython(PY_RUNNER);
+    runFn = pyodide.globals.get('__run');
+    $('runBtn').disabled = false;
+    setStatus('✅ พร้อมใช้งาน (Pyodide ' + pyodide.version + ')', true);
+  } catch (err) {
+    setStatus('❌ โหลด Python ไม่สำเร็จ');
+    out('โหลด Pyodide ไม่สำเร็จ: ' + err + '\n', 'err');
+  }
+}
+
+async function run() {
+  if (!pyodide || running) return;
+  running = true;
+  $('runBtn').disabled = true;
+  setStatus('⏳ กำลังรัน...');
+  const code = cm.getValue();
+  if (/\btkinter\b/.test(code) && !panels.gui) { panels.gui = true; applyPanels(); }
+  const nl = con.textContent && !con.textContent.endsWith('\n') ? '\n' : '';
+  out(nl + '▶ รัน main.py (' + new Date().toLocaleTimeString() + ')\n', 'info');
+  tail = '';
+  await new Promise(r => setTimeout(r, 20));
+  const t0 = performance.now();
+  try {
+    pyodide.runPython('__reset_gui()');
+    await pyodide.loadPackagesFromImports(code, {
+      messageCallback: m => out(m + '\n', 'info'),
+      errorCallback: m => out(m + '\n', 'err')
+    });
+    runFn(code);
+    out('✔ เสร็จสิ้น (' + Math.round(performance.now() - t0) + ' ms)\n', 'info');
+  } catch (err) {
+    out(String(err) + '\n', 'err');
+  }
+  running = false;
+  $('runBtn').disabled = false;
+  setStatus('✅ พร้อมใช้งาน', true);
+}
+
+// ---------------- Panels (เปิด/ปิด Flowchart และ GUI) ----------------
+const panels = { flow: true, gui: true };
+try { Object.assign(panels, JSON.parse(localStorage.getItem('pyplay.panels') || '{}')); } catch (e) {}
+function applyPanels() {
+  $('flowPanel').classList.toggle('hidden', !panels.flow);
+  $('guiPanel').classList.toggle('hidden', !panels.gui);
+  const any = panels.flow || panels.gui;
+  $('right').classList.toggle('hidden', !any);
+  $('splitter').classList.toggle('hidden', !any);
+  $('toggleFlow').classList.toggle('on', panels.flow);
+  $('toggleGui').classList.toggle('on', panels.gui);
+  localStorage.setItem('pyplay.panels', JSON.stringify(panels));
+  setTimeout(() => cm.refresh(), 0);
+}
+$('toggleFlow').onclick = () => { panels.flow = !panels.flow; applyPanels(); };
+$('toggleGui').onclick = () => { panels.gui = !panels.gui; applyPanels(); };
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { panels[b.dataset.close] = false; applyPanels(); });
+
+$('splitter').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const mv = ev => { $('right').style.width = Math.min(Math.max(300, window.innerWidth - ev.clientX), window.innerWidth - 300) + 'px'; };
+  const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); cm.refresh(); };
+  window.addEventListener('pointermove', mv);
+  window.addEventListener('pointerup', up);
+});
+
+// ---------------- Toolbar ----------------
+$('runBtn').onclick = run;
+$('clearBtn').onclick = () => { con.innerHTML = ''; tail = ''; };
+$('guiReset').onclick = () => { if (pyodide) pyodide.runPython('__reset_gui()'); };
+$('exampleSel').onchange = e => { const k = e.target.value; if (k && EX[k]) cm.setValue(EX[k]); e.target.value = ''; };
+$('clrCodeBtn').onclick = () => {
+  cm.setValue('print("hello python")\n');
+  localStorage.setItem('pyplay.code', cm.getValue());
+};
+$('dlBtn').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([cm.getValue()], { type: 'text/x-python' }));
+  a.download = 'main.py';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+// ---------------- Flowchart ----------------
+const SVGNS = 'http://www.w3.org/2000/svg';
+const svg = $('fc-svg'), nodesG = $('fc-nodes'), edgesG = $('fc-edges'), temp = $('fc-temp'), wrap = $('fc-wrap');
+const FC = {
+  start:    { c: '#16a34a', w: 120, h: 44, t: 'เริ่ม' },
+  end:      { c: '#dc2626', w: 120, h: 44, t: 'จบ' },
+  input:    { c: '#9333ea', w: 170, h: 50, t: 'n' },
+  output:   { c: '#0891b2', w: 170, h: 50, t: '"ผลลัพธ์", n' },
+  process:  { c: '#2563eb', w: 170, h: 54, t: 'x = 0' },
+  decision: { c: '#d97706', w: 170, h: 80, t: 'x > 0' }
+};
+let flow = { nodes: [], edges: [] }, sel = null, drag = null, link = null, nid = 1;
+const node = id => flow.nodes.find(n => n.id === id);
+const outPorts = n => n.type === 'decision' ? ['yes', 'no'] : (n.type === 'end' ? [] : ['out']);
+
+function portXY(n, p) {
+  const s = FC[n.type];
+  if (p === 'no') return [n.x + s.w, n.y + s.h / 2];
+  if (p === 'in') return [n.x + s.w / 2, n.y];
+  return [n.x + s.w / 2, n.y + s.h];
+}
+function mk(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function shape(type, w, h, g) {
+  if (type === 'start' || type === 'end') return mk('rect', { x: 0, y: 0, width: w, height: h, rx: h / 2 }, g);
+  if (type === 'process') return mk('rect', { x: 0, y: 0, width: w, height: h, rx: 4 }, g);
+  if (type === 'decision') return mk('polygon', { points: `${w / 2},0 ${w},${h / 2} ${w / 2},${h} 0,${h / 2}` }, g);
+  return mk('polygon', { points: `14,0 ${w},0 ${w - 14},${h} 0,${h}` }, g);
+}
+function drawNode(n) {
+  const s = FC[n.type];
+  const g = mk('g', { class: 'fc-node', 'data-id': n.id, transform: `translate(${n.x},${n.y})` }, nodesG);
+  const sh = shape(n.type, s.w, s.h, g);
+  sh.setAttribute('class', 'shape');
+  sh.setAttribute('fill', s.c);
+  const lines = String(n.text).split('\n').slice(0, 3);
+  const max = n.type === 'decision' ? 16 : 20;
+  const t = mk('text', { x: s.w / 2, y: s.h / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g);
+  lines.forEach((ln, i) => {
+    const ts = mk('tspan', { x: s.w / 2, dy: i === 0 ? (-(lines.length - 1) * 0.6) + 'em' : '1.2em' }, t);
+    ts.textContent = ln.length > max ? ln.slice(0, max - 1) + '…' : ln;
+  });
+  mk('title', {}, g).textContent = n.text;
+  if (n.type !== 'start') mk('circle', { cx: s.w / 2, cy: 0, r: 4, fill: '#cbd5e1' }, g);
+  for (const p of outPorts(n)) {
+    const [px, py] = portXY({ ...n, x: 0, y: 0 }, p);
+    const c = mk('circle', { class: 'port', cx: px, cy: py, r: 7, 'data-port': p }, g);
+    mk('title', {}, c).textContent = p === 'yes' ? 'ใช่ (True) — ลากเพื่อเชื่อม' : p === 'no' ? 'ไม่ใช่ (False) — ลากเพื่อเชื่อม' : 'ลากเพื่อเชื่อม';
+  }
+  if (sel && sel.kind === 'node' && sel.id === n.id) g.classList.add('sel');
+}
+function edgePath(a, p, b) {
+  const [sx, sy] = portXY(a, p), [tx, ty] = portXY(b, 'in');
+  const sa = FC[a.type], sb = FC[b.type];
+  if (p === 'no') {
+    if (ty > sy) return `M${sx},${sy} H${tx} V${ty}`;
+    const side = Math.max(a.x + sa.w, b.x + sb.w) + 30;
+    return `M${sx},${sy} H${side} V${ty - 20} H${tx} V${ty}`;
+  }
+  if (ty > sy + 10) {
+    const c = Math.max(30, (ty - sy) / 2);
+    return `M${sx},${sy} C${sx},${sy + c} ${tx},${ty - c} ${tx},${ty}`;
+  }
+  const side = Math.max(8, Math.min(a.x, b.x) - 30);
+  return `M${sx},${sy} V${sy + 20} H${side} V${ty - 20} H${tx} V${ty}`;
+}
+function drawEdges() {
+  edgesG.innerHTML = '';
+  for (const e of flow.edges) {
+    const a = node(e.from), b = node(e.to);
+    if (!a || !b) continue;
+    const d = edgePath(a, e.port, b);
+    const isSel = sel && sel.kind === 'edge' && sel.id === e.id;
+    mk('path', { class: 'fc-edge' + (isSel ? ' sel' : ''), d, 'marker-end': 'url(#fc-arrow)' }, edgesG);
+    mk('path', { class: 'fc-hit', d, 'data-edge': e.id }, edgesG);
+    if (e.port !== 'out') {
+      const [sx, sy] = portXY(a, e.port);
+      mk('text', { class: 'fc-elabel', x: sx + 6, y: e.port === 'no' ? sy - 6 : sy + 16 }, edgesG).textContent = e.port === 'yes' ? 'ใช่' : 'ไม่ใช่';
+    }
+  }
+}
+function resizeSvg() {
+  let w = 1200, h = 900;
+  for (const n of flow.nodes) { w = Math.max(w, n.x + 400); h = Math.max(h, n.y + 300); }
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+}
+function render() { nodesG.innerHTML = ''; flow.nodes.forEach(drawNode); drawEdges(); resizeSvg(); }
+function save() { localStorage.setItem('pyplay.flow', JSON.stringify(flow)); }
+function pt(e) { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function select(s) {
+  sel = s;
+  nodesG.querySelectorAll('.fc-node').forEach(g => g.classList.toggle('sel', !!s && s.kind === 'node' && g.dataset.id === s.id));
+  drawEdges();
+}
+function addNode(type, x, y) {
+  const s = FC[type];
+  const n = { id: 'n' + (nid++), type, text: s.t,
+    x: Math.max(0, Math.round((x - s.w / 2) / 10) * 10), y: Math.max(0, Math.round((y - s.h / 2) / 10) * 10) };
+  flow.nodes.push(n);
+  sel = { kind: 'node', id: n.id };
+  render(); save();
+}
+function delSel() {
+  if (!sel) return;
+  if (sel.kind === 'node') {
+    flow.nodes = flow.nodes.filter(n => n.id !== sel.id);
+    flow.edges = flow.edges.filter(x => x.from !== sel.id && x.to !== sel.id);
+  } else flow.edges = flow.edges.filter(x => x.id !== sel.id);
+  sel = null; render(); save();
+}
+function sampleFlow() {
+  nid = 1; flow = { nodes: [], edges: [] };
+  const N = (type, x, y, text) => { const n = { id: 'n' + (nid++), type, x, y, text }; flow.nodes.push(n); return n.id; };
+  const E = (from, to, port = 'out') => flow.edges.push({ id: 'e' + (nid++), from, to, port });
+  const s = N('start', 85, 20, 'เริ่ม');
+  const i = N('input', 60, 100, 'n');
+  const p = N('process', 60, 190, 'total = 0; i = 1');
+  const d = N('decision', 60, 290, 'i <= n');
+  const b = N('process', 60, 430, 'total += i; i += 1');
+  const o = N('output', 300, 380, '"ผลรวม 1 ถึง", n, "=", total');
+  const e = N('end', 325, 480, 'จบ');
+  E(s, i); E(i, p); E(p, d); E(d, b, 'yes'); E(b, d); E(d, o, 'no'); E(o, e);
+  sel = null; render(); save();
+}
+
+// ลากบล็อกจากแถบเครื่องมือ (หรือคลิกเพื่อเพิ่ม)
+document.querySelectorAll('.fc-chip').forEach(c => {
+  c.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', c.dataset.type));
+  c.addEventListener('click', () => addNode(c.dataset.type, wrap.scrollLeft + 140 + Math.random() * 80, wrap.scrollTop + 90 + Math.random() * 80));
+});
+wrap.addEventListener('dragover', e => e.preventDefault());
+wrap.addEventListener('drop', e => {
+  e.preventDefault();
+  const t = e.dataTransfer.getData('text/plain');
+  if (FC[t]) { const p = pt(e); addNode(t, p.x, p.y); }
+});
+
+// ลากบล็อก / ลากเส้นเชื่อม
+svg.addEventListener('pointerdown', e => {
+  const port = e.target.closest('.port'), g = e.target.closest('.fc-node'), hit = e.target.closest('.fc-hit');
+  if (port && g) { e.preventDefault(); link = { from: g.dataset.id, port: port.dataset.port }; return; }
+  if (g) {
+    const n = node(g.dataset.id);
+    select({ kind: 'node', id: n.id });
+    const p = pt(e);
+    drag = { n, g, dx: p.x - n.x, dy: p.y - n.y, moved: false };
+    return;
+  }
+  if (hit) { select({ kind: 'edge', id: hit.dataset.edge }); return; }
+  select(null);
+});
+window.addEventListener('pointermove', e => {
+  if (drag) {
+    const p = pt(e);
+    drag.n.x = Math.max(0, Math.round((p.x - drag.dx) / 10) * 10);
+    drag.n.y = Math.max(0, Math.round((p.y - drag.dy) / 10) * 10);
+    drag.g.setAttribute('transform', `translate(${drag.n.x},${drag.n.y})`);
+    drag.moved = true;
+    drawEdges();
+  } else if (link) {
+    const [sx, sy] = portXY(node(link.from), link.port), p = pt(e);
+    temp.setAttribute('d', `M${sx},${sy} L${p.x},${p.y}`);
+  }
+});
+window.addEventListener('pointerup', e => {
+  if (drag) { if (drag.moved) { resizeSvg(); save(); } drag = null; }
+  if (link) {
+    const t = document.elementFromPoint(e.clientX, e.clientY);
+    const g = t && t.closest && t.closest('.fc-node');
+    if (g && g.dataset.id !== link.from) {
+      flow.edges = flow.edges.filter(x => !(x.from === link.from && x.port === link.port));
+      flow.edges.push({ id: 'e' + (nid++), from: link.from, to: g.dataset.id, port: link.port });
+      save();
+    }
+    temp.setAttribute('d', '');
+    link = null;
+    drawEdges();
+  }
+});
+svg.addEventListener('dblclick', e => {
+  const g = e.target.closest('.fc-node');
+  if (!g) return;
+  const n = node(g.dataset.id);
+  const hint = {
+    input: 'ชื่อตัวแปรที่จะรับค่า เช่น n หรือ a, b (หรือพิมพ์คำสั่งเต็ม)',
+    output: 'สิ่งที่จะแสดงผล เช่น "ผลรวม =", total',
+    process: 'คำสั่ง Python (หลายคำสั่งคั่นด้วย ;) เช่น total = 0; i = 1',
+    decision: 'เงื่อนไข เช่น i <= n', start: 'ข้อความ', end: 'ข้อความ'
+  }[n.type];
+  const v = prompt(hint, n.text);
+  if (v !== null) { n.text = v; render(); save(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+  const t = e.target;
+  if ((t.closest && (t.closest('.CodeMirror') || t.closest('#gui-host'))) || /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
+  if (sel) { e.preventDefault(); delSel(); }
+});
+
+// แปลง Flowchart เป็นโค้ด Python (รองรับ if/else และ while)
+function genCode() {
+  const nxt = (id, port) => {
+    const es = flow.edges.filter(e => e.from === id);
+    const e = port ? es.find(x => x.port === port) : es[0];
+    return e ? e.to : null;
+  };
+  const reach = (from, target, blocked) => {
+    const seen = new Set(), st = [from];
+    while (st.length) {
+      const x = st.pop();
+      if (x === target) return true;
+      if (seen.has(x) || blocked.has(x)) continue;
+      seen.add(x);
+      flow.edges.filter(e => e.from === x).forEach(e => st.push(e.to));
+    }
+    return false;
+  };
+  const dist = (from, blocked) => {
+    const d = new Map();
+    if (!from) return d;
+    const q = [from]; d.set(from, 0);
+    while (q.length) {
+      const x = q.shift();
+      if (blocked.has(x)) continue;
+      for (const e of flow.edges.filter(e => e.from === x))
+        if (!d.has(e.to)) { d.set(e.to, d.get(x) + 1); q.push(e.to); }
+    }
+    return d;
+  };
+  const merge = (a, b, blocked) => {
+    if (!a || !b) return null;
+    const da = dist(a, blocked), db = dist(b, blocked);
+    let best = null, bv = 1e9;
+    for (const [k, v] of da) if (db.has(k) && v + db.get(k) < bv) { bv = v + db.get(k); best = k; }
+    return best;
+  };
+  let needIn = false;
+  const isVar = v => /^[\p{L}_][\p{L}\p{N}_]*$/u.test(v);
+  function emit(n, ind, o) {
+    const t = String(n.text).trim();
+    if (!t) return;
+    if (n.type === 'process') t.split('\n').forEach(l => o.push(ind + l.trim()));
+    else if (n.type === 'output') o.push(ind + (/^print\s*\(/.test(t) ? t : `print(${t})`));
+    else if (n.type === 'input') {
+      const vars = t.split(',').map(s => s.trim());
+      if (vars.every(isVar)) { needIn = true; vars.forEach(v => o.push(`${ind}${v} = _in("${v} = ")`)); }
+      else o.push(ind + t);
+    }
+  }
+  function block(id, stops, ind, depth) {
+    const o = [];
+    gen(id, stops, ind, o, depth);
+    return o.length ? o : [ind + 'pass'];
+  }
+  function gen(id, stops, ind, o, depth) {
+    const seen = new Set();
+    while (id && !stops.has(id)) {
+      if (seen.has(id) || depth > 30) { o.push(ind + '# (พบลูปที่ไม่ผ่านบล็อกเงื่อนไข — แปลงอัตโนมัติไม่ได้)'); return; }
+      seen.add(id);
+      const n = node(id);
+      if (!n || n.type === 'end') return;
+      if (n.type !== 'decision') { if (n.type !== 'start') emit(n, ind, o); id = nxt(id); continue; }
+      const c = String(n.text).trim().replace(/^(if|while)\s+/, '').replace(/:\s*$/, '') || 'True';
+      const y = nxt(id, 'yes'), no = nxt(id, 'no');
+      const inner = new Set(stops); inner.add(id);
+      const yl = !!y && reach(y, id, stops);
+      const nl = !yl && !!no && reach(no, id, stops);
+      if (yl || nl) {
+        o.push(`${ind}while ${yl ? c : `not (${c})`}:`);
+        o.push(...block(yl ? y : no, inner, ind + '    ', depth + 1));
+        id = yl ? no : y;
+        continue;
+      }
+      const m = merge(y, no, stops), st = new Set(stops);
+      if (m) st.add(m);
+      if (y && y !== m) {
+        o.push(`${ind}if ${c}:`);
+        o.push(...block(y, st, ind + '    ', depth + 1));
+        if (no && no !== m) { o.push(ind + 'else:'); o.push(...block(no, st, ind + '    ', depth + 1)); }
+      } else if (no && no !== m) {
+        o.push(`${ind}if not (${c}):`);
+        o.push(...block(no, st, ind + '    ', depth + 1));
+      }
+      id = m;
+    }
+  }
+  const incoming = new Set(flow.edges.map(e => e.to));
+  const start = flow.nodes.find(n => n.type === 'start') || flow.nodes.find(n => !incoming.has(n.id));
+  if (!start) { alert('ไม่พบจุดเริ่มต้น — กรุณาเพิ่มบล็อก "เริ่ม"'); return null; }
+  const lines = [];
+  gen(start.id, new Set(), '', lines, 0);
+  const head = ['# สร้างอัตโนมัติจาก Flowchart', ''];
+  if (needIn) head.push('def _in(msg):', '    s = input(msg)', '    for conv in (int, float):', '        try:',
+    '            return conv(s)', '        except ValueError:', '            pass', '    return s', '');
+  return head.concat(lines).join('\n') + '\n';
+}
+
+$('fcGen').onclick = () => {
+  const c = genCode();
+  if (c) { cm.setValue(c); out('⚙️ สร้างโค้ดจาก Flowchart แล้ว (กด Ctrl+Z ใน Editor เพื่อย้อนกลับ)\n', 'info'); }
+};
+$('fcGenRun').onclick = () => { const c = genCode(); if (c) { cm.setValue(c); run(); } };
+$('fcDel').onclick = delSel;
+$('fcSample').onclick = sampleFlow;
+$('fcClear').onclick = () => { if (confirm('ล้าง Flowchart ทั้งหมด?')) { flow = { nodes: [], edges: [] }; sel = null; render(); save(); } };
+
+// ---------------- เริ่มต้น ----------------
+try { const f = JSON.parse(localStorage.getItem('pyplay.flow')); if (f && f.nodes) flow = f; } catch (e) {}
+if (!flow.nodes.length) sampleFlow();
+else {
+  nid = 1 + Math.max(0, ...flow.nodes.map(n => +n.id.slice(1) || 0), ...flow.edges.map(e => +e.id.slice(1) || 0));
+  render();
+}
+applyPanels();
+initPy();
+</script>
+</body>
+</html>
