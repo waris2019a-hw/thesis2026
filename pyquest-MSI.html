@@ -405,6 +405,24 @@
         .test-banner .btn { width: 100%; background: #fff; color: #0a1730; box-shadow: none; }
         .test-banner.post .btn { color: #065f46; }
 
+        /* ---------- Inline pre/post test ---------- */
+        .test-panel { margin-top: 12px; padding: 14px; border-radius: var(--radius); background: rgba(4, 12, 26, .55); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+        .test-panel.hidden { display: none; }
+        .tq-user { font-size: 12px; color: var(--muted); }
+        .tq-user b { color: #e2e8f0; }
+        .tq-block { display: flex; flex-direction: column; gap: 8px; }
+        .tq-q { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+        .tq-opts { display: flex; flex-direction: column; gap: 6px; }
+        .tq-opt { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: #cbd5e1; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .tq-opt.selected { background: rgba(56, 189, 248, .22); border-color: var(--cyan); color: #fff; }
+        .tq-opt.correct { background: rgba(16, 185, 129, .22); border-color: #22c55e; color: #a7f3d0; }
+        .tq-opt.wrong { background: rgba(239, 68, 68, .22); border-color: #ef4444; color: #fecaca; }
+        .tq-opt:disabled { cursor: default; }
+        .tq-result { padding: 12px; border-radius: 12px; background: rgba(56, 189, 248, .12); border: 1px solid rgba(56, 189, 248, .35); font-size: 13px; font-weight: 700; color: #e0f2fe; text-align: center; }
+        .tq-result.hidden { display: none; }
+        .tq-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tq-actions .btn { flex: 1; min-width: 120px; }
+
         /* ---------- Forge ---------- */
         .forge {
             border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
@@ -1396,10 +1414,11 @@
                                         <p>Pre-test &bull; บทที่ <span id="pretest-num">1</span></p>
                                     </div>
                                 </div>
-                                <a id="pretest-link" href="pretest/pretest1.html" target="_blank" class="btn">
-                                    <span>เริ่มทำแบบทดสอบ</span><i class="fas fa-external-link-alt text-[10px]"></i>
-                                </a>
+                                <button type="button" id="pretest-link" class="btn" onclick="toggleTestPanel('pre')">
+                                    <span id="pretest-btn-label">เริ่มทำแบบทดสอบ</span><i class="fas fa-chevron-down text-[10px]"></i>
+                                </button>
                             </div>
+                            <div id="pretest-panel" class="test-panel hidden"></div>
                         </div>
                         <section class="panel">
                             <div class="panel-head">
@@ -1570,10 +1589,11 @@
                                         <p>Post-test &bull; บทที่ <span id="posttest-num">1</span></p>
                                     </div>
                                 </div>
-                                <a id="posttest-link" href="posttest/posttest1.html" target="_blank" rel="opener" class="btn" onclick="notePosttestOpened()">
-                                    <span>เริ่มทำแบบทดสอบ</span><i class="fas fa-external-link-alt text-[10px]"></i>
-                                </a>
+                                <button type="button" id="posttest-link" class="btn" onclick="toggleTestPanel('post')">
+                                    <span id="posttest-btn-label">เริ่มทำแบบทดสอบ</span><i class="fas fa-chevron-down text-[10px]"></i>
+                                </button>
                             </div>
+                            <div id="posttest-panel" class="test-panel hidden"></div>
                         </div>
 
                         <div id="badge-card" class="badge-card locked hidden">
@@ -2182,6 +2202,140 @@
             loadLesson(idx);
         }
 
+        // --- Inline Pre-test / Post-test ---
+        const TEST_QUESTION_BANK = {"1":[{"q":"1. ภาษา Python เป็นภาษาประเภทใด?","opts":["ภาษาเครื่อง","ภาษาระดับสูง","ภาษา Assembly","ไม่ใช่ทุกข้อ"],"ans":1},{"q":"2. ข้อใดคือจุดเด่นที่สุดของภาษา Python?","opts":["ประมวลผลเร็วที่สุด","ไวยากรณ์เข้าใจง่าย ใกล้เคียงภาษามนุษย์","ประกาศตัวแปรซับซ้อน","ใช้ได้เฉพาะ Windows"],"ans":1},{"q":"3. การเขียนโปรแกรมแบบ Condition หมายถึงอะไร?","opts":["การทำซ้ำ","การเก็บข้อมูล","การตรวจสอบเงื่อนไขเพื่อเลือกทำงาน","การสร้างฟังก์ชัน"],"ans":2},{"q":"4. เครื่องหมายใดใช้ในการแสดงผลข้อมูลใน Python?","opts":["speak()","print()","shout()","display()"],"ans":1},{"q":"5. ข้อใดคือลักษณะของ Python?","opts":["เป็น Case-sensitive","ไม่จำเป็นต้องใช้ ; ปิดท้ายคำสั่ง","เป็นภาษาที่ต้อง Compile ก่อนเสมอ","ถูกต้องทั้ง ก และ ข"],"ans":3}],"2":[{"q":"1. สัญลักษณ์รูปสี่เหลี่ยมผืนผ้า (Rectangle) ใน Flowchart หมายถึงอะไร?","opts":["จุดเริ่มต้น/สิ้นสุด","การตัดสินใจ","การประมวลผล/การปฏิบัติงาน","การรับข้อมูล"],"ans":2},{"q":"2. สัญลักษณ์รูปสี่เหลี่ยมข้าวหลามตัด (Diamond) ใช้ในกรณีใด?","opts":["เมื่อต้องการแสดงผล","เมื่อมีการตรวจสอบเงื่อนไข/ตัดสินใจ","เมื่อต้องการคำนวณตัวเลข","เมื่อจบการทำงาน"],"ans":1},{"q":"3. สัญลักษณ์รูปวงรี (Oval) ใช้แทนสิ่งใดในผังงาน?","opts":["การรับข้อมูลทางแป้นพิมพ์","การประมวลผลข้อมูล","จุดเริ่มต้น (Start) และ จุดสิ้นสุด (End)","ทิศทางการไหลของข้อมูล"],"ans":2},{"q":"4. สัญลักษณ์รูปสี่เหลี่ยมด้านขนาน (Parallelogram) ใช้สำหรับสิ่งใด?","opts":["การรับข้อมูล (Input) หรือ แสดงผลข้อมูล (Output)","การคำนวณทางคณิตศาสตร์","การเชื่อมต่อหน้าผังงาน","การตัดสินใจแบบ True/False"],"ans":0},{"q":"5. ข้อใดคือประโยชน์หลักของการเขียน Flowchart ก่อนการเขียนโค้ด?","opts":["ทำให้โค้ดรันเร็วขึ้น","ช่วยให้เห็นลำดับขั้นตอนการทำงานได้ชัดเจน","ลดจำนวนบรรทัดของโค้ด","ทำให้ไม่ต้องใช้ตัวแปรในโปรแกรม"],"ans":1}],"3":[{"q":"1. คำสั่งใดใช้สำหรับการแสดงผลข้อมูลออกทางหน้าจอในภาษา Python?","opts":["echo()","print()","display()","write()"],"ans":1},{"q":"2. การเขียน print('Hello World') ผลลัพธ์คือข้อใด?","opts":["Hello World","print('Hello World')","Error","ไม่มีคำตอบ"],"ans":0},{"q":"3. หากต้องการพิมพ์ข้อความ '10 + 5' ให้แสดงผลเป็นตัวอักษร ต้องเขียนอย่างไร?","opts":["print(10 + 5)","print('10 + 5')","print(10 + '5')","print(10, 5)"],"ans":1},{"q":"4. ผลลัพธ์ของคำสั่ง print(5 + 5) คือข้อใด?","opts":["5 5","5+5","10","Error"],"ans":2},{"q":"C. print('A', 'B', sep='-') จะแสดงผลอย่างไร?","opts":["AB","A B","A-B","Error"],"ans":2}],"4":[{"q":"1. ตัวแปร (Variable) ในภาษา Python คืออะไร?","opts":["ที่สำหรับแสดงผลข้อมูล","คำสั่งที่ใช้สร้างลูป","ชื่อที่ใช้อ้างอิงตำแหน่งหน่วยความจำเพื่อเก็บข้อมูล","ชนิดของข้อมูลแบบตัวเลขเท่านั้น"],"ans":2},{"q":"2. ข้อใดตั้งชื่อตัวแปรใน Python ได้ถูกต้อง?","opts":["1st_name","full name","my_age","class-name"],"ans":2},{"q":"3. หากกำหนด x = '10' ข้อมูลใน x เป็นชนิดใด?","opts":["Integer","Float","String","Boolean"],"ans":2},{"q":"4. การกำหนดค่า x = 5.5 เป็นการใช้ข้อมูลชนิดใด?","opts":["Integer","Float","String","Boolean"],"ans":1},{"q":"5. คำสั่งใดใช้ตรวจสอบชนิดของตัวแปรใน Python?","opts":["check()","type()","kind()","what()"],"ans":1}],"5":[{"q":"1. ผลลัพธ์ของ 10 % 3 คือข้อใด?","opts":["3","1","0","0.33"],"ans":1},{"q":"2. เครื่องหมายใดใช้ในการหาค่า 'เลขยกกำลัง' ใน Python?","opts":["^","exp()","**","pow"],"ans":2},{"q":"3. ผลลัพธ์ของ 7 // 2 (Integer Division) คือข้อใด?","opts":["3.5","3","4","3.0"],"ans":1},{"q":"4. ข้อใดคือลำดับการคำนวณที่ถูกต้องที่สุด?","opts":["บวก ลบ คูณ หาร","วงเล็บ -> คูณ/หาร -> บวก/ลบ","คูณ -> ลบ -> บวก","เรียงจากซ้ายไปขวาเสมอ"],"ans":1},{"q":"5. การเขียน a = a + 1 มีความหมายเหมือนกับข้อใด?","opts":["a += 1","a =+ 1","a == 1","a ++"],"ans":0}],"6":[{"q":"1. คำสั่งใดใช้ตรวจสอบเงื่อนไขเป็นลำดับแรกใน Python?","opts":["while","elif","if","else"],"ans":2},{"q":"2. หากเงื่อนไขใน if เป็น 'เท็จ' และมี elif ต่อท้าย โปรแกรมจะทำอย่างไร?","opts":["จบการทำงานทันที","ข้ามไปทำงานใน else","ตรวจสอบเงื่อนไขใน elif","เกิด Syntax Error"],"ans":2},{"q":"3. ตัวดำเนินการเปรียบเทียบ 'ไม่เท่ากับ' เขียนอย่างไรใน Python?","opts":["==","!=","<>","not="],"ans":1},{"q":"4. ข้อมูลประเภท Boolean มีค่าที่เป็นไปได้คือข้อใด?","opts":["0 และ 1","Yes และ No","True และ False","High และ Low"],"ans":2},{"q":"C. โครงสร้าง If-Else ใช้เพื่อวัตถุประสงค์ใด?","opts":["เพื่อทำซ้ำโค้ด","เพื่อกำหนดทางเลือกในการทำงาน","เพื่อประกาศตัวแปร","เพื่อหยุดการทำงานของโปรแกรม"],"ans":1}],"7":[{"q":"1. Loop ชนิดใดเหมาะสำหรับการทำงานที่ทราบจำนวนรอบที่แน่นอน?","opts":["while","for","do-while","infinite"],"ans":1},{"q":"2. คำสั่ง range(5) ใน Python จะวนซ้ำกี่รอบ?","opts":["4 รอบ","5 รอบ","6 รอบ","ไม่จำกัด"],"ans":1},{"q":"3. Loop ชนิดใดจะทำงานตราบเท่าที่เงื่อนไขเป็นจริง (True)?","opts":["for","while","if","switch"],"ans":1},{"q":"4. คำสั่งใดใช้สำหรับ 'หยุด' การทำงานของ Loop ทันที?","opts":["continue","stop","break","exit"],"ans":2},{"q":"5. คำสั่ง continue ใน Loop มีหน้าที่อะไร?","opts":["หยุด Loop ทันที","ข้ามรอบปัจจุบันไปเริ่มรอบถัดไป","เริ่ม Loop ใหม่ตั้งแต่ต้น","หยุดโปรแกรมทั้งหมด"],"ans":1}],"8":[{"q":"1. คำสำคัญ (Keyword) ใดที่ใช้ในการประกาศสร้างฟังก์ชันใน Python?","opts":["function","def","func","create"],"ans":1},{"q":"2. สิ่งที่ส่งเข้าไปในฟังก์ชันเพื่อให้ฟังก์ชันนำไปใช้งานเรียกว่าอะไร?","opts":["Return value","Parameter","Variable","Constant"],"ans":1},{"q":"3. คำสั่งใดใช้สำหรับส่งค่าผลลัพธ์ออกจากฟังก์ชัน?","opts":["send","exit","return","output"],"ans":2},{"q":"4. การเรียกใช้ฟังก์ชันที่ถูกต้องคือข้อใด (สมมติชื่อฟังก์ชันว่า my_func)?","opts":["my_func","my_func()","call my_func","run my_func"],"ans":1},{"q":"5. ประโยชน์หลักของการใช้ฟังก์ชันคืออะไร?","opts":["ทำให้โค้ดทำงานช้าลง","ลดความซ้ำซ้อนของโค้ด","ไม่ต้องประกาศตัวแปร","ใช้แทนคำสั่ง print()"],"ans":1}],"9":[{"q":"1. การเก็บข้อมูลแบบ List ใน Python ใช้เครื่องหมายใดครอบข้อมูล?","opts":["( )","[ ]","{ }","< >"],"ans":1},{"q":"2. ข้อมูลใน List สามารถเปลี่ยนแปลงค่าได้หรือไม่?","opts":["ได้ (Mutable)","ไม่ได้ (Immutable)","ได้เฉพาะตอนประกาศ","ขึ้นอยู่กับชนิดข้อมูลภายใน"],"ans":0},{"q":"3. Tuple แตกต่างจาก List ในเรื่องใดมากที่สุด?","opts":["ใช้เก็บข้อมูลได้น้อยกว่า","ไม่สามารถเปลี่ยนแปลงค่าได้หลังจากสร้าง","เข้าถึงข้อมูลด้วย index ไม่ได้","ใช้ได้เฉพาะกับตัวเลข"],"ans":1},{"q":"4. Dictionary เก็บข้อมูลในรูปแบบใด?","opts":["ลำดับตัวเลข","ชุดของค่าเดียว","คู่ Key และ Value","ตาราง 2 มิติ"],"ans":2},{"q":"5. การเข้าถึงข้อมูลใน Dictionary ต้องระบุสิ่งใด?","opts":["ลำดับ (Index)","คีย์ (Key)","ค่า (Value)","ตำแหน่งแถว"],"ans":1}],"10":[{"q":"1. GUI ย่อมาจากอะไร?","opts":["Global Unit Info","Graphical User Interface","General Utility Index","Gold User Income"],"ans":1},{"q":"2. Library มาตรฐานของ Python สำหรับสร้าง GUI คือ?","opts":["math","tkinter","os","random"],"ans":1},{"q":"3. Widget สำหรับปุ่มกดเรียกว่าอะไร?","opts":["Label","Entry","Button","Frame"],"ans":2},{"q":"4. ข้อใดใช้สร้างหน้าต่างหลักใน tkinter?","opts":["tk.Button()","tk.Tk()","tk.Window()","tk.Main()"],"ans":1},{"q":"5. Widget สำหรับรับข้อความจากผู้ใช้เรียกว่าอะไร?","opts":["Label","Button","Entry","Canvas"],"ans":2}],"11":[{"q":"1. เป้าหมายของการทำ Unit Testing คืออะไร?","opts":["เพิ่มบรรทัดโค้ด","ตรวจสอบความถูกต้องของส่วนย่อยของโปรแกรม","ทำให้โปรแกรมรันช้าลง","ลบทิ้งโค้ดที่ไม่ใช้"],"ans":1},{"q":"2. คำสั่งใดใช้ทดสอบว่าค่าทั้งสองเท่ากัน?","opts":["assertEqual()","isTrue()","checkResult()","verify()"],"ans":0},{"q":"3. หาก Test ผ่านมักแสดงสีอะไร?","opts":["แดง","เหลือง","เขียว","ขาว"],"ans":2},{"q":"4. ข้อใดคือลักษณะของ Unit Test ที่ดี?","opts":["ทดสอบทุกอย่างในไฟล์เดียว","ทดสอบฟังก์ชันเดียวแยกแต่ละชุด","ไม่ต้องมีผลลัพธ์คาดหวัง","ใช้คนอื่นเขียนแทน"],"ans":1},{"q":"5. ใน Python คำสั่ง assert ใช้ทำอะไร?","opts":["สร้างตัวแปร","ตรวจสอบเงื่อนไขและหยุดทำงานถ้าไม่ถูกต้อง","วนลูป","แสดงผล"],"ans":1}],"12":[{"q":"1. Debugging หมายถึงกระบวนการใด?","opts":["เขียนโปรแกรมใหม่หมด","ค้นหาและแก้ไขข้อผิดพลาดในโค้ด","แฮกระบบคอมพิวเตอร์","ลบไฟล์ทิ้งทั้งหมด"],"ans":1},{"q":"2. SyntaxError เกิดจากอะไร?","opts":["ตรรกะผิดพลาด","เขียนไวยากรณ์ภาษาผิด","คอมพิวเตอร์ร้อนเกินไป","อินเทอร์เน็ตหลุด"],"ans":1},{"q":"3. เทคนิคพื้นฐานในการช่วย Debug คืออะไร?","opts":["ใช้ print() ดูค่าตัวแปร","ปิดเครื่องคอมพิวเตอร์","ภาวนาให้โค้ดทำงาน","เปลี่ยนภาษาโปรแกรม"],"ans":0},{"q":"4. ข้อใดไม่ใช่ชนิดของข้อผิดพลาดใน Python?","opts":["SyntaxError","TypeError","RuntimeError","ColorError"],"ans":3},{"q":"5. ข้อผิดพลาดแบบ Logic Error หมายถึงอะไร?","opts":["โค้ดรันไม่ได้เลย","โค้ดรันได้แต่ผลลัพธ์ไม่ถูกต้องตามที่ต้องการ","คอมพิวเตอร์ค้าง","ไฟล์หายไป"],"ans":1}]};
+        const TEST_LESSON_NAMES = {
+            1: 'แนะนำรายวิชาและพื้นฐาน Python', 2: 'ผังงาน (Flowchart)', 3: 'การแสดงผลด้วยคำสั่ง print',
+            4: 'ตัวแปรของ Python', 5: 'การคำนวณด้วย Operator', 6: 'เงื่อนไข Condition If-Else',
+            7: 'Loop For และ While', 8: 'ฟังก์ชัน (Function)', 9: 'Collection (List, Tuple, Dictionary)',
+            10: 'การสร้าง GUI', 11: 'การทดสอบยูนิต (Unit Testing)', 12: 'การแก้ไขข้อผิดพลาด (Debugging)'
+        };
+        const testPanelState = {
+            pre: { open: false, lessonId: null, answers: [], submitted: false },
+            post: { open: false, lessonId: null, answers: [], submitted: false }
+        };
+
+        function pqEsc(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function getTestStudent() {
+            const studentId = currentUser.studentId || currentUser.username;
+            if (!studentId) return null;
+            const fullName = currentUser.fullName || currentUser.name || currentUser.username || studentId;
+            return { studentId: studentId, fullName: fullName };
+        }
+
+        function resetTestPanels() {
+            ['pre', 'post'].forEach(kind => {
+                testPanelState[kind] = { open: false, lessonId: null, answers: [], submitted: false };
+                const panel = document.getElementById(kind + 'test-panel');
+                if (panel) { panel.classList.add('hidden'); panel.innerHTML = ''; }
+                const label = document.getElementById(kind + 'test-btn-label');
+                if (label) label.innerText = 'เริ่มทำแบบทดสอบ';
+            });
+        }
+
+        function buildTestPanelHTML(kind, l, u, qs) {
+            return `
+                <div class="tq-user">ผู้ทำแบบทดสอบ: <b>${pqEsc(u.fullName)}</b> (${pqEsc(u.studentId)})</div>
+                ${qs.map((x, qi) => `
+                    <div class="tq-block" id="tq-${kind}-${qi}">
+                        <p class="tq-q">${x.q}</p>
+                        <div class="tq-opts">
+                            ${x.opts.map((o, oi) => `<button type="button" class="tq-opt" onclick="testSelectOption('${kind}', ${qi}, ${oi})">${['ก.', 'ข.', 'ค.', 'ง.'][oi]} ${o}</button>`).join('')}
+                        </div>
+                    </div>`).join('')}
+                <div id="tq-${kind}-result" class="tq-result hidden"></div>
+                <div class="tq-actions">
+                    <button type="button" class="btn" id="tq-${kind}-submit" onclick="submitTestPanel('${kind}')"><i class="fas fa-paper-plane"></i> ส่งคำตอบ</button>
+                </div>`;
+        }
+
+        function toggleTestPanel(kind) {
+            const l = lessons[currentIdx];
+            if (!l) return;
+            const st = testPanelState[kind];
+            const panel = document.getElementById(kind + 'test-panel');
+            const label = document.getElementById(kind + 'test-btn-label');
+            if (!panel) return;
+            if (st.open && st.lessonId === l.id) {
+                st.open = false;
+                panel.classList.add('hidden');
+                if (label) label.innerText = 'เริ่มทำแบบทดสอบ';
+                return;
+            }
+            const qs = TEST_QUESTION_BANK[l.id] || [];
+            if (!qs.length) return;
+            const u = getTestStudent();
+            if (!u) { alert('กรุณาเข้าสู่ระบบก่อนทำแบบทดสอบ'); return; }
+            testPanelState[kind] = { open: true, lessonId: l.id, answers: new Array(qs.length).fill(null), submitted: false };
+            panel.innerHTML = buildTestPanelHTML(kind, l, u, qs);
+            panel.classList.remove('hidden');
+            if (label) label.innerText = 'ซ่อนแบบทดสอบ';
+            if (kind === 'post') notePosttestOpened();
+            try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { }
+        }
+
+        function testSelectOption(kind, qi, oi) {
+            const st = testPanelState[kind];
+            if (!st.open || st.submitted) return;
+            st.answers[qi] = oi;
+            const block = document.getElementById(`tq-${kind}-${qi}`);
+            if (!block) return;
+            block.querySelectorAll('.tq-opt').forEach((btn, idx) => {
+                btn.classList.toggle('selected', idx === oi);
+            });
+        }
+
+        async function submitTestPanel(kind) {
+            const l = lessons[currentIdx];
+            const st = testPanelState[kind];
+            if (!l || !st.open || st.lessonId !== l.id || st.submitted) return;
+            const qs = TEST_QUESTION_BANK[l.id] || [];
+            if (st.answers.includes(null)) { alert('กรุณาตอบคำถามให้ครบทุกข้อ'); return; }
+            let score = 0;
+            qs.forEach((x, qi) => {
+                const block = document.getElementById(`tq-${kind}-${qi}`);
+                if (!block) return;
+                block.querySelectorAll('.tq-opt').forEach((btn, oi) => {
+                    btn.disabled = true;
+                    if (oi === x.ans) btn.classList.add('correct');
+                    if (st.answers[qi] === oi && oi !== x.ans) btn.classList.add('wrong');
+                });
+                if (st.answers[qi] === x.ans) score++;
+            });
+            st.submitted = true;
+            const res = document.getElementById(`tq-${kind}-result`);
+            const btn = document.getElementById(`tq-${kind}-submit`);
+            if (res) { res.classList.remove('hidden'); res.innerText = `คุณได้คะแนน ${score} / ${qs.length}`; }
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังบันทึก...'; }
+            const u = getTestStudent();
+            let saved = false;
+            if (u && window.db && window.appId) {
+                try {
+                    await window.db.collection('artifacts').doc(window.appId).collection('public').doc('data')
+                        .collection(kind === 'pre' ? 'pretests' : 'posttests')
+                        .doc(`${u.studentId}_${kind}${l.id}`).set({
+                            studentId: u.studentId,
+                            studentName: u.fullName,
+                            lessonId: l.id,
+                            lessonName: TEST_LESSON_NAMES[l.id] || l.title,
+                            score: score,
+                            total: qs.length,
+                            timestamp: new Date()
+                        });
+                    saved = true;
+                } catch (e) { console.error('Save error:', e); }
+            }
+            if (res) res.innerText = `คุณได้คะแนน ${score} / ${qs.length} • ${saved ? 'บันทึกคะแนนลงในระบบเรียบร้อยแล้ว' : 'ยังบันทึกคะแนนไม่สำเร็จ'} `;
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> ส่งแล้ว'; }
+            if (kind === 'post') {
+                notePosttestOpened();
+                refreshBadgeState();
+            }
+        }
+
         // --- Lesson Badge: รับหลังทำ Post-test เสร็จ ---
         let posttestResult = null;
         const POSTTEST_OPENED_KEY = 'pq_posttest_opened';
@@ -2377,14 +2531,11 @@
             document.getElementById('ai-fix-btn').classList.add('hidden');
             initMimoGame(l.id);
 
-            // Update pretest link
+            // Update pretest / posttest (inline panels)
             const lessonNum = l.id;
             document.getElementById('pretest-num').innerText = lessonNum;
-            document.getElementById('pretest-link').href = `pretest/pretest${lessonNum}.html`;
-
-            // Update posttest link
             document.getElementById('posttest-num').innerText = lessonNum;
-            document.getElementById('posttest-link').href = `posttest/posttest${lessonNum}.html`;
+            resetTestPanels();
 
             // Badge hidden until this lesson's post-test is opened or done
             document.getElementById('badge-card')?.classList.add('hidden');
